@@ -252,6 +252,11 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 .nq-bh{font-weight:700;font-size:.82rem;margin-bottom:2px}
 .nq-st{font-size:.75rem;opacity:.7;margin-top:4px}
 @media(max-width:560px){.nq-times{grid-template-columns:1fr}}
+.nq-otp{grid-column:1/-1}
+.nq-orow{gap:8px;margin:4px 0;flex-wrap:wrap}.nq-orow input{flex:1;min-width:150px}
+.nq-vok{background:var(--soft);border:1.5px solid var(--gold);border-radius:12px;padding:8px 12px}
+.nq-vok a,.nq-orow a{margin-inline-start:8px;font-size:.9rem}
+.nq-demo{background:#fff6d6;color:#5a4500;border:1px dashed #d9b440;border-radius:10px;padding:6px 12px;margin:4px 0;font-size:.92rem}
 </style>
 </head>
 <body>
@@ -333,12 +338,14 @@ const Q=[
 
 /* ══════════ ٣. الحالة والتخزين المحلي ══════════ */
 const KEY='tadabbur.v2';
-const DEF=()=>({start:'2027-02-08',pin:'1448',testDay:null,qs:{},subs:[],draws:[],adj:[],juz:[],dh:0,adhk:{d:'',c:{}},theme:'',excl:true,wc:2,wb:20,minW:5,tribe:'قبيلة بني غنمي',me:{name:'',fam:''},qpage:1,lastRead:1,mzRec:0,bm:[],mzNight:null,qhubTab:'khat',rec:{tab:'mak',id:null,mo:null,sur:1},ch:{log:{}},hz:{items:[],del:[]},prgUpd:0});
+const DEF=()=>({start:'2027-02-08',pinH:'e5827f08fae7df01f2b70140be37c9621c265c28ca3210abd128b9288a7fd320',testDay:null,qs:{},subs:[],draws:[],adj:[],juz:[],dh:0,adhk:{d:'',c:{}},theme:'',excl:true,wc:2,wb:20,minW:5,tribe:'قبيلة بني غنمي',me:{name:'',fam:''},qpage:1,lastRead:1,mzRec:0,bm:[],mzNight:null,qhubTab:'khat',rec:{tab:'mak',id:null,mo:null,sur:1},ch:{log:{}},hz:{items:[],del:[]},prgUpd:0});
 let S=DEF();
 try{const r=JSON.parse(localStorage[KEY]||'null');if(r)S=Object.assign(DEF(),r);else{
   const o=JSON.parse(localStorage.tadabburMax||'null');
   if(o){S.juz=o.j||[];S.dh=o.d||0;Object.entries(o.p||{}).forEach(([n,p])=>S.adj.push({name:n,pts:p,reason:'من النسخة السابقة',ts:Date.now()}))}}}catch(e){}
 function save(){try{localStorage[KEY]=JSON.stringify(S)}catch(e){}}
+const pinHash=v=>NQ.sha256('tadabbur-pin|'+String(v).trim());
+function pinOk(v){if(S.pin!=null){if(String(v).trim()!==String(S.pin))return false;S.pinH=pinHash(v);delete S.pin;save();return true}return pinHash(v)===S.pinH}
 const isAdmin=()=>{try{return sessionStorage.adm==='1'}catch(e){return false}};
 
 /* ══════════ ٤. الوقت والمواقيت (أبها، توقيت السعودية) ══════════ */
@@ -580,7 +587,7 @@ function rAdmin(){
   const day=+(el.dataset.qd||effDay()||1),q=getQ(day),b=board();
   el.innerHTML=`<div class="card"><div class="flex sp"><h2>لوحة المشرف</h2><button class="btn sm sec2" id="lo">خروج</button></div>
   <h3>الإعدادات</h3><div class="grid2"><div><label>أول يوم في رمضان (ميلادي)</label><input type="date" id="sd" value="${S.start}"></div><div><label>اسم القبيلة / الجهة</label><input id="tr" value="${esc(S.tribe)}"></div>
-  <div><label>الحد الأدنى لكلمات الإجابة</label><input type="number" id="mw" min="1" value="${S.minW}"></div><div><label>الرمز السري الجديد (اتركه فارغًا للإبقاء)</label><input id="np" type="text" inputmode="numeric" placeholder="الحالي: ${'•'.repeat(S.pin.length)}"></div>
+  <div><label>الحد الأدنى لكلمات الإجابة</label><input type="number" id="mw" min="1" value="${S.minW}"></div><div><label>الرمز السري الجديد (اتركه فارغًا للإبقاء)</label><input id="np" type="text" inputmode="numeric" placeholder="اكتب الرمز الجديد (٤ خانات فأكثر)" autocomplete="new-password"></div>
   <div><label>يوم تجريبي (لتجربة المنصة قبل رمضان)</label><select id="td"><option value="">— بدون —</option>${Array.from({length:30},(_,i)=>`<option value="${i+1}" ${S.testDay===i+1?'selected':''}>اليوم ${AR(i+1)}</option>`).join('')}</select></div></div>
   <button class="btn" id="ss" style="margin-top:8px">حفظ الإعدادات</button>
   <h3>تحرير سؤال يوم</h3><div style="max-width:200px">${daySel('qd',day)}</div>
@@ -592,18 +599,18 @@ function rAdmin(){
   <div class="flex"><button class="btn sm" id="ej">⬇️ تصدير JSON</button><button class="btn sm" id="ec">⬇️ تصدير النتائج CSV</button><label class="btn sm sec2" style="cursor:pointer;margin:0">⬆️ استيراد JSON<input type="file" id="ij" accept=".json" hidden></label><button class="btn sm red" id="rst">🗑️ مسح كل البيانات</button></div></div>`;
   $('#lo').onclick=()=>{sessionStorage.adm='';go('home')};
   $('#qd').onchange=e=>{el.dataset.qd=e.target.value;rAdmin()};
-  $('#ss').onclick=()=>{const sd=$('#sd').value;if(!sd)return toast('حدّد التاريخ');S.start=sd;S.tribe=$('#tr').value.trim()||S.tribe;S.minW=Math.max(1,+$('#mw').value||5);S.testDay=+$('#td').value||null;const np=$('#np').value.trim();if(np){if(np.length<4)return toast('الرمز ٤ خانات على الأقل');S.pin=np}save();brand();toast('تم الحفظ ✅')};
+  $('#ss').onclick=()=>{const sd=$('#sd').value;if(!sd)return toast('حدّد التاريخ');S.start=sd;S.tribe=$('#tr').value.trim()||S.tribe;S.minW=Math.max(1,+$('#mw').value||5);S.testDay=+$('#td').value||null;const np=$('#np').value.trim();if(np){if(np.length<4)return toast('الرمز ٤ خانات على الأقل');S.pinH=pinHash(np);delete S.pin;toast('تم تغيير رمز المشرف')}save();brand();toast('تم الحفظ ✅')};
   $('#qs').onclick=()=>{S.qs[day]={ref:$('#qr').value.trim(),t:$('#qt').value.trim(),q:$('#qq').value.trim()};save();toast('تم حفظ السؤال ✅')};
   $('#qrst').onclick=()=>{delete S.qs[day];save();rAdmin()};
   $('#aadd').onclick=()=>{const n=$('#an').value.trim(),p=+$('#ap').value;if(!n||!p)return toast('اكتب الاسم والنقاط');S.adj.push({name:n,pts:p,reason:$('#ar').value.trim(),ts:Date.now()});save();toast('تمت الإضافة ✅');rAdmin()};
   $('#ej').onclick=()=>dl('tadabbur-backup-'+ymd(todayMs())+'.json',JSON.stringify(S),'application/json');
   $('#ec').onclick=()=>{const rows=[['الترتيب','الاسم','العائلة','النقاط','الإجابات','أطول مواظبة','مرات الفوز']].concat(board().map((p,i)=>[i+1,p.name,p.fam,p.pts,p.ans,p.streak,p.wins]));dl('tadabbur-results.csv','﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
   $('#ij').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.subs))throw 0;if(!confirm('سيُستبدل كل ما على هذا الجهاز بالنسخة المستوردة. متابعة؟'))return;S=Object.assign(DEF(),o);save();brand();toast('تم الاستيراد ✅');rAdmin()}catch(x){toast('ملف غير صالح')}};r.readAsText(f)};
-  $('#rst').onclick=()=>{if(prompt('اكتب «مسح» لتأكيد حذف كل المشاركات والقرعات والنقاط')==='مسح'){const k={start:S.start,pin:S.pin,tribe:S.tribe,qs:S.qs};S=Object.assign(DEF(),k);save();toast('تم المسح');rAdmin()}};
+  $('#rst').onclick=()=>{if(prompt('اكتب «مسح» لتأكيد حذف كل المشاركات والقرعات والنقاط')==='مسح'){const k={start:S.start,pinH:S.pinH,tribe:S.tribe,qs:S.qs};S=Object.assign(DEF(),k);save();toast('تم المسح');rAdmin()}};
 }
 function login(){$('#pinm').classList.add('on');$('#pinin').value='';$('#pinerr').textContent='';setTimeout(()=>$('#pinin').focus(),50)}
 $('#pinno').onclick=()=>$('#pinm').classList.remove('on');
-$('#pinok').onclick=()=>{if($('#pinin').value===S.pin){sessionStorage.adm='1';$('#pinm').classList.remove('on');toast('أهلًا بالمشرف');go(cur==='admin'?'admin':cur)}else $('#pinerr').textContent='الرمز غير صحيح'};
+$('#pinok').onclick=()=>{if(pinOk($('#pinin').value)){sessionStorage.adm='1';$('#pinm').classList.remove('on');toast('أهلًا بالمشرف');go(cur==='admin'?'admin':cur)}else $('#pinerr').textContent='الرمز غير صحيح'};
 $('#pinin').onkeydown=e=>{if(e.key==='Enter')$('#pinok').click()};
 
 /* ══════════ ٨. القرآن: أسماء السور وبدايات السور والأجزاء ══════════ */
@@ -1162,7 +1169,10 @@ function rKhatma(cont){
 const TD_CONFIG={
   firebase:null,
   region:'me-central1',
-  sdk:'12.4.0'
+  sdk:'12.4.0',
+  // التحقق من الجوال برمز SMS في تطبيق iOS/أندرويد عبر الإضافة الأصلية (@capacitor-firebase/authentication).
+  // اجعلها true بعد إضافة GoogleService-Info.plist و google-services.json (انظر firebase/README.md). المتصفح لا يحتاجها.
+  nativePhoneAuth:false
 };
 /* ══════════ مسابقة الليلة: المنطق المشترك (المتصفح + Cloud Functions) ══════════
    التصحيح العربي، أرقام الجوال، القرعة العادلة القابلة للتحقق. ملف واحد يُستعمل في الواجهة والخادم بلا تعديل. */
@@ -1272,7 +1282,7 @@ const DEFAULT_SETTINGS={winners:4,bothWeight:1,threshold:0.8,excludePrev:false,c
   smsTemplate:'مبارك {name}! 🎉 فزت في قرعة مسابقة تدبّر الرمضانية ١٤٤٨ — الليلة {night}. سنتواصل معك لتسليم الجائزة. {org}',
   waTemplateName:'tadabbur_winner',waLang:'ar'};
 
-const api={sha256,normAr,lev,sim,gradeOne,gradeEntry,normalizePhone,maskPhone,pidOf,DRAND,drandRound,poolHash,fairDraw,verifyDraw,buildPool,fillTpl,DEFAULT_SETTINGS};
+const api={digits,sha256,normAr,lev,sim,gradeOne,gradeEntry,normalizePhone,maskPhone,pidOf,DRAND,drandRound,poolHash,fairDraw,verifyDraw,buildPool,fillTpl,DEFAULT_SETTINGS};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NQ=api;
 })(typeof self!=='undefined'?self:this);
 /* ══════════ مسابقة الليلة: طبقة البيانات ══════════
@@ -1311,8 +1321,18 @@ const NBLocal={
     n.commit=n.commit||NQ.sha256(n.secret);Object.assign(n,{q,key,closeAt,drawAt,updated:Date.now()});
     x.nights[day]=n;this.log(x,'night.save','الليلة '+day+' — commit '+n.commit.slice(0,12));this.w(x);
   },
-  async submit(day,{name,phone,fam,a}){
+  /* التحقق من الجوال (محاكاة): الرمز يظهر في تنبيه الوضع التجريبي بدل رسالة SMS */
+  verifiedPhone(){return this.d().verified||null},
+  async sendOtp(phone){const x=this.d(),r=new Uint32Array(1);crypto.getRandomValues(r);const code=String(100000+r[0]%900000);
+    x.otp={phone,code,exp:Date.now()+5*60e3,tries:0};this.w(x);return{ok:true,demoCode:code}},
+  async confirmOtp(code){const x=this.d(),o=x.otp;if(!o||Date.now()>o.exp)return{err:'expired'};
+    if(++o.tries>5){x.otp=null;this.w(x);return{err:'too-many'}}
+    if(NQ.digits(code).trim()!==o.code){this.w(x);return{err:'bad-code'}}
+    x.verified=o.phone;x.otp=null;this.log(x,'otp.verified',NQ.maskPhone(o.phone));this.w(x);return{ok:true}},
+  async changePhone(){const x=this.d();x.verified=null;x.otp=null;this.w(x)},
+  async submit(day,{name,phone,fam,a,sim}){
     const x=this.d(),n=x.nights[day];if(!n)return{err:'nonight'};
+    if(!sim){if(!x.verified)return{err:'unverified'};phone=x.verified}   // الرقم من التحقق فقط، لا من الحقل
     if(x.draws[day]||Date.now()>=n.closeAt)return{err:'closed'};
     const pid=NQ.pidOf(phone);x.answers[day]=x.answers[day]||{};
     if(x.answers[day][pid])return{err:'dup'};
@@ -1392,7 +1412,31 @@ const NBFire={
     if(ex&&ex.status==='drawn')throw new Error('locked');
     b.set(this.ref('nights',day),{day,q,closeAt,drawAt,status:'open',commit:ex?ex.commit||null:null,updated:F.serverTimestamp()});
     b.set(this.ref('nights',day,'private','key'),{a:key});await b.commit()},
-  async submit(day,{name,phone,fam,a}){const{F}=this.fb,pid=NQ.pidOf(phone);
+  /* التحقق من الجوال: Firebase Phone Auth مربوط بالمستخدم المجهول (reCAPTCHA غير مرئي في المتصفح، والإضافة الأصلية في تطبيق iOS) */
+  verifiedPhone(){const p=this.user&&this.user.phoneNumber;return p?p.replace(/^\+/,''):null},
+  nativeAuth(){const c=window.Capacitor;return TD_CONFIG.nativePhoneAuth&&c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins.FirebaseAuthentication},
+  async sendOtp(phone){const{Au,auth}=this.fb;auth.languageCode='ar';
+    try{
+      const FA=this.nativeAuth();
+      if(FA){await FA.removeAllListeners();this.conf=null;
+        this.vid=await new Promise((res,rej)=>{FA.addListener('phoneCodeSent',e=>res(e.verificationId));FA.addListener('phoneVerificationFailed',e=>rej(e));
+          FA.signInWithPhoneNumber({phoneNumber:'+'+phone,skipNativeAuth:true}).catch(rej)});
+        return{ok:true}}
+      if(!this.recap){let el=document.getElementById('nq-recap');if(!el){el=document.createElement('div');el.id='nq-recap';document.body.appendChild(el)}
+        this.recap=new Au.RecaptchaVerifier(auth,el,{size:'invisible'})}
+      if(!this.user)await Au.signInAnonymously(auth).then(c=>this.user=c.user);
+      this.conf=await Au.linkWithPhoneNumber(this.user,'+'+phone,this.recap);return{ok:true}
+    }catch(e){console.warn(e);try{this.recap&&this.recap.clear()}catch(_){}this.recap=null;return{err:(e.code||e.message||'').replace('auth/','')}}},
+  async confirmOtp(code){const{Au,auth}=this.fb;code=NQ.digits(code).trim();
+    try{if(this.conf){const c=await this.conf.confirm(code);this.user=c.user}
+      else{const cred=Au.PhoneAuthProvider.credential(this.vid,code);const c=await Au.linkWithCredential(this.user,cred);this.user=c.user}}
+    catch(e){
+      if(e.code==='auth/credential-already-in-use'){   // الرقم موثّق سابقًا على جهاز آخر: ادخل بحسابه نفسه
+        const cred=Au.PhoneAuthProvider.credentialFromError(e);if(!cred)return{err:'credential-already-in-use'};const c=await Au.signInWithCredential(auth,cred);this.user=c.user}
+      else return{err:(e.code||'').replace('auth/','')||'bad-code'}}
+    await this.user.getIdToken(true);return{ok:true}},
+  async changePhone(){const{Au,auth}=this.fb;await Au.signOut(auth);this.claims={};this.conf=null;await Au.signInAnonymously(auth).then(c=>this.user=c.user).catch(()=>{})},
+  async submit(day,{name,fam,a}){const{F}=this.fb,phone=this.verifiedPhone();if(!phone)return{err:'unverified'};const pid=NQ.pidOf(phone);
     try{await F.setDoc(this.ref('nights',day,'answers',pid),{pid,uid:this.user.uid,name,phone,fam,a,ts:F.serverTimestamp()});return{ok:true,pid}}
     catch(e){const n=await this.night(day);if(n&&(n.status==='drawn'||Date.now()>=n.closeAt))return{err:'closed'};return{err:'dup'}}},
   async myAnswer(day,phone){if(!phone)return null;return this.get('nights',day,'answers',NQ.pidOf(phone)).catch(()=>null)},
@@ -1440,19 +1484,19 @@ async function nqRender(){
   const open=live.find(n=>n.closeAt>now),waiting=live.filter(n=>n.closeAt<=now);
   let h='';
   if(open){
-    const mine=await NB.myAnswer(open.day,me.phone);
+    const vp=NB.verifiedPhone(),mine=await NB.myAnswer(open.day,vp);
     h+=`<div class="card nq-hero"><div class="flex sp"><h2>⭐ سؤالا الليلة — الليلة ${AR(open.day)} من رمضان</h2>${NB.mode==='demo'?'<span class="badge">تجريبي</span>':''}</div>
     <div class="nq-times"><div><span class="muted">تُغلق المشاركة بعد</span><b data-cd="${open.closeAt}">${nqLeft(open.closeAt)}</b></div><div><span class="muted">القرعة الآلية</span><b>${nqWhen(open.drawAt)}</b></div></div>
     ${open.q.map((q,i)=>`<div class="qbox nq-q"><span class="nq-n">${AR(i+1)}</span>${esc(q)}</div>`).join('')}
     ${mine?`<p class="ok">✅ استلمنا إجابتك يا ${esc(mine.name)}. تُعلن الإجابات الصحيحة والفائزون بعد القرعة الآلية، وتصلك رسالة واتساب ونصية إن فزت بإذن الله.</p>
       <div class="row nq-mine"><span>إجابتك: ${mine.a.map((a,i)=>`<b>${AR(i+1)}</b> ${esc(a)}`).join(' • ')}</span></div>`:`
     <div class="grid2"><div><label>الاسم الكريم</label><input id="nqn" maxlength="60" placeholder="الاسم الثلاثي" value="${esc(me.name)}"></div>
-    <div><label>رقم الجوال (لإبلاغك عند الفوز)</label><input id="nqp" type="tel" dir="ltr" inputmode="tel" maxlength="20" placeholder="05XXXXXXXX" value="${esc(me.phone?(me.phone.startsWith('9665')?'0'+me.phone.slice(3):'+'+me.phone):'')}"></div>
+    <div class="nq-otp" id="nqotp">${nqOtpUI(vp,me)}</div>
     <div><label>إجابة السؤال الأول</label><input id="nqa1" maxlength="200"></div><div><label>إجابة السؤال الثاني</label><input id="nqa2" maxlength="200"></div>
     <div><label>العائلة / الفرع (اختياري)</label><input id="nqf" maxlength="40" value="${esc(me.fam)}"></div></div>
-    <label class="flex nq-consent"><input type="checkbox" id="nqc" style="width:auto" ${me.phone?'checked':''}> أوافق على استخدام رقمي لإبلاغي بالفوز عبر واتساب ورسالة نصية</label>
+    <label class="flex nq-consent"><input type="checkbox" id="nqc" style="width:auto" ${vp?'checked':''}> أوافق على استخدام رقمي لإبلاغي بالفوز عبر واتساب ورسالة نصية</label>
     <div class="flex"><button class="btn" id="nqs">إرسال الإجابتين</button><span id="nqm"></span></div>
-    <p class="muted">مشاركة واحدة لكل رقم جوال في الليلة. كل من أصاب إجابة واحدة على الأقل يدخل القرعة تلقائيًا.</p>`}
+    <p class="muted">نتحقق من رقمك برمز يصلك مرة واحدة، فلا يستطيع أحد المشاركة برقم غيره. مشاركة واحدة لكل رقم جوال في الليلة. كل من أصاب إجابة واحدة على الأقل يدخل القرعة تلقائيًا.</p>`}
     </div>`;
   }
   waiting.forEach(n=>{h+=`<div class="card"><h2>⏳ الليلة ${AR(n.day)}: أُغلقت المشاركة</h2><p>القرعة الآلية بعد <b data-cd="${n.drawAt}">${nqLeft(n.drawAt)}</b> (${nqWhen(n.drawAt)})</p></div>`});
@@ -1487,22 +1531,49 @@ async function nqVerify(day){
 }
 function nqBind(open){
   const sb=$('#nqs');if(sb)sb.onclick=()=>nqSubmit(open);
+  nqOtpBind();
   $$('[data-ver]').forEach(b=>b.onclick=()=>nqVerify(+b.dataset.ver));
   const al=$('#nqal');if(al)al.onclick=async()=>{try{const ok=await NB.adminLogin($('#nqae').value.trim(),$('#nqaw').value);toast(ok?'مرحبًا بالمشرف':'هذا الحساب ليس مشرفًا');rNight()}catch(e){toast('بيانات الدخول غير صحيحة')}};
   if(NB.canAdmin())nqAdminBind();
 }
+/* ─── التحقق من رقم الجوال برمز ─── */
+const nqFmt=p=>p.startsWith('9665')?'0'+p.slice(3):'+'+p;
+const NQ_OTP_ERR={'bad-code':'الرمز غير صحيح.','invalid-verification-code':'الرمز غير صحيح.',expired:'انتهت صلاحية الرمز، أرسل رمزًا جديدًا.','code-expired':'انتهت صلاحية الرمز، أرسل رمزًا جديدًا.',
+  'too-many':'محاولات كثيرة، أرسل رمزًا جديدًا.','too-many-requests':'محاولات كثيرة، حاول بعد قليل.','invalid-phone-number':'رقم الجوال غير صحيح.','quota-exceeded':'تجاوزنا حد الرسائل اليومي، حاول لاحقًا.',
+  'captcha-check-failed':'تعذّر التحقق الأمني، أعد المحاولة.','credential-already-in-use':'هذا الرقم مرتبط بحساب آخر.','operation-not-allowed':'التحقق بالجوال غير مفعّل في الخادم.'};
+function nqOtpUI(vp,me){
+  if(vp)return `<label>رقم الجوال</label><div class="nq-vok">✅ <b dir="ltr">${nqFmt(vp)}</b> تم التحقق منه <a href="#" id="nqchg">تغيير الرقم</a></div>`;
+  const o=NQS.otp;
+  return `<label>رقم الجوال (لإبلاغك عند الفوز)</label><div class="flex nq-orow"><input id="nqp" type="tel" dir="ltr" inputmode="tel" maxlength="20" placeholder="05XXXXXXXX" value="${esc(o?nqFmt(o.phone):me.phone?nqFmt(me.phone):'')}" ${o?'disabled':''}>
+    <button class="btn sm ${o?'sec2':''}" id="nqsend">${o?'إعادة الإرسال':'📩 أرسل رمز التحقق'}</button></div>
+  ${o?`<div class="flex nq-orow"><input id="nqcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" placeholder="الرمز المكوّن من ٦ أرقام"><button class="btn sm" id="nqconf">تأكيد الرمز</button><a href="#" id="nqchg">تعديل الرقم</a></div>
+   ${o.demo?`<div class="nq-demo">🧪 الوضع التجريبي: رمزك هو <b dir="ltr">${AR(o.demo)}</b> — في التشغيل الحقيقي يصلك برسالة نصية.</div>`:`<p class="muted">أرسلنا رمزًا برسالة نصية إلى <b dir="ltr">${nqFmt(o.phone)}</b>.</p>`}`:''}
+  <span id="nqom"></span>`;
+}
+function nqOtpBind(){
+  const box=$('#nqotp');if(!box)return;const msg=t=>{const m=$('#nqom');if(m){m.className='err';m.textContent=t}};
+  const re=()=>{box.innerHTML=nqOtpUI(NB.verifiedPhone(),{phone:''});nqOtpBind()};
+  const s=$('#nqsend');if(s)s.onclick=async()=>{const ph=NQ.normalizePhone(NQS.otp?nqFmt(NQS.otp.phone):$('#nqp').value);if(!ph)return msg('رقم الجوال غير صحيح (مثال: 05XXXXXXXX أو +966…).');
+    s.disabled=true;const r=await NB.sendOtp(ph);s.disabled=false;if(!r.ok)return msg(NQ_OTP_ERR[r.err]||('تعذّر إرسال الرمز ('+r.err+')'));
+    NQS.otp={phone:ph,demo:r.demoCode||''};re();const c=$('#nqcode');if(c)c.focus()};
+  const c=$('#nqconf');if(c)c.onclick=async()=>{const v=$('#nqcode').value;if(NQ.digits(v).trim().length<6)return msg('اكتب الرمز المكوّن من ٦ أرقام.');
+    c.disabled=true;const r=await NB.confirmOtp(v);c.disabled=false;if(!r.ok)return msg(NQ_OTP_ERR[r.err]||('تعذّر التحقق ('+r.err+')'));
+    NQS.otp=null;toast('✅ تم التحقق من رقمك');const ck=$('#nqc');if(ck)ck.checked=true;re()};
+  const cd=$('#nqcode');if(cd)cd.onkeydown=e=>{if(e.key==='Enter')$('#nqconf').click()};
+  const g=$('#nqchg');if(g)g.onclick=async e=>{e.preventDefault();if(NQS.otp)NQS.otp=null;else await NB.changePhone();re()};
+}
 async function nqSubmit(n){
   const m=$('#nqm'),err=t=>{m.className='err';m.textContent=t};
-  const name=$('#nqn').value.trim().replace(/\s+/g,' '),phone=NQ.normalizePhone($('#nqp').value),fam=$('#nqf').value.trim(),a=[$('#nqa1').value.trim(),$('#nqa2').value.trim()];
+  const name=$('#nqn').value.trim().replace(/\s+/g,' '),phone=NB.verifiedPhone(),fam=$('#nqf').value.trim(),a=[$('#nqa1').value.trim(),$('#nqa2').value.trim()];
   if(name.length<3)return err('اكتب اسمك الكريم.');
-  if(!phone)return err('رقم الجوال غير صحيح (مثال: 05XXXXXXXX أو +966…).');
+  if(!phone)return err('تحقّق من رقم جوالك أولًا بالرمز الذي يصلك.');
   if(!a[0]&&!a[1])return err('اكتب إجابة سؤال واحد على الأقل.');
   if(!$('#nqc').checked)return err('فضلاً وافق على استخدام رقمك لإبلاغك بالفوز.');
   $('#nqs').disabled=true;
   await NB.saveMe({name,phone,fam});
   const r=await NB.submit(n.day,{name,phone,fam,a});
   if(r.ok){confetti();toast('تقبّل الله منك! استلمنا إجابتك');rNight()}
-  else{$('#nqs').disabled=false;err({dup:'سبق تسجيل مشاركة بهذا الرقم في هذه الليلة.',closed:'أُغلقت المشاركة لهذه الليلة.',nonight:'لا توجد أسئلة لهذه الليلة.'}[r.err]||'تعذّر الإرسال، حاول مرة أخرى.')}
+  else{$('#nqs').disabled=false;err({unverified:'تحقّق من رقم جوالك أولًا.',dup:'سبق تسجيل مشاركة بهذا الرقم في هذه الليلة.',closed:'أُغلقت المشاركة لهذه الليلة.',nonight:'لا توجد أسئلة لهذه الليلة.'}[r.err]||'تعذّر الإرسال، حاول مرة أخرى.')}
 }
 
 /* ─── لوحة المشرف ─── */
@@ -1603,7 +1674,7 @@ async function nqSamples(day){
   const typo=s=>s.length>4?s.slice(0,-2)+s.slice(-1)+s.slice(-2,-1):s+'ه';
   const P=[['عبدالله محمد الغنمي',[k[0],k[1]]],['سارة أحمد',[k[0].replace(/ة/g,'ه').split(' ').map(w=>w.split('').join('َ')).join(' '),v[1]]],['فهد سعد',[typo(k[0]),'لا أعرف']],['نورة خالد',['خطأ',v[1]]],
     ['محمد عبدالعزيز',['سورة آل عمران','سبعة']],['خالد الغنمي',[v[0],typo(k[1]+'ية')]],['ريم سلطان',['',k[1]]],['تركي ناصر',['أُخرى','أُخرى']],['منيرة فهد',[k[0]+' الكريمة',v[1]]],['سلمان علي',[k[0],'عشرة']]];
-  for(const[i,[name,a]]of P.entries()){await NB.submit(day,{name,fam:i%3?'':'آل غنمي',phone:'9665'+String(10000000+((day*7919+i*104729)%89999999)).padStart(8,'0'),a})}
+  for(const[i,[name,a]]of P.entries()){await NB.submit(day,{sim:true,name,fam:i%3?'':'آل غنمي',phone:'9665'+String(10000000+((day*7919+i*104729)%89999999)).padStart(8,'0'),a})}
 }
 
 /* ══════════ ١٣.٥ التحديات اليومية ومتابعة الحفظ والمراجعة ══════════ */
@@ -1777,6 +1848,9 @@ async function chRemind(on){
 (function(){const f=$('#ft');if(!f)return;const u=/^https?:/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.hostname)||CAP?'privacy.html':'https://raed-educational.github.io/tadabbur/privacy.html';
   const add=()=>{if(!f.querySelector('.pv'))f.insertAdjacentHTML('beforeend',` • <a class="pv" href="${u}" target="_blank" rel="noopener">سياسة الخصوصية وشروط المسابقة</a>`)};
   const ob=new MutationObserver(add);add();ob.observe(f,{childList:true});})();
+
+/* ترحيل رمز المشرف من النص الصريح (نسخ سابقة/نسخ احتياطية) إلى بصمة SHA-256 */
+if(S.pin!=null){S.pinH=pinHash(S.pin);delete S.pin;save()}
 
 /* ══════════ ١٤. السمة والهوية والتشغيل ══════════ */
 function brand(){$('#subt').textContent='المسابقة الرمضانية لعام ١٤٤٨ هـ | '+S.tribe;$('#ft').textContent='منصة تدبّر | ١٤٤٨ هـ | '+S.tribe}
