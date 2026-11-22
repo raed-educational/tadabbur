@@ -3,7 +3,7 @@
    - الخطوط (Google Fonts): تُخزَّن أول مرة ثم تُقرأ من الذاكرة
    - نص الآيات والتفسير وقائمة القرّاء: الشبكة أولًا ثم المخزَّن عند انقطاع الاتصال
    - صور صفحات المصحف: يخزّنها التطبيق نفسه في IndexedDB (لا تُكرَّر هنا)، والصوتيات تُبثّ مباشرة */
-const VER='670361c7d2';
+const VER='bdb65fd996';
 const SHELL='tadabbur-shell-'+VER, FONTS='tadabbur-fonts-v1', DATA='tadabbur-data-v1';
 const ASSETS=['./','index.html','manifest.webmanifest','assets/logo1.webp','assets/logo2.webp','assets/poster.webp',
   'icons/icon-192.png','icons/icon-512.png','icons/icon-512-maskable.png','icons/apple-touch-icon.png'];
@@ -40,6 +40,7 @@ self.addEventListener('fetch',e=>{
     e.respondWith((async()=>{try{const r=await fetch(req);if(r.ok){(await caches.open(SHELL)).put('index.html',r.clone())}return r}
       catch(_){return (await caches.match('index.html'))||(await caches.match('./'))}})());return;
   }
+  if(u.origin===location.origin&&u.pathname.endsWith('/quran-simple.txt')){e.respondWith(cacheFirst(req,DATA));return} // نص القرآن (مشروع تنزيل) للبحث والمسابقات دون اتصال
   if(u.origin===location.origin){e.respondWith(caches.match(req,{ignoreSearch:true}).then(h=>h||fetch(req)));return}
   if(u.host==='fonts.googleapis.com'||u.host==='fonts.gstatic.com'){e.respondWith(cacheFirst(req,FONTS));return}
   if(u.host==='www.gstatic.com'&&u.pathname.startsWith('/firebasejs/')){e.respondWith(cacheFirst(req,FONTS));return} // مكتبة Firebase (عند تفعيل الخادم)
