@@ -360,6 +360,42 @@ nav{mask-image:linear-gradient(to left,#000 92%,transparent);-webkit-mask-image:
 .px-tv .btn.sec2{color:#fff;border-color:var(--gold);background:rgba(255,255,255,.08)}
 p.muted a,#pxpf{display:inline-block;min-height:44px;line-height:44px;padding:0 4px}
 html[data-hc="1"] nav button{color:#fff}html[data-hc="1"] nav button.on{color:#000;background:#ffd84d}
+/* ══ v7: البث المباشر والأرشيف ══ */
+.px-live-card{position:relative;overflow:hidden}
+.px-live-card:fullscreen{background:linear-gradient(160deg,var(--night),var(--night2));color:#fff;padding:24px;overflow:auto}
+.px-live-card:fullscreen .px-lvph h3{color:var(--gold)}
+.px-onair{background:#e53935;color:#fff;border-radius:14px;padding:0 10px;font-size:.8em;font-weight:800;animation:pxp 1.4s infinite}
+.px-onair[hidden]{display:none}
+.px-lvv{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;margin:8px 0;background:#000}.px-lvv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.px-lvstage{min-height:240px;display:flex;align-items:center;justify-content:center;border-radius:16px;background:linear-gradient(160deg,var(--night),var(--night2));color:#fff;padding:16px;margin:8px 0;text-align:center}
+.px-lvph{width:100%}.px-lvph h3{color:var(--gold);font-family:Aref Ruqaa,Amiri,serif;font-size:1.5em;margin:4px 0}.px-lvph .muted{color:#cfd8e3}.px-lvph code{color:#f5e6b8;word-break:break-all}
+.px-lvic{font-size:3rem}
+.px-lvcd{font-size:clamp(2rem,9vw,3.6rem);font-weight:800;color:#fff;letter-spacing:.04em;margin:6px 0}
+.px-lvspin{font-size:clamp(1.6rem,7vw,3rem)!important;min-height:1.6em}
+.px-lvw{max-width:520px;margin:8px auto}.px-lvw div{background:rgba(255,255,255,.08);border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:6px 12px;text-align:right}.px-lvw span{color:#fff;margin-left:6px}
+.px-lvnew{animation:pxpop .6s ease}@keyframes pxpop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+.px-lvbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.px-react{background:var(--soft);border:1.5px solid var(--line);border-radius:22px;padding:4px 12px;font-family:inherit;color:var(--ink);cursor:pointer;min-height:44px}
+.px-react:active{transform:scale(.92)}
+.px-fly{position:absolute;inset:auto 0 60px 0;height:0;pointer-events:none}.px-fly span{position:absolute;bottom:0;font-size:1.8rem;animation:pxfly 2.2s ease-out forwards}
+@keyframes pxfly{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-220px);opacity:0}}
+.px-lvhome{border:2px solid #e53935}
+.px-arq{border-right:3px solid var(--gold);padding:4px 10px;margin:6px 0;background:var(--soft);border-radius:8px}.px-arq .ok{font-size:.9em}
+.px-arw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}.px-arw span{border:1.5px solid var(--gold);border-radius:16px;padding:0 10px;background:var(--soft)}
+/* v8 */
+.px-wk{display:flex;gap:4px;margin:6px 0}.px-wk i{flex:1;height:10px;border-radius:5px;background:var(--line)}.px-wk i.on{background:linear-gradient(90deg,#1e6fd9,var(--gold))}
+.px-don{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.px-don .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.px-orglogo{max-width:120px;max-height:80px;object-fit:contain;display:block;margin:6px auto;border-radius:10px;background:#fff;padding:4px}
+.px-zkp{border:1.5px dashed var(--gold);border-radius:12px;padding:8px 10px;margin:8px 0;line-height:1.9}
+.px-zkr{margin:10px 0;line-height:2}.px-big{font-size:1.25em;color:var(--gold)}
+.px-jg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}.px-jg button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.px-jg button.on{background:linear-gradient(135deg,#1e6fd9,#0b3d91);color:#fff;border-color:transparent}.px-jg button.cur{outline:2px solid var(--gold)}
+.px-stars{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.px-stars label{display:flex;align-items:center;gap:4px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:2px 8px}
+.px-due{border-inline-start:4px solid var(--gold);padding-inline-start:6px}
+.px-ayah{font-family:var(--f-q,'Amiri Quran','Amiri',serif);font-size:1.35em;line-height:2.1;text-align:center}
+.px-8h .px-tiles{margin-top:8px}.px-8h>.flex{margin:4px 0}
+.px-hl .flex{flex-wrap:wrap;gap:6px}.px-hl a.btn{text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
+#axfind{flex:1;min-width:200px}
 </style>
 </head>
 <body>
@@ -383,6 +419,12 @@ html[data-hc="1"] nav button{color:#fff}html[data-hc="1"] nav button.on{color:#0
   <section id="adh" class="sec"></section>
   
   
+  <section id="lrn" class="sec"></section>
+  <section id="trb" class="sec"></section>
+  <section id="hlq" class="sec"></section>
+  <section id="zk" class="sec"></section>
+  <section id="live" class="sec"></section>
+  <section id="arch" class="sec"></section>
   <section id="admin" class="sec"></section>
 </main>
 <footer id="ft">منصة تدبّر | ١٤٤٨ هـ | قبيلة بني غنمي</footer>
@@ -516,14 +558,14 @@ function submit(){
 }
 
 /* ══════════ ٦. التنقل والعرض ══════════ */
-const TABS=[['home','🏠','الرئيسية'],['q','📖','السؤال'],['night','⭐','سؤالا الليلة'],['grow','🎯','التحديات'],['part','👥','المشاركون'],['draw','🎲','القرعة'],['pts','🏆','النقاط'],['imsak','🌙','الإمساكية'],['qhub','🕋','القرآن'],['adh','🤲','الأذكار'],['admin','🔒','الإدارة']];
+const TABS=[['home','🏠','الرئيسية'],['q','📖','السؤال'],['night','⭐','سؤالا الليلة'],['grow','🎯','التحديات'],['part','👥','المشاركون'],['draw','🎲','القرعة'],['pts','🏆','النقاط'],['imsak','🌙','الإمساكية'],['qhub','🕋','القرآن'],['adh','🤲','الأذكار'],['lrn','🎓','تعلّم'],['trb','🏕️','القبيلة'],['hlq','🤝','الحلقات'],['zk','💰','الزكاة والصدقة'],['live','📡','البث المباشر'],['arch','📚','الأرشيف'],['admin','🔒','الإدارة']];
 let cur='home';
 $('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]} ${t[2]}</button>`).join('');
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 function go(id){document.body.style.overflow='';if(id!=='qhub'&&typeof MZA!=='undefined'&&MZA.on)mzApStop();if(!TABS.some(t=>t[0]===id))id='home';cur=id;location.hash=id;
   $$('.sec').forEach(s=>s.classList.toggle('on',s.id===id));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
   render();window.scrollTo({top:0,behavior:'smooth'})}
-function render(){({home:rHome,q:rQ,night:rNight,grow:rGrow,part:rPart,draw:rDraw,pts:rPts,imsak:rImsak,qhub:rQhub,adh:rAdh,admin:rAdmin})[cur]()}
+function render(){({home:rHome,q:rQ,night:rNight,grow:rGrow,part:rPart,draw:rDraw,pts:rPts,imsak:rImsak,qhub:rQhub,adh:rAdh,lrn:rLrn,trb:rTrb,hlq:rHlq,zk:rZk,live:rLive,arch:rArch,admin:rAdmin})[cur]()}
 const daySel=(id,val,max=30)=>`<select id="${id}">${Array.from({length:max},(_,i)=>`<option value="${i+1}" ${val===i+1?'selected':''}>اليوم ${AR(i+1)}</option>`).join('')}</select>`;
 
 /* ══════════ ٧. الأقسام ══════════ */
@@ -2798,6 +2840,606 @@ rGrow=function(){rGrow6();if(PX.grow!=='rep')return;const g=$('#pxg');if(!g)retu
   g.insertAdjacentHTML('beforeend',`<h3>🎉 بطاقة تهنئة العيد</h3><div class="grid2"><div><label>من</label><input id="egf" maxlength="40" value="${esc(dispN(S.me.name||'',true))}"></div><div><label>إلى (اختياري)</label><input id="egt" maxlength="40" placeholder="الأهل والأحباب"></div></div>
    <label>العبارة</label><select id="egm">${EIDM.map((m,i)=>`<option value="${i}">${m}</option>`).join('')}</select><div class="flex"><button class="btn sm" id="egb">🖼️ أنشئ البطاقة وشاركها</button></div>`);
   $('#egb').onclick=()=>shareCanvas(eidGreet($('#egt').value.trim(),$('#egf').value.trim(),+$('#egm').value),'eid-1448.png','عيدكم مبارك 🎉')};
+/* ─── البث المباشر لقرعة الليلة ───
+   مع Firebase: يستمع لحظيًا لمستند القرعة العلني draws/{day} ولمستند الليلة، وعدّاد المشاهدات والتفاعلات في liveDraw/d{day}.
+   بدون خادم: يقرأ قرعة الوضع التجريبي المحلية (ويشغّلها عند موعدها)، أو يعرض محاكاة واضحة الوسم «تجريبي».
+   الخصوصية: لا يُعرض إلا الاسم المعلن للفائز (الأحرف الأولى أو الاسم المستعار للمشاركات)، ولا أرقام جوالات. */
+var LVS={day:0,n:null,d:null,ph:'idle',un:[],iv:null,shown:0,anim:false,sim:null,cnt:{v:0,h:0,t:0,c:0},bc:null,last:0};
+const LVR=[['h','❤️','حب'],['t','🤲','مبارك'],['c','🎉','فرحة']];
+function ytEmbed(u){u=String(u||'').trim();const m=u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);return m?'https://www.youtube.com/embed/'+m[1]+'?autoplay=1&mute=1&rel=0':''}
+function lvVideo(){const u=S.liveURL;if(!u)return '';const e=ytEmbed(u);
+  if(e)return `<div class="px-lvv"><iframe src="${e}" title="البث المباشر" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe></div>`;
+  return /^https:\/\//.test(u)?`<div class="flex" style="justify-content:center"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">🎥 افتح البث المرئي</a></div>`:''}
+const lvPub=w=>{const n=w&&typeof w==='object'?w.name:w;return dispN(String(n||''),true)}; // اسم معلن فقط
+const lvKey=d=>'tadabbur.live.'+d;
+const LVC={fire:()=>NB.mode==='firebase'&&NQS.ready&&NB.fb&&!LVS.sim,
+  get(d){if(this.fire())return null;return JSON.parse(localStorage.getItem(lvKey(d))||'{"v":0,"h":0,"t":0,"c":0}')},
+  async inc(d,k){if(this.fire()){const{F}=NB.fb;await F.setDoc(NB.ref('liveDraw','d'+d),{[k]:F.increment(1)},{merge:true}).catch(()=>{});return}
+    const o=this.get(d);o[k]=(o[k]|0)+1;localStorage.setItem(lvKey(d),JSON.stringify(o));LVS.cnt=o;try{(LVS.bc||(LVS.bc=new BroadcastChannel('tadabbur-live'))).postMessage({d,k})}catch(e){}}};
+function lvStop(){LVS.un.forEach(f=>{try{f()}catch(e){}});LVS.un=[];clearInterval(LVS.iv);LVS.iv=null}
+async function lvPick(){const now=Date.now();let ns=[];try{ns=(await NB.nights()).filter(n=>n.q)}catch(e){}
+  const open=ns.filter(n=>n.status!=='drawn').sort((a,b)=>a.drawAt-b.drawAt)[0],drawn=ns.filter(n=>n.status==='drawn').sort((a,b)=>b.drawAt-a.drawAt)[0];
+  if(drawn&&(!open||now-drawn.drawAt<3*36e5))return drawn;return open||drawn||null}
+async function rLive(){if(!LVS)return;lvStop();const el=$('#live');
+  if(!LVS.sim){const n=await lvPick();LVS.n=n;LVS.day=n?n.day:0;LVS.d=n&&n.status==='drawn'?await NB.draw(n.day).catch(()=>null):null}
+  if(cur!=='live')return;
+  const d=LVS.day;LVS.ph='';
+  el.innerHTML=`<div class="card px-live-card" id="lvbox"><div class="flex sp"><h2>📡 البث المباشر لقرعة الليلة</h2><span class="flex"><span class="px-onair" id="lvair" hidden>● مباشر</span><button class="btn sm sec2" id="lvfs" aria-label="ملء الشاشة">⛶</button></span></div>
+   ${LVS.sim?'<p class="badge">عرض تجريبي — أسماء افتراضية</p>':''}${lvVideo()}
+   <div id="lvstage" class="px-lvstage" aria-live="polite"></div>
+   ${d?`<div class="px-lvbar"><span>👁️ <b id="lvv">${AR(LVS.cnt.v|0)}</b> مشاهدة</span><span class="flex">${LVR.map(([k,ic,t])=>`<button class="px-react" data-r="${k}" aria-label="${t}">${ic} <b id="lvr${k}">${AR(LVS.cnt[k]|0)}</b></button>`).join('')}</span></div><div id="lvfly" class="px-fly" aria-hidden="true"></div>`:''}
+   <div id="lvver"></div></div>
+   ${isAdmin()&&can('d')||isAdmin()&&can('c')?`<div class="card"><h3>🎥 رابط البث المرئي (اختياري)</h3><p class="muted">ضع رابط بث يوتيوب المباشر ليظهر فوق السحب لكل المشاهدين.</p><div class="flex"><input id="lvu" dir="ltr" placeholder="https://youtube.com/live/…" value="${esc(S.liveURL||'')}" style="flex:1"><button class="btn sm" id="lvus">حفظ</button></div></div>`:''}`;
+  const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
+  on('lvfs',()=>{const b=$('#lvbox');try{document.fullscreenElement?document.exitFullscreen():b.requestFullscreen()}catch(e){}});
+  on('lvus',()=>{const u=$('#lvu').value.trim();if(u&&!/^https:\/\//.test(u))return toast('الرابط يجب أن يبدأ بـ https://');S.liveURL=u;save();SYNC.auto();toast('حُفظ رابط البث ✅');rLive()});
+  $$('#live [data-r]').forEach(b=>b.onclick=()=>{if(Date.now()-LVS.last<350)return;LVS.last=Date.now();const k=b.dataset.r;LVC.inc(LVS.day,k);lvFly(LVR.find(x=>x[0]===k)[1]);if(!LVC.fire()){LVS.cnt[k]=(LVS.cnt[k]|0);lvCounts()}if(navigator.vibrate)navigator.vibrate(10)});
+  if(!d){lvIdle();return}
+  // المشاهدات + التفاعلات
+  if(LVC.fire()){const{F}=NB.fb;if(!sessionStorage['lvv'+d]){sessionStorage['lvv'+d]=1;LVC.inc(d,'v')}
+    LVS.un.push(F.onSnapshot(NB.ref('liveDraw','d'+d),s=>{const x=s.exists()?s.data():{};const old={...LVS.cnt};LVS.cnt={v:x.v|0,h:x.h|0,t:x.t|0,c:x.c|0};lvCounts();LVR.forEach(([k,ic])=>{if(LVS.cnt[k]>(old[k]|0)&&old.v)lvFly(ic)})},()=>{}));
+    LVS.un.push(F.onSnapshot(NB.ref('draws',d),s=>{if(s.exists()){LVS.d=s.data();lvUpdate()}},()=>{}));
+    LVS.un.push(F.onSnapshot(NB.ref('nights',d),s=>{if(s.exists()){LVS.n={...LVS.n,...s.data(),day:d};lvUpdate()}},()=>{}))}
+  else if(!LVS.sim){if(!sessionStorage['lvv'+d]){sessionStorage['lvv'+d]=1;LVC.inc(d,'v')}LVS.cnt=LVC.get(d);lvCounts();
+    const h=e=>{if(e.key===lvKey(d)){LVS.cnt=LVC.get(d);lvCounts()}};addEventListener('storage',h);LVS.un.push(()=>removeEventListener('storage',h));
+    try{const bc=new BroadcastChannel('tadabbur-live');bc.onmessage=m=>{if(m.data&&m.data.d===d){const o=LVS.cnt[m.data.k]|0;LVS.cnt=LVC.get(d);lvCounts();const rr=LVR.find(x=>x[0]===m.data.k);if(rr&&(LVS.cnt[m.data.k]|0)>o)lvFly(rr[1])}};LVS.un.push(()=>bc.close())}catch(e){}}
+  else{LVS.cnt=LVS.sim.cnt;lvCounts()}
+  LVS.shown=LVS.d&&Date.now()-(LVS.d.at||0)>3*60000?(LVS.d.winners||[]).length:0; // من يفتح متأخرًا يرى النتيجة مباشرة
+  lvUpdate();LVS.iv=setInterval(lvTick,1000)}
+function lvCounts(){const v=$('#lvv');if(v)v.textContent=AR(LVS.cnt.v|0);LVR.forEach(([k])=>{const e=$('#lvr'+k);if(e)e.textContent=AR(LVS.cnt[k]|0)})}
+function lvFly(ic){const f=$('#lvfly');if(!f)return;const s=document.createElement('span');s.textContent=ic;s.style.right=(10+Math.random()*70)+'%';f.appendChild(s);setTimeout(()=>s.remove(),2200)}
+function lvIdle(){const st=$('#lvstage');if(!st)return;st.innerHTML=`<div class="px-lvph"><div class="px-lvic">🌙</div><h3>لا توجد قرعة مجدولة الآن</h3><p class="muted">يبدأ البث تلقائيًا في موعد قرعة كل ليلة بعد نشر أسئلتها. افتح هذه الصفحة وقت القرعة لتشاهد إعلان الفائزين لحظة بلحظة.</p>
+  ${NB.mode==='demo'?'<button class="btn" id="lvsim">▶️ عرض تجريبي للبث</button>':''}</div>`;const b=$('#lvsim');if(b)b.onclick=lvSimStart}
+function lvSimStart(){const pool=[...new Set(board().map(p=>dispN(p.name,true)))].filter(Boolean);const def=['ع. م. الغنمي','ن. س. غ.','أم فيصل','خالد الحمدان','س. ع.'];
+  const W=(pool.length>=4?shuf(pool):def).slice(0,4);const t=Date.now()+8000;
+  LVS.sim={drawAt:t,winners:W.map(n=>({name:n})),cnt:{v:1,h:0,t:0,c:0}};LVS.day=-1;LVS.n={day:-1,drawAt:t,commit:NQ.sha256('sim'+t),q:['سؤال تجريبي','سؤال تجريبي']};LVS.d=null;LVS.shown=0;rLive()}
+function lvTick(){if(cur!=='live'){lvStop();LVS.sim=null;return}const n=LVS.n;if(!n)return;const now=Date.now();
+  if(LVS.sim&&!LVS.d&&now>=LVS.sim.drawAt+3500)LVS.d={day:-1,at:now,winners:LVS.sim.winners,seed:NQ.sha256('seed'+now),commit:LVS.n.commit,algo:'محاكاة'};
+  if(!LVS.sim&&!LVS.d&&now>=n.drawAt&&NB.mode==='demo'&&!LVS.ticking&&now-(LVS.tk||0)>2500){LVS.ticking=1;LVS.tk=now;NB.tick().then(()=>NB.draw(LVS.day)).then(d=>{if(d){LVS.d=d}}).finally(()=>{LVS.ticking=0;lvUpdate()})}
+  if(!LVS.sim&&!LVS.d&&now>=n.drawAt&&NB.mode==='firebase'&&!LVC.fire()&&now-(LVS.tk||0)>4000){LVS.tk=now;NB.draw(LVS.day).then(d=>{if(d){LVS.d=d;lvUpdate()}}).catch(()=>{})}
+  const c=$('#lvcd');if(c)c.textContent=nqLeft(n.drawAt);lvUpdate()}
+function lvUpdate(){const st=$('#lvstage');if(!st||LVS.anim||cur!=='live')return;const n=LVS.n,d=LVS.d,now=Date.now();if(!n)return;
+  const ph=d?'reveal':now<n.drawAt?'wait':'drawing';const air=$('#lvair');if(air)air.hidden=!(ph==='drawing'||ph==='reveal'&&LVS.shown<(d.winners||[]).length||ph==='wait'&&n.drawAt-now<15*60000);
+  if(ph==='wait'){if(LVS.ph!=='wait'){LVS.ph='wait';const p=prayer(todayMs());st.innerHTML=`<div class="px-lvph"><small class="muted">قرعة الليلة ${AR(Math.max(0,n.day))}</small><h3>تبدأ القرعة الآلية بعد</h3><div class="px-lvcd" id="lvcd">${nqLeft(n.drawAt)}</div>
+     <p class="muted">${nqWhen?nqWhen(n.drawAt):''} • يدخلها كل من أصاب إجابة واحدة على الأقل</p>${n.commit?`<p class="muted nq-mono">بصمة السرّ المعلنة قبل السحب: <code>${esc(String(n.commit).slice(0,24))}…</code></p>`:''}</div>`}return}
+  if(ph==='drawing'){if(LVS.ph!=='drawing'){LVS.ph='drawing';snd('drum');st.innerHTML=`<div class="px-lvph"><h3>🎲 جارٍ السحب الآن…</h3><div class="px-tvsp px-lvspin" id="lvspin">…</div><p class="muted">تُحسب النتيجة آليًا من بصمة السرّ وعشوائية عامة لا يتحكم بها أحد.</p></div>`;
+      const pool=[...new Set(board().map(p=>dispN(p.name,true)))].filter(Boolean);let i=0;clearInterval(LVS.sp);LVS.sp=setInterval(()=>{const e=$('#lvspin');if(!e||LVS.ph!=='drawing')return clearInterval(LVS.sp);e.textContent=pool.length?pool[i++%pool.length]:['🌙','⭐','🎲','✨'][i++%4]},110)}return}
+  // الإعلان
+  const W=d.winners||[];if(LVS.ph!=='reveal'){LVS.ph='reveal';clearInterval(LVS.sp)}
+  if(LVS.shown<W.length){lvReveal();return}
+  st.innerHTML=lvResultHTML(d);const r=$('#lvagain');if(r)r.onclick=()=>{LVS.shown=0;LVS.ph='';lvUpdate()};lvVerify(d)}
+function lvResultHTML(d){const W=d.winners||[];return `<div class="px-lvph"><h3>🏆 فائزو قرعة الليلة ${AR(Math.max(0,d.day))}</h3><div class="px-tvw px-lvw">${W.map((w,i)=>`<div><span>${AR(i+1)}</span> ⭐ ${esc(lvPub(w))}${w.g==='f'?' <small>(مشاركة)</small>':''}</div>`).join('')||'<p>لا يوجد مؤهلون هذه الليلة</p>'}</div>
+  <p class="muted">مبارك للفائزين، وسيتواصل معهم المشرفون. تقبّل الله من الجميع.</p><div class="flex" style="justify-content:center"><button class="btn sm sec2" id="lvagain">🔁 إعادة العرض</button><button class="btn sm sec2" onclick="go('night')">⭐ تفاصيل الليلة</button></div></div>`}
+async function lvReveal(){const st=$('#lvstage'),d=LVS.d,W=d.winners||[];LVS.anim=true;
+  const pool=[...new Set(board().map(p=>dispN(p.name,true)).concat(W.map(lvPub)))].filter(Boolean);
+  st.innerHTML=`<div class="px-lvph"><h3>🎲 قرعة الليلة ${AR(Math.max(0,d.day))}</h3><div class="px-tvsp px-lvspin" id="lvspin">…</div><div class="px-tvw px-lvw" id="lvw">${W.slice(0,LVS.shown).map((w,i)=>`<div><span>${AR(i+1)}</span> ⭐ ${esc(lvPub(w))}</div>`).join('')}</div></div>`;
+  try{for(let i=LVS.shown;i<W.length;i++){if(cur!=='live')break;snd('drum');await new Promise(r=>{let t=0;const iv=setInterval(()=>{const e=$('#lvspin');if(!e){clearInterval(iv);return r()}e.textContent=pool[rnd(pool.length)]||'…';if((t+=90)>2000){clearInterval(iv);r()}},90)});
+    const e=$('#lvspin');if(e)e.textContent='🏆 '+lvPub(W[i]);const l=$('#lvw');if(l)l.insertAdjacentHTML('beforeend',`<div class="px-lvnew"><span>${AR(i+1)}</span> ⭐ ${esc(lvPub(W[i]))}</div>`);
+    LVS.shown=i+1;snd('win');confetti();await new Promise(r=>setTimeout(r,1400))}}finally{LVS.anim=false}lvUpdate()}
+function lvVerify(d){const v=$('#lvver');if(!v||v.dataset.d==String(d.day)+d.seed)return;v.dataset.d=String(d.day)+d.seed;
+  v.innerHTML=`<details class="px-ax"><summary>🔐 التحقق من عدالة القرعة</summary><div class="nq-mono"><p>بصمة السرّ (أُعلنت قبل السحب): <code>${esc(String(d.commit||'—'))}</code></p><p>البذرة: <code>${esc(String(d.seed||'—'))}</code></p>
+   ${d.beacon&&d.beacon.round?`<p>عشوائية عامة: drand رقم ${AR(d.beacon.round)}</p>`:''}${d.poolHash?`<p>بصمة قائمة المؤهلين: <code>${esc(String(d.poolHash).slice(0,32))}…</code></p>`:''}<p>الخوارزمية: ${esc(String(d.algo||''))}</p></div>
+   ${d.secret?'<button class="btn sm" id="lvchk">✔ تحقّق الآن</button><span id="lvchkr"></span>':'<p class="muted">يُكشف السرّ بعد القرعة للتحقق.</p>'}</details>`;
+  const b=$('#lvchk');if(b)b.onclick=()=>{let ok=false;try{ok=!!NQ.verifyDraw(d)}catch(e){}$('#lvchkr').innerHTML=ok?' <b class="ok">✔ النتيجة مطابقة: السرّ يوافق البصمة والفائزون مستخرجون حسابيًا</b>':' <b class="err">✗ تعذّر التحقق</b>'}}
+
+/* بطاقة البث على الرئيسية قبل القرعة بثلاث ساعات وبعدها بساعة */
+const hBaseLive=rHome;
+rHome=function(){hBaseLive();lvPick().then(n=>{if(!n||cur!=='home'||$('#pxlvc'))return;const now=Date.now(),soon=n.status!=='drawn'&&n.drawAt-now<3*36e5,just=n.status==='drawn'&&now-n.drawAt<36e5;if(!soon&&!just)return;
+  const t=$('#home .px-today');if(!t)return;t.insertAdjacentHTML('beforebegin',`<div class="card px-lvhome" id="pxlvc"><div class="flex sp"><b>📡 ${just?'أُعلنت نتيجة قرعة الليلة':now>=n.drawAt?'القرعة جارية الآن':'البث المباشر لقرعة الليلة'}</b><button class="btn sm" onclick="go('live')">شاهد البث</button></div>${soon&&now<n.drawAt?`<small class="muted">تبدأ بعد ${nqLeft(n.drawAt)}</small>`:''}</div>`)}).catch(()=>{})};
+
+/* في Firebase: مزامنة رابط البث ضمن محتوى المجتمع */
+SYNC.keys.push('liveURL');
+if(location.hash==='#live')setTimeout(()=>{if(cur!=='live')go('live')},300);
+const goLive0=go;go=function(id){if(id!=='live'){lvStop();LVS.sim=null;LVS.anim=false}return goLive0.apply(this,arguments)};
+/* ─── أرشيف المسابقات عبر السنوات ───
+   S.arch = {سنة: {y, t, nights:[{d,q:[..],a:[..],w:[أسماء معلنة]}], days:[{d,ref,q}], dw:[{d,w:[..]}], st:{people,answers,nights,winners}, src, at}}
+   لا تُؤرشف إجابات ليلة إلا بعد قرعتها، والأسماء معلنة فقط (الأحرف الأولى للمشاركات). */
+const AY=y=>AR(y)+' هـ';
+const archPub=n=>{n=String(n||'').trim();if(/\*$|\(مشاركة\)$/.test(n))return NQ.initials(n.replace(/\s*(\*|\(مشاركة\))$/,''));return dispN(n,true)};
+async function archBuild(y=CUR_Y){const A={y,t:'مسابقة تدبّر الرمضانية '+AY(y),nights:[],days:[],dw:[],st:{},src:'auto',at:Date.now()};
+  let ns=[],ds=[];try{ns=await NB.nights()}catch(e){}try{ds=await NB.draws()}catch(e){}
+  const by=Object.fromEntries(ds.map(d=>[+d.day,d]));let nAns=0;
+  for(const n of ns.filter(n=>n.q)){const d=by[n.day];if(!d)continue; // ليالٍ لم تُسحب: لا تُكشف إجاباتها
+    let a=d.answers||[];if(!a.length&&NB.canAdmin()){try{const k=await NB.adminNight(n.day);a=(k&&k.key||[]).map(x=>x.answer||x)}catch(e){}}
+    try{if(NB.canAdmin())nAns+=(await NB.answers(n.day)).length;else nAns+=d.total|0}catch(e){nAns+=d.total|0}
+    A.nights.push({d:n.day,q:n.q,a,w:(d.winners||[]).map(w=>w.name),n:d.total|0})}
+  for(let i=1;i<=30;i++){const q=getQ(i);if(q&&q.q)A.days.push({d:i,ref:q.ref,q:q.q})}
+  const dws={};S.draws.forEach(x=>{(dws[x.day]=dws[x.day]||[]).push(...x.winners.map(n=>dispN(n,true)))});A.dw=Object.entries(dws).map(([d,w])=>({d:+d,w}));
+  A.st={people:new Set(S.subs.map(s=>keyOf(s.name))).size,answers:S.subs.length,nAns,nights:A.nights.length,winners:A.nights.reduce((a,n)=>a+n.w.length,0)+A.dw.reduce((a,x)=>a+x.w.length,0)};
+  return A}
+async function archSaveCurrent(){const A=await archBuild(CUR_Y);S.arch=S.arch||{};S.arch[CUR_Y]=A;save();SYNC.auto();return A}
+/* استيراد: JSON (تصدير المنصة أو موسم واحد أو قائمة مواسم) أو CSV: السنة، الليلة، السؤال١، الإجابة١، السؤال٢، الإجابة٢، الفائزون (| بينهم، و* بعد اسم المشاركة) */
+function archNorm(o){const y=+lqDig(o.y||o.year||o['السنة']);if(!y||y<1400||y>1500)return null;
+  const nights=(o.nights||o.layali||[]).map(n=>({d:+lqDig(n.d||n.day||n.night),q:(n.q||n.questions||[]).map(String).slice(0,2),a:(n.a||n.answers||[]).map(String).slice(0,2),w:(n.w||n.winners||[]).map(w=>archPub(typeof w==='object'?w.name:w)),n:+n.n||0})).filter(n=>n.d>0&&n.d<=30);
+  return{y,t:o.t||o.title||'مسابقة تدبّر الرمضانية '+AY(y),nights,days:(o.days||[]).map(x=>({d:+x.d,ref:String(x.ref||''),q:String(x.q||'')})),dw:(o.dw||[]).map(x=>({d:+x.d,w:(x.w||[]).map(archPub)})),st:o.st||{},src:'import',at:Date.now()}}
+function archMerge(A){S.arch=S.arch||{};const o=S.arch[A.y];if(!o){A.st=archStats(A);S.arch[A.y]=A;return}
+  A.nights.forEach(n=>{const i=o.nights.findIndex(x=>x.d===n.d);if(i>=0)o.nights[i]=n;else o.nights.push(n)});o.nights.sort((a,b)=>a.d-b.d);
+  if(A.days.length)o.days=A.days;if(A.dw.length)o.dw=A.dw;o.st={...archStats(o),...(A.st&&Object.keys(A.st).length?A.st:{})}}
+function archStats(A){return{...(A.st||{}),nights:A.nights.length,winners:A.nights.reduce((a,n)=>a+n.w.length,0)+(A.dw||[]).reduce((a,x)=>a+x.w.length,0)}}
+function archImport(t){t=String(t||'').trim();let n=0;if(!t)return 0;
+  if(/^[\[{]/.test(t)){let o=JSON.parse(t);if(o.arch)o=Object.values(o.arch);if(!Array.isArray(o))o=[o];o.forEach(x=>{const A=archNorm(x);if(A){archMerge(A);n+=A.nights.length||1}})}
+  else{const G={};parseTable(t).forEach(r=>{const y=+lqDig(r[0]),d=+lqDig(r[1]);if(!y||!d||d>30)return;(G[y]=G[y]||[]).push({d,q:[r[2]||'',r[4]||''].filter(Boolean),a:[r[3]||'',r[5]||''].filter(Boolean),w:String(r[6]||'').split(/[|،]/).map(x=>x.trim()).filter(Boolean)})});
+    Object.entries(G).forEach(([y,nights])=>{const A=archNorm({y,nights});if(A){archMerge(A);n+=A.nights.length}})}
+  save();SYNC.auto();return n}
+/* العرض */
+let ARQ='',ARY=0;
+function archHTML(A,q){const hit=s=>!q||qtNorm(String(s||'')).includes(q);const N=A.nights.filter(n=>!q||[...n.q,...n.a,...n.w].some(hit)),D=(A.days||[]).filter(x=>!q||hit(x.q)||hit(x.ref));
+  if(q&&!N.length&&!D.length&&!hit(A.t))return '';const st=A.st||{};
+  return `<div class="card px-arc" data-y="${A.y}"><div class="flex sp"><h2>📚 رمضان ${AY(A.y)}${A.live?' <span class="badge">الموسم الحالي</span>':''}</h2>${A.src==='import'?'<span class="badge">مستورد</span>':''}</div>
+   <div class="stats">${[['nights','ليلة مسابقة'],['winners','فائز'],['people','مشارك'],['answers','إجابة تدبّر']].filter(([k])=>st[k]).map(([k,t])=>`<div class="stat"><b>${AR(st[k])}</b>${t}</div>`).join('')}</div>
+   ${N.map(n=>`<details ${q?'open':''}><summary>⭐ الليلة ${AR(n.d)}${n.w.length?` — ${AR(n.w.length)} فائزين`:''}</summary>${n.q.map((x,i)=>`<div class="px-arq"><b>س${AR(i+1)}:</b> ${esc(x)}${n.a[i]?`<div class="ok">✔ ${esc(n.a[i])}</div>`:''}</div>`).join('')}
+     ${n.w.length?`<div class="px-arw">🏆 ${n.w.map(w=>`<span>${esc(archPub(w))}</span>`).join('')}</div>`:''}</details>`).join('')}
+   ${D.length?`<details ${q&&D.length?'open':''}><summary>📖 أسئلة التدبّر اليومية (${AR(D.length)})</summary>${D.map(x=>`<div class="px-arq"><small class="ref">اليوم ${AR(x.d)} • ${esc(x.ref)}</small><div>${esc(x.q)}</div></div>`).join('')}</details>`:''}
+   ${(A.dw||[]).length&&!q?`<details><summary>🎲 فائزو القرعة اليومية</summary>${A.dw.map(x=>`<div class="px-arw"><small>اليوم ${AR(x.d)}:</small> ${x.w.map(w=>`<span>${esc(archPub(w))}</span>`).join('')}</div>`).join('')}</details>`:''}
+   ${isAdmin()&&!A.live?`<div class="flex"><button class="btn sm sec2" data-arx="${A.y}">⬇️ JSON</button><button class="btn sm red" data-ard="${A.y}">حذف الموسم</button></div>`:''}</div>`}
+async function rArch(){const el=$('#arch'),q=qtNorm(ARQ||'').trim(),Y=Object.keys(S.arch||{}).map(Number).sort((a,b)=>b-a);
+  let curA=null;if(!(S.arch||{})[CUR_Y]){try{curA=await archBuild(CUR_Y);curA.live=1;if(!curA.nights.length&&!curA.dw.length)curA=null}catch(e){}}
+  if(cur!=='arch')return;
+  const all=(curA?[curA]:[]).concat(Y.map(y=>S.arch[y])),list=ARY?all.filter(A=>A.y===ARY):all;
+  const body=list.map(A=>archHTML(A,q)).join('');
+  el.innerHTML=`<div class="card"><h2>📚 أرشيف المسابقات</h2><p class="muted">أسئلة كل ليلة وإجاباتها وفائزوها في المواسم السابقة. أسماء المشاركات تظهر بالأحرف الأولى.</p>
+   <div class="flex"><input id="arq" placeholder="ابحث في الأسئلة والإجابات والفائزين" value="${esc(ARQ)}" style="flex:1"><button class="btn sm" id="arqb">بحث</button></div>
+   <div class="tabs px-tabs" style="margin-top:8px"><button data-ay="0" class="${!ARY?'on':''}">كل المواسم</button>${all.map(A=>`<button data-ay="${A.y}" class="${ARY===A.y?'on':''}">${AY(A.y)}</button>`).join('')}</div></div>
+   ${body||`<div class="card"><p class="muted" style="text-align:center">${q?'لا توجد نتائج مطابقة.':'لا توجد مواسم في الأرشيف بعد. يُؤرشف موسم ١٤٤٨ تلقائيًا بعد رمضان، ويمكن للمشرف إضافة المواسم السابقة.'}</p></div>`}
+   ${isAdmin()?`<div class="card px-adm"><h2>🛠️ إدارة الأرشيف</h2>
+    <div class="flex"><button class="btn sm" id="arnow">🗄️ أرشفة موسم ${AY(CUR_Y)} الآن</button><button class="btn sm sec2" id="arexp">⬇️ تصدير الأرشيف JSON</button></div>
+    <details class="px-ax"><summary>➕ إضافة ليلة من موسم سابق</summary><div class="grid2"><input id="ary" type="number" min="1400" max="1500" value="${CUR_Y-1}" placeholder="السنة"><input id="ard" type="number" min="1" max="30" placeholder="الليلة"></div>
+     <div class="grid2"><input id="arq1" placeholder="السؤال الأول"><input id="ara1" placeholder="إجابته"><input id="arq2" placeholder="السؤال الثاني"><input id="ara2" placeholder="إجابته"></div>
+     <input id="arw" placeholder="الفائزون (افصل بـ | وضع * بعد اسم المشاركة ليظهر بالأحرف الأولى)"><button class="btn sm" id="aradd">إضافة للأرشيف</button></details>
+    <details class="px-ax"><summary>⬆️ استيراد مواسم (JSON أو CSV)</summary><p class="muted">أعمدة CSV: السنة، الليلة، السؤال١، الإجابة١، السؤال٢، الإجابة٢، الفائزون (بينهم |، و* بعد اسم المشاركة). أو الصق ملف JSON مصدّرًا من المنصة.</p>
+     <textarea id="art" rows="4" dir="auto" placeholder="1447,1,في أي سورة…,البقرة,…,…,محمد علي|نورة سالم*"></textarea><div class="flex"><button class="btn sm" id="arimp">استيراد</button><label class="btn sm sec2" style="margin:0;cursor:pointer">📄 ملف<input type="file" id="arf" accept=".json,.csv,.txt,.tsv" hidden></label></div></details></div>`:''}`;
+  const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};const go2=()=>{ARQ=$('#arq').value;rArch()};
+  on('arqb',go2);$('#arq').onkeydown=e=>{if(e.key==='Enter')go2()};$$('#arch [data-ay]').forEach(b=>b.onclick=()=>{ARY=+b.dataset.ay;rArch()});
+  on('arnow',async()=>{if(S.arch&&S.arch[CUR_Y]&&!confirm('موسم '+AY(CUR_Y)+' مؤرشف مسبقًا. تحديثه بالبيانات الحالية؟'))return;const A=await archSaveCurrent();cheer(`أُرشف الموسم: ${AR(A.nights.length)} ليلة ✅`);rArch()});
+  on('arexp',()=>dl('tadabbur-archive.json',JSON.stringify({arch:S.arch||{}},null,1),'application/json'));
+  on('aradd',()=>{const y=+$('#ary').value,d=+$('#ard').value;if(!y||!d||d>30)return toast('اكتب السنة ورقم الليلة');const q=[$('#arq1').value.trim(),$('#arq2').value.trim()].filter(Boolean);if(!q.length)return toast('اكتب سؤالًا واحدًا على الأقل');
+    const A=archNorm({y,nights:[{d,q,a:[$('#ara1').value.trim(),$('#ara2').value.trim()].filter(Boolean),w:$('#arw').value.split('|').map(x=>x.trim()).filter(Boolean)}]});archMerge(A);save();SYNC.auto();cheer('أضيفت للأرشيف ✅');rArch()});
+  const imp=t=>{try{const n=archImport(t);toast(n?`استُورد ${AR(n)} ليلة ✅`:'لم يُعثر على بيانات صالحة');rArch()}catch(e){toast('ملف غير صالح')}};
+  on('arimp',()=>imp($('#art').value));const f=$('#arf');if(f)f.onchange=e=>{const x=e.target.files[0];if(x)x.text().then(imp)};
+  $$('[data-arx]').forEach(b=>b.onclick=()=>dl('tadabbur-'+b.dataset.arx+'.json',JSON.stringify(S.arch[b.dataset.arx],null,1),'application/json'));
+  $$('[data-ard]').forEach(b=>b.onclick=()=>{if(prompt('اكتب «حذف» لحذف موسم '+b.dataset.ard)!=='حذف')return;delete S.arch[b.dataset.ard];save();SYNC.auto();rArch()})}
+/* لوحة الشرف تشمل فائزي الأرشيف */
+const hofE0=hofEntries;
+hofEntries=function(){const H=hofE0();Object.values(S.arch||{}).forEach(A=>{if(+A.y===CUR_Y)return;const y=H[A.y]=H[A.y]||[];A.nights.forEach(n=>n.w.forEach(w=>y.push({n:archPub(w),t:'فائز الليلة '+AR(n.d)})))});return H};
+SYNC.keys.push('arch');
+/* أرشفة تلقائية بعد انتهاء رمضان (على جهاز المشرف أو في الوضع التجريبي) */
+setTimeout(()=>{try{if(ramDay()>30&&!(S.arch||{})[CUR_Y]&&(NB.mode==='demo'||NB.canAdmin()))archBuild(CUR_Y).then(A=>{if(!A.nights.length&&!A.dw.length)return;S.arch=S.arch||{};S.arch[CUR_Y]=A;save();SYNC.auto();ntPush('أُرشف موسم '+AY(CUR_Y),'تجده في «الأرشيف»','📚')})}catch(e){}},6000);
+/* ══════ v8: أدوات مشتركة للميزات الجديدة (المشاركات، التبويبات الفرعية، أقسام الإدارة) ══════ */
+const myNm=()=>(PF().name||S.me.name||'').trim();
+const myPubN=()=>{const p=PF(),n=myNm();return n?shownName(n,p.g,p.show,p.nick):''};
+const myG=()=>PF().g||'';
+function hk(s){s=keyOf(String(s||''));let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+const riyDate=ms=>{const r=new Date(ms+TZ*36e5);return r.getUTCFullYear()+'-'+String(r.getUTCMonth()+1).padStart(2,'0')+'-'+String(r.getUTCDate()).padStart(2,'0')};
+const fmtT=ms=>nqWhen?nqWhen(ms):'';
+const safeURL=u=>{try{const x=new URL(String(u||'').trim());return x.protocol==='https:'?x.href:''}catch(e){return ''}};
+const urlHost=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
+/* مشاركات المستخدمين: محليًا دائمًا، وفي Firebase ضمن مجموعة sub (تخضع للقواعد: العام بعد الاعتماد فقط) */
+const SUB={fire:()=>NB.mode==='firebase'&&NB.fb&&NB.user,
+  put(k,d,st='p'){const o={id:uid(),k,ts:Date.now(),st,d,mine:1};if(!(this.fire()&&k==='sup'))S.subL=(S.subL||[]).concat(o);save();
+    if(this.fire()){const{F}=NB.fb;F.setDoc(NB.ref('sub',o.id),{k,uid:NB.user.uid,ts:o.ts,st:'p',d}).catch(()=>{})}return o},
+  loc(k,pub){return (S.subL||[]).filter(x=>x.k===k&&(!pub||x.st==='a'))},
+  async pull(k,pub){if(!this.fire())return false;try{const{F}=NB.fb,cs=[F.where('k','==',k)];if(pub)cs.push(F.where('st','==','a'));
+      const q=await F.getDocs(F.query(NB.col('sub'),...cs)),R=q.docs.map(d=>({id:d.id,...d.data()}));let ch=false;S.subL=S.subL||[];
+      R.forEach(r=>{const i=S.subL.findIndex(x=>x.id===r.id);if(i<0){S.subL.push({id:r.id,k:r.k,ts:r.ts,st:r.st,d:r.d||{}});ch=true}else if(S.subL[i].st!==r.st){S.subL[i].st=r.st;ch=true}});if(ch)save();return ch}catch(e){return false}},
+  mod(id,st){const x=(S.subL||[]).find(y=>y.id===id);if(x){if(st==='x')S.subL=S.subL.filter(y=>y!==x);else x.st=st;save()}
+    if(this.fire()){const{F}=NB.fb;(st==='x'?F.deleteDoc(NB.ref('sub',id)):F.updateDoc(NB.ref('sub',id),{st})).catch(()=>{})}},
+  upd(id,d){const x=(S.subL||[]).find(y=>y.id===id);if(x){x.d={...x.d,...d};save()}if(this.fire()){const{F}=NB.fb;F.updateDoc(NB.ref('sub',id),{d:x?x.d:d}).catch(()=>{})}}};
+/* تبويبات فرعية موحّدة */
+const subTabs=(grp,cur,L)=>`<div class="tabs px-gt" role="tablist">${L.map(([k,t])=>`<button data-${grp}="${k}" class="${cur===k?'on':''}" role="tab" aria-selected="${cur===k}">${t}</button>`).join('')}</div>`;
+function subBind(root,grp,set){$$(`#${root} [data-${grp}]`).forEach(b=>b.onclick=()=>{set(b.dataset[grp]);try{$('#'+root).scrollIntoView({block:'start'})}catch(e){}})}
+/* سجل أقسام الإدارة الجديدة */
+const AX8=[];
+const ax8=(k,ic,t,html,bind,open,pull)=>AX8.push({k,ic,t,html,bind,open,pull});
+const v8=id=>{const e=$('#'+id);return e?String(e.value||'').trim():''};
+const on8=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
+/* ══════ v8: الحلقات — حلقات التلاوة عن بُعد، والمرافقة في الحفظ ══════ */
+const HL={t:'c',pair:''};
+const HLG={'':'للجميع',m:'للرجال',f:'للنساء'};
+function hlNext(c,now=Date.now()){const[H,M]=(c.tm||'20:00').split(':').map(Number),dur=(+c.dur||45)*6e4;
+  if(c.d){const[y,m,d]=c.d.split('-').map(Number);const s=Date.UTC(y,m-1,d,H-TZ,M);return s+dur>now?s:null}
+  const t0=todayMs();for(let k=0;k<8;k++){const day=t0+k*864e5;if(!(c.wd||[]).includes(new Date(day).getUTCDay()))continue;const s=day+(H-TZ)*36e5+M*6e4;if(s+dur>now)return s}return null}
+function hlState(c,now=Date.now()){const s=hlNext(c,now);if(s==null)return{st:'done'};const dur=(+c.dur||45)*6e4;return{s,st:now>=s-15*6e4&&now<=s+dur?'live':'soon',key:riyDate(s)}}
+const hlSched=c=>c.d?dstr(Date.UTC(...c.d.split('-').map((x,i)=>i===1?x-1:+x))):'كل '+(c.wd||[]).slice().sort().map(i=>DAYS[i]).join(' و');
+const hlMine=id=>(S.hlMe||{})[id];
+function hlRoster(id){return SUB.loc('circ').filter(x=>x.d.c===id)}
+function hlCircHTML(){const L=(S.circ||[]),g=myG(),now=Date.now();
+  return `<h3>📖 حلقات التلاوة عن بُعد</h3><p class="muted">حلقات أسبوعية بمواعيد ثابتة يقرأ فيها المشارك على مُقرئ عبر Zoom أو Google Meet. سجّل في الحلقة، ويظهر لك رابط الدخول قبل الموعد بربع ساعة، ثم سجّل حضورك.</p>
+  ${L.length?L.map(c=>{const s=hlState(c,now),me=hlMine(c.id),okG=!c.g||c.g===g,url=safeURL(c.url),n=hlRoster(c.id).length;
+    return `<div class="px-wp px-hl" data-hl="${c.id}"><div class="flex sp"><b>${esc(c.t)}</b><span class="badge">${HLG[c.g||'']}</span></div>
+      <small class="muted">المقرئ: ${esc(c.sh||'—')} • ${hlSched(c)} • ${AR(c.tm||'')} • ${AR(+c.dur||45)} دقيقة${c.cap?` • المقاعد ${AR(n)}/${AR(c.cap)}`:''}</small>${c.desc?`<p>${esc(c.desc)}</p>`:''}
+      ${s.st==='done'?'<p class="muted">انتهت هذه الحلقة.</p>':`<p class="muted">${s.st==='live'?'🟢 الحلقة متاحة الآن':'الموعد القادم: '+dstr(s.s+TZ*36e5)+' — '+fmtT(s.s)+' (بعد '+nqLeft(s.s)+')'}</p>`}
+      <div class="flex">${!okG?`<small class="muted">هذه الحلقة ${HLG[c.g]} فقط${g?'':' — حدّد صفتك في «ملفي»'}.</small>`:me?`<button class="btn sm sec2" data-hlx="${c.id}">إلغاء التسجيل</button>
+        ${s.st==='live'&&url?`<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">🎥 ادخل الحلقة (${esc(urlHost(url))})</a>`:''}
+        ${s.st==='live'?((me.att||[]).includes(s.key)?'<span class="badge">✅ سُجّل حضورك</span>':`<button class="btn sm" data-hla="${c.id}">✅ سجّل حضوري</button>`):''}<small class="muted">حضرت ${AR((me.att||[]).length)} مرة</small>`
+        :(c.cap&&n>=c.cap?'<small class="muted">اكتمل العدد</small>':`<button class="btn sm" data-hls="${c.id}">سجّلني في الحلقة</button>`)}</div></div>`}).join(''):'<p class="muted">لا توجد حلقات بعد. يضيفها المشرف من لوحة الإدارة.</p>'}`}
+function hlCircBind(){
+  $$('[data-hls]').forEach(b=>b.onclick=()=>{const c=(S.circ||[]).find(x=>x.id===b.dataset.hls);if(!c)return;if(!myNm())return profOpen(()=>rHlq());if(c.g&&c.g!==myG())return toast('هذه الحلقة '+HLG[c.g]+' فقط');
+    S.hlMe=S.hlMe||{};const r=SUB.put('circ',{c:c.id,n:myNm(),pub:myPubN(),g:myG(),fam:famOf(),att:[]});S.hlMe[c.id]={sid:r.id,att:[]};save();cheer('سُجّلت في الحلقة، يظهر الرابط قبل الموعد بربع ساعة');rHlq()});
+  $$('[data-hlx]').forEach(b=>b.onclick=()=>{const m=hlMine(b.dataset.hlx);if(m&&m.sid)SUB.mod(m.sid,'x');delete S.hlMe[b.dataset.hlx];save();rHlq()});
+  $$('[data-hla]').forEach(b=>b.onclick=()=>{const c=(S.circ||[]).find(x=>x.id===b.dataset.hla),m=hlMine(c.id),s=hlState(c);if(s.st!=='live')return;m.att=[...new Set([...(m.att||[]),s.key])];save();if(m.sid)SUB.upd(m.sid,{att:m.att});cheer('سُجّل حضورك، بارك الله فيك');rHlq()})}
+
+/* المرافقة في الحفظ: يقترن مرافق (من الكبار) بمتابَع، من الجنس نفسه أو محرمًا */
+const MREL=['أب','أم','ابن','بنت','أخ','أخت','زوج','زوجة','جد','جدة','حفيد','حفيدة','عم','عمة','خال','خالة'];
+const mnMine=()=>{const h=hk(myNm());return h&&myNm()?(S.ment||[]).filter(p=>p.m.hk===h||p.s.hk===h):[]};
+const mnLogs=pid=>SUB.loc('mlog').filter(x=>x.d.p===pid).sort((a,b)=>b.ts-a.ts);
+function mnSum(pid){const L=mnLogs(pid);let ay=0,rv=0,last=0;const days=new Set();L.forEach(x=>{if(x.d.t==='h')ay+=Math.max(0,(+x.d.to||0)-(+x.d.fr||0)+1);if(x.d.t==='r')rv++;if(x.d.t!=='fb'){last=Math.max(last,x.ts);days.add(riyDate(x.ts))}});
+  const wk=[];for(let k=6;k>=0;k--){const d=riyDate(Date.now()-k*864e5);wk.push(L.some(x=>x.d.t!=='fb'&&riyDate(x.ts)===d))}return{ay,rv,last,days:days.size,wk,fb:L.filter(x=>x.d.t==='fb')}}
+const surOpts=sel=>SN.map((n,i)=>`<option value="${i+1}" ${+sel===i+1?'selected':''}>${AR(i+1)}. ${n}</option>`).join('');
+function mnLogRow(x){const n=SN[(+x.d.s||1)-1]||'';return x.d.t==='fb'?`<div class="row">💬 <b>المرافق:</b> ${'⭐'.repeat(+x.d.st||0)} ${esc(x.d.note||'')} <small class="muted">${dstr(x.ts+TZ*36e5)}</small></div>`
+  :`<div class="row">${x.d.t==='h'?'🆕 حفظ':'🔁 مراجعة'}: ${esc(n)} ${AR(x.d.fr||'')}${x.d.to?'–'+AR(x.d.to):''} ${x.d.q?'• '+esc(x.d.q):''} ${x.d.note?'<small>— '+esc(x.d.note)+'</small>':''} <small class="muted">${dstr(x.ts+TZ*36e5)}</small></div>`}
+function hlMentHTML(){const P=mnMine(),h=hk(myNm()),reqd=SUB.loc('mreq').some(x=>x.mine);
+  let out=`<h3>🤝 المرافقة في الحفظ</h3><p class="muted">يقترن أحد كبار القبيلة (مرافق) بشاب أو شابة يتابع حفظهم ومراجعتهم أسبوعيًا. الاقتران من الجنس نفسه، أو بين المحارم فقط، وتديره الإدارة.</p>`;
+  if(!P.length)out+=reqd?'<p class="muted">✅ وصل طلبك للإدارة، وسيظهر اقترانك هنا عند اعتماده.</p>':`<div class="grid2"><div><label>أرغب أن أكون</label><select id="mnr"><option value="s">متابَعًا (أريد من يتابع حفظي)</option><option value="m">مرافقًا (أتابع حفظ غيري)</option></select></div><div><label>الهدف (اختياري)</label><input id="mng" maxlength="60" placeholder="مثال: حفظ جزء عمّ"></div></div>
+    <label class="flex"><input type="checkbox" id="mnmh" style="width:auto"> أفضّل أن يكون مرافقي من محارمي</label><button class="btn sm" id="mnrq">إرسال الطلب للإدارة</button>`;
+  P.forEach(p=>{const iM=p.m.hk===h,o=iM?p.s:p.m,sm=mnSum(p.id),L=mnLogs(p.id);
+    out+=`<div class="px-wp" data-mp="${p.id}"><div class="flex sp"><b>${iM?'👤 متابَعك':'🧓 مرافقك'}: ${esc(o.pub)}</b>${p.rel?`<span class="badge">محرم: ${esc(p.rel)}</span>`:''}</div>${p.goal?`<small class="muted">الهدف: ${esc(p.goal)}</small>`:''}
+      <div class="stats"><div class="stat"><b>${AR(sm.ay)}</b>آية حفظ جديد</div><div class="stat"><b>${AR(sm.rv)}</b>مراجعة</div><div class="stat"><b>${AR(sm.days)}</b>يوم نشاط</div><div class="stat"><b>${sm.last?AR(Math.floor((Date.now()-sm.last)/864e5)):'—'}</b>يوم منذ آخر نشاط</div></div>
+      <div class="px-wk" aria-label="نشاط آخر ٧ أيام">${sm.wk.map(x=>`<i class="${x?'on':''}"></i>`).join('')}</div>
+      ${iM?`<h4>ملاحظة وتقييم للمتابَع</h4><div class="grid2"><select id="mnst_${p.id}">${[5,4,3,2,1].map(i=>`<option value="${i}">${'⭐'.repeat(i)}</option>`).join('')}</select><input id="mnno_${p.id}" maxlength="140" placeholder="توجيه أو تشجيع"></div><div class="flex"><button class="btn sm" data-mnfb="${p.id}">إرسال</button><button class="btn sm sec2" data-mnwa="${p.id}">تذكير عبر واتساب</button></div>`
+      :`<h4>سجّل حفظك أو مراجعتك</h4><div class="grid2"><select id="mnt_${p.id}"><option value="h">حفظ جديد</option><option value="r">مراجعة</option></select><select id="mns_${p.id}">${surOpts(p.ls||78)}</select><input id="mnf_${p.id}" type="number" min="1" placeholder="من آية"><input id="mnto_${p.id}" type="number" min="1" placeholder="إلى آية"><select id="mnq_${p.id}"><option>متقن</option><option>جيد</option><option>يحتاج مراجعة</option></select><input id="mnn_${p.id}" maxlength="100" placeholder="ملاحظة (اختياري)"></div><button class="btn sm" data-mnlg="${p.id}">حفظ في السجل</button>`}
+      <details class="px-ax"><summary>السجل (${AR(L.length)})</summary>${L.slice(0,30).map(mnLogRow).join('')||'<p class="muted">لا يوجد نشاط بعد.</p>'}</details></div>`});
+  return out}
+function hlMentBind(){on8('mnrq',()=>{if(!myNm()||!myG())return profOpen(()=>rHlq());SUB.put('mreq',{n:myNm(),pub:myPubN(),g:myG(),fam:famOf(),by:PF().by||'',r:v8('mnr'),goal:v8('mng'),mh:$('#mnmh').checked?1:0});cheer('أُرسل طلبك للإدارة');rHlq()});
+  $$('[data-mnlg]').forEach(b=>b.onclick=()=>{const p=b.dataset.mnlg,g=k=>v8('mn'+k+'_'+p),fr=+g('f'),to=+g('to')||fr,s=+g('s'),mx=SA[s-1]||286;if(!fr||fr>mx||to<fr||to>mx)return toast('أدخل أرقام آيات صحيحة (١–'+AR(mx)+')');
+    SUB.put('mlog',{p,t:g('t'),s,fr,to,q:g('q'),note:g('n')});const P=(S.ment||[]).find(x=>x.id===p);if(P){P.ls=s}save();cheer('سُجّل في سجلك، زادك الله حرصًا');rHlq()});
+  $$('[data-mnfb]').forEach(b=>b.onclick=()=>{const p=b.dataset.mnfb;SUB.put('mlog',{p,t:'fb',st:+v8('mnst_'+p),note:v8('mnno_'+p)});cheer('أُرسلت ملاحظتك');rHlq()});
+  $$('[data-mnwa]').forEach(b=>b.onclick=()=>{const p=(S.ment||[]).find(x=>x.id===b.dataset.mnwa);waShare(`السلام عليكم ورحمة الله 🌙\nتذكير لطيف بورد الحفظ والمراجعة اليوم${p&&p.goal?' — هدفنا: '+p.goal:''}.\nسجّل حفظك في منصة تدبّر: ${siteURL()}#hlq`)})}
+function rHlq(){const el=$('#hlq');if(!el)return;const T=[['c','📖 حلقات التلاوة'],['m','🤝 المرافقة في الحفظ']];
+  el.innerHTML=`<div class="card">${subTabs('hlt',HL.t,T)}${HL.t==='c'?hlCircHTML():hlMentHTML()}</div>`;subBind('hlq','hlt',k=>{HL.t=k;rHlq()});
+  if(HL.t==='c')hlCircBind();else hlMentBind();
+  if(SUB.fire()&&!HL.pulled){HL.pulled=1;Promise.all([SUB.pull('mlog'),SUB.pull('mreq')]).then(r=>{if(r.some(Boolean)&&cur==='hlq')rHlq()})}}
+SYNC.keys.push('circ','ment');
+
+/* الإدارة: الحلقات والمرافقة */
+ax8('c','📖','حلقات التلاوة',()=>{const L=S.circ||[];return `<div class="grid2"><input id="hct" maxlength="60" placeholder="اسم الحلقة (مثل: حلقة الفجر)"><input id="hcsh" maxlength="40" placeholder="المقرئ/المقرئة"><select id="hcg"><option value="">للجميع</option><option value="m">للرجال</option><option value="f">للنساء</option></select><input id="hctm" type="time" value="21:30"><input id="hcdu" type="number" min="15" max="180" value="45" placeholder="المدة بالدقائق"><input id="hccap" type="number" min="0" placeholder="عدد المقاعد (اختياري)"><input id="hcd" type="date" title="تاريخ لمرة واحدة (اختياري)"></div>
+   <div class="px-chk">${DAYS.map((d,i)=>`<label class="px-ck"><input type="checkbox" data-hcw="${i}"> ${d}</label>`).join('')}</div>
+   <input id="hcu" placeholder="رابط الحلقة https://zoom.us/... أو https://meet.google.com/..."><input id="hcds" maxlength="140" placeholder="وصف قصير (اختياري)"><button class="btn sm" id="hcadd">إضافة الحلقة</button>
+   ${L.map(c=>{const R=hlRoster(c.id),s=hlState(c);return `<details class="px-ax"><summary>${esc(c.t)} — ${HLG[c.g||'']} • ${AR(R.length)} مسجّل</summary><small class="muted">${hlSched(c)} ${AR(c.tm)}${s.key?' • جلسة '+s.key:''}</small>
+     ${R.map(r=>`<div class="row flex sp"><span>${esc(r.d.n)} <small class="muted">${esc(r.d.fam||'')} • حضر ${AR((r.d.att||[]).length)}</small></span>${s.key?`<label class="flex"><input type="checkbox" style="width:auto" data-hcat="${r.id}|${s.key}" ${(r.d.att||[]).includes(s.key)?'checked':''}> حاضر</label>`:''}</div>`).join('')||'<p class="muted">لا مسجّلين بعد.</p>'}
+     <button class="btn sm red" data-hcdel="${c.id}">حذف الحلقة</button></details>`}).join('')}`},
+  re=>{on8('hcadd',()=>{const wd=$$('[data-hcw]').filter(x=>x.checked).map(x=>+x.dataset.hcw),url=safeURL(v8('hcu'));if(!v8('hct'))return toast('اكتب اسم الحلقة');if(!wd.length&&!v8('hcd'))return toast('اختر أيام الحلقة أو تاريخًا');if(v8('hcu')&&!url)return toast('الرابط يجب أن يبدأ بـ https');
+      S.circ=(S.circ||[]).concat({id:uid(),t:v8('hct'),sh:v8('hcsh'),g:v8('hcg'),tm:v8('hctm')||'21:30',dur:+v8('hcdu')||45,cap:+v8('hccap')||0,d:v8('hcd'),wd,url,desc:v8('hcds')});save();toast('أُضيفت الحلقة');re()});
+    $$('[data-hcdel]').forEach(b=>b.onclick=()=>{if(!confirm('حذف الحلقة؟'))return;S.circ=S.circ.filter(c=>c.id!==b.dataset.hcdel);save();re()});
+    $$('[data-hcat]').forEach(b=>b.onchange=()=>{const[id,k]=b.dataset.hcat.split('|'),r=(S.subL||[]).find(x=>x.id===id);if(!r)return;const a=new Set(r.d.att||[]);b.checked?a.add(k):a.delete(k);SUB.upd(id,{att:[...a]})})});
+ax8('c','🤝','المرافقة في الحفظ',()=>{const R=SUB.loc('mreq').filter(x=>x.st!=='a'),P=S.ment||[],N=S.mentN||{};const opt=r=>R.filter(x=>x.d.r===r).map(x=>`<option value="${x.id}">${esc(x.d.n)} (${x.d.g==='f'?'أنثى':'ذكر'}${x.d.fam?' • '+esc(x.d.fam):''}${x.d.mh?' • يفضّل محرمًا':''})</option>`).join('');
+  return `<p class="muted">اختر من الطلبات أو اكتب الأسماء. لا يُقبل اقتران رجل بامرأة إلا محرمًا مع تحديد صلة القرابة.</p>
+   <div class="grid2"><div><label>المرافق</label><select id="mam"><option value="">— من الطلبات —</option>${opt('m')}</select><input id="mamn" placeholder="أو اكتب الاسم"><select id="mamg"><option value="m">ذكر</option><option value="f">أنثى</option></select></div>
+   <div><label>المتابَع</label><select id="mas"><option value="">— من الطلبات —</option>${opt('s')}</select><input id="masn" placeholder="أو اكتب الاسم"><select id="masg"><option value="m">ذكر</option><option value="f">أنثى</option></select></div></div>
+   <div class="grid2"><label class="flex"><input type="checkbox" id="mamh" style="width:auto"> اقتران محارم</label><select id="marel"><option value="">— صلة القرابة —</option>${MREL.map(r=>`<option>${r}</option>`).join('')}</select><input id="magl" maxlength="60" placeholder="الهدف (مثل: جزء تبارك)"></div><button class="btn sm" id="maadd">اعتماد الاقتران</button>
+   <h4>الاقترانات (${AR(P.length)})</h4>${P.map(p=>{const s=mnSum(p.id);return `<div class="row flex sp"><span>${esc((N[p.id]||{}).m||p.m.pub)} ← ${esc((N[p.id]||{}).s||p.s.pub)} ${p.rel?'<small>(محرم: '+esc(p.rel)+')</small>':''} <small class="muted">${AR(s.ay)} آية • ${AR(s.rv)} مراجعة</small></span><button class="btn sm red" data-madel="${p.id}">فكّ</button></div>`}).join('')||'<p class="muted">لا اقترانات بعد.</p>'}`},
+  re=>{const pick=(sel,nm,gs)=>{const r=(S.subL||[]).find(x=>x.id===v8(sel));return r?{n:r.d.n,pub:r.d.pub||NQ.initials(r.d.n),g:r.d.g,rid:r.id}:v8(nm)?{n:v8(nm),pub:dispN(v8(nm),true),g:v8(gs)}:null};
+    on8('maadd',()=>{const m=pick('mam','mamn','mamg'),s=pick('mas','masn','masg'),mh=$('#mamh').checked,rel=v8('marel');if(!m||!s)return toast('حدّد المرافق والمتابَع');if(keyOf(m.n)===keyOf(s.n))return toast('لا يمكن أن يكون الشخص نفسه');
+      if(m.g!==s.g&&!(mh&&rel))return toast('لا يُقرن رجل بامرأة إلا محرمًا: فعّل «اقتران محارم» وحدد الصلة');if(mh&&!rel)return toast('حدّد صلة القرابة');
+      const id=uid();S.ment=(S.ment||[]).concat({id,m:{pub:m.pub,g:m.g,hk:hk(m.n)},s:{pub:s.pub,g:s.g,hk:hk(s.n)},rel:mh?rel:'',goal:v8('magl'),ts:Date.now()});S.mentN=S.mentN||{};S.mentN[id]={m:m.n,s:s.n};
+      [m.rid,s.rid].forEach(r=>r&&SUB.mod(r,'a'));save();toast('اعتُمد الاقتران');re()});
+    $$('[data-madel]').forEach(b=>b.onclick=()=>{if(!confirm('فكّ هذا الاقتران؟'))return;S.ment=S.ment.filter(p=>p.id!==b.dataset.madel);save();re()})});
+/* ══════ v8: الزكاة والصدقة — حاسبة زكاة المال، زكاة الفطر للأسرة، والتبرع عبر الجمعية (روابط خارجية فقط) ══════ */
+const ZK={t:'m'};
+const DON=[['iftar','🍽️','إفطار صائم'],['zmal','💰','زكاة المال'],['zfitr','🌾','زكاة الفطر'],['sadaqa','🤲','صدقة عامة'],['water','💧','سقيا الماء']];
+const DON_DEF='https://ehsan.sa';
+const chOrg=()=>S.chOrg||{n:'',logo:'',u:{}};
+const donURL=k=>safeURL((chOrg().u||{})[k])||safeURL(chOrg().home)||DON_DEF;
+const donTemp=()=>!Object.values(chOrg().u||{}).some(safeURL)&&!safeURL(chOrg().home);
+function donBtns(only){const o=chOrg(),L=only?DON.filter(d=>only.includes(d[0])):DON;
+  return `<div class="px-don">${L.map(([k,ic,t])=>`<a class="btn sm ${k==='zfitr'||k==='zmal'?'':'sec2'}" href="${esc(donURL(k))}" target="_blank" rel="noopener" data-don="${k}">${ic} ${t}</a>`).join('')}</div>
+  <small class="muted">يفتح صفحة التبرع الرسمية ${o.n?'لـ'+esc(o.n):'(منصة إحسان)'}، والدفع يتم هناك مباشرة؛ التطبيق لا يستقبل أي أموال.</small>`}
+/* أسعار الذهب والفضة: سعر حي مجاني (gold-api.com) يُحفظ مؤقتًا، ويقدّمه المشرف يدويًا إن شاء */
+const OZ=31.1035,USD_SAR=3.75;
+function zkPrice(){const a=S.zkp||{},c=JSON.parse(localStorage.getItem('tadabbur.metals')||'null');
+  if(+a.au>0)return{au:+a.au,ag:+a.ag||(c&&c.ag)||0,src:'سعر المشرف'+(a.at?' ('+dstr(a.at+TZ*36e5)+')':''),man:1};
+  if(c&&c.au)return{au:c.au,ag:c.ag,src:'سعر السوق '+dstr(c.at+TZ*36e5)+' — '+fmtT(c.at)};return{au:0,ag:0,src:''}}
+async function zkFetch(force){const c=JSON.parse(localStorage.getItem('tadabbur.metals')||'null');if(!force&&c&&Date.now()-c.at<6*36e5)return c;
+  try{const g=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});const[a,b]=await Promise.all([g('https://api.gold-api.com/price/XAU'),g('https://api.gold-api.com/price/XAG')]);
+    if(!(a.price>100&&b.price>1))throw 0;const o={au:+(a.price/OZ*USD_SAR).toFixed(2),ag:+(b.price/OZ*USD_SAR).toFixed(3),at:Date.now()};localStorage.setItem('tadabbur.metals',JSON.stringify(o));return o}catch(e){return null}}
+const KAR={24:1,22:22/24,21:21/24,18:18/24};
+function zkCalc(z,p){const n=k=>Math.max(0,+z[k]||0);const gold=n('g24')*p.au+n('g22')*p.au*KAR[22]+n('g21')*p.au*KAR[21]+n('g18')*p.au*KAR[18],silver=n('sv')*p.ag;
+  const assets=n('cash')+n('bank')+gold+silver+n('stk')+n('fund')+n('trade')+n('recv'),net=assets-n('debt'),nisG=85*p.au,nisS=595*p.ag,nis=z.nb==='s'?nisS:nisG;
+  return{gold,silver,assets,net,nisG,nisS,nis,due:p.au>0&&net>=nis?net*0.025:0}}
+const SAR=x=>AR(Math.round(x).toLocaleString('en-US'))+' ريال';
+function zkMalHTML(){const z=S.zkm||{},p=zkPrice(),f=(k,t,ph='')=>`<div><label>${t}</label><input type="number" min="0" step="any" inputmode="decimal" data-zk="${k}" value="${esc(z[k]||'')}" placeholder="${ph}"></div>`;
+  return `<h3>💰 حاسبة زكاة المال</h3><p class="muted">تجب الزكاة إذا بلغ المال النصاب وحال عليه الحول الهجري (سنة قمرية)، ومقدارها ربع العشر (٢٫٥٪). النصاب قيمة ٨٥ غرامًا من الذهب أو ٥٩٥ غرامًا من الفضة.</p>
+  <div class="px-zkp" id="zkpr">${p.au?`سعر غرام الذهب عيار ٢٤: <b>${AR(p.au.toFixed(2))} ريال</b>${p.ag?` • الفضة: <b>${AR(p.ag.toFixed(2))} ريال</b>`:''}<br><small class="muted">${esc(p.src)}</small>`:'<small class="muted">جارٍ جلب سعر الذهب اليوم… إن لم يظهر فأدخل السعر يدويًا أو اطلبه من المشرف.</small>'} <button class="btn sm sec2" id="zkrf">تحديث السعر</button></div>
+  <h4>النقد والأرصدة</h4><div class="grid2">${f('cash','نقد في اليد')}${f('bank','أرصدة البنوك والمحافظ')}</div>
+  <h4>الذهب والفضة (بالغرام، غير الحُليّ المعدّ للاستعمال على قول الجمهور)</h4><div class="grid2">${f('g24','ذهب عيار ٢٤')}${f('g22','ذهب عيار ٢٢')}${f('g21','ذهب عيار ٢١')}${f('g18','ذهب عيار ١٨')}${f('sv','فضة')}</div>
+  <h4>الاستثمارات والتجارة</h4><div class="grid2">${f('stk','أسهم للمتاجرة (القيمة السوقية)')}${f('fund','صناديق استثمارية (القيمة)')}${f('trade','عروض التجارة (قيمة البضاعة بسعر البيع)')}${f('recv','ديون لك مرجوّة السداد')}</div>
+  <h4>يُخصم</h4><div class="grid2">${f('debt','ديون عليك حالّة (مستحقة الآن)')}<div><label>النصاب المعتمد</label><select data-zk="nb"><option value="g" ${z.nb!=='s'?'selected':''}>الذهب (٨٥ غ)</option><option value="s" ${z.nb==='s'?'selected':''}>الفضة (٥٩٥ غ)</option></select></div></div>
+  ${p.au?'':`<div class="grid2"><div><label>سعر غرام الذهب ٢٤ يدويًا (ريال)</label><input type="number" min="0" step="any" id="zkau" value="${esc((S.zkp||{}).au||'')}"></div></div>`}
+  <div class="px-zkr" id="zkmr"></div>
+  <h4>⏳ تذكير الحول</h4><div class="grid2"><div><label>تاريخ بلوغ المال النصاب (بداية الحول)</label><input type="date" id="zkhd" value="${esc(z.hd||'')}"></div><div id="zkhw" class="muted"></div></div>
+  <small class="muted">الحاسبة للتقريب والاستئناس، وفي الحالات الخاصة (الأسهم طويلة الأجل، الرواتب، الديون المتعثرة) يُرجع إلى أهل العلم أو هيئة الزكاة والضريبة والجمارك.</small>
+  <h4>أخرج زكاتك</h4>${donBtns(['zmal','sadaqa'])}`}
+function zkMalBind(){const c=()=>{const z=S.zkm||(S.zkm={});$$('[data-zk]').forEach(i=>z[i.dataset.zk]=i.value);const au=$('#zkau');if(au&&+au.value>0){S.zkp={...(S.zkp||{}),au:+au.value}}save();
+    const p=zkPrice(),r=zkCalc(z,p),el=$('#zkmr');if(!el)return;
+    el.innerHTML=!p.au?'أدخل سعر الذهب لحساب النصاب.':`مجموع الأموال الزكوية: <b>${SAR(r.assets)}</b> • بعد خصم الديون: <b>${SAR(r.net)}</b><br>النصاب اليوم: ${SAR(r.nis)} (${z.nb==='s'?'٥٩٥ غ فضة':'٨٥ غ ذهب'})<br>
+      ${r.due?`<b class="px-big">الزكاة الواجبة: ${SAR(r.due)}</b> <small>(٢٫٥٪ إذا حال الحول)</small><div class="flex"><button class="btn sm sec2" id="zkwa">مشاركة النتيجة</button></div>`:'<b>لم يبلغ المال النصاب، فلا زكاة فيه الآن.</b>'}`;
+    const w=$('#zkwa');if(w)w.onclick=()=>waShare(`💰 حاسبة الزكاة — منصة تدبّر\nالأموال الزكوية بعد الديون: ${SAR(r.net)}\nالنصاب: ${SAR(r.nis)}\nالزكاة (٢٫٥٪): ${SAR(r.due)}\n${siteURL()}#zk`);
+    const hd=$('#zkhd').value,hw=$('#zkhw');z.hd=hd;save();if(hd){const t=Date.parse(hd+'T00:00:00Z'),due=t+354*864e5,left=Math.ceil((due-todayMs())/864e5);hw.innerHTML=`يحول الحول بعد سنة هجرية (٣٥٤ يومًا تقريبًا): <b>${dstr(due)}</b> ${left>0?'— بعد '+AR(left)+' يومًا':'— <b>حال الحول، أخرج زكاتك</b>'}`}else hw.textContent='حدّد التاريخ ليذكّرك التطبيق قبل حلول الحول.'};
+  $$('[data-zk],#zkau,#zkhd').forEach(i=>i.oninput=i.onchange=c);c();
+  on8('zkrf',()=>zkFetch(true).then(o=>{toast(o?'حُدّث السعر':'تعذّر جلب السعر، أدخله يدويًا');if(cur==='zk')rZk()}));
+  if(!zkPrice().au||!JSON.parse(localStorage.getItem('tadabbur.metals')||'null'))zkFetch().then(o=>{if(o&&cur==='zk'&&ZK.t==='m'&&!(S.zkp||{}).au)rZk()})}
+/* زكاة الفطر للأسرة */
+function eidMs(){if(S.eidD){const[y,m,d]=S.eidD.split('-').map(Number);return Date.UTC(y,m-1,d)}return startMs()+30*864e5}
+function eidPrayer(){const d=eidMs(),p=prayer(d);return d+(p.sunrise+0.25-TZ)*36e5}
+function zfHTML(){const z=S.zf||{m:[{n:myNm()||'أنا',on:1}],kg:3,pr:'',cash:''};const n=(z.m||[]).filter(x=>x.on).length,ep=eidPrayer(),now=Date.now(),start=eidMs()-2*864e5;
+  return `<h3>🌾 زكاة الفطر للأسرة</h3><p class="muted">صاع من غالب قوت البلد (نحو ٣ كجم من الأرز) عن كل فرد تعوله: الصغير والكبير والذكر والأنثى، ويُستحب إخراجها عن الحمل. وقتها من غروب شمس آخر يوم من رمضان إلى صلاة العيد، ويجوز تقديمها بيوم أو يومين، ولا تؤخَّر عن صلاة العيد.</p>
+  <div class="px-zkp">⏰ آخر موعد لإخراجها: قبل صلاة العيد <b>${dstr(eidMs())} — نحو ${fmtT(ep)}</b><br>${now>ep?'انتهى وقتها لهذا العام.':now>=start?`<b>وقت الإخراج الآن</b> — يتبقى ${nqLeft(ep)}`:`يبدأ وقت التقديم بعد ${nqLeft(start)}`}</div>
+  <h4>أفراد الأسرة (${AR(n)})</h4><div id="zfm">${(z.m||[]).map((x,i)=>`<div class="row flex sp"><label class="flex"><input type="checkbox" style="width:auto" data-zfo="${i}" ${x.on?'checked':''}> <input data-zfn="${i}" value="${esc(x.n)}" maxlength="30" style="max-width:180px"></label><button class="btn sm red" data-zfd="${i}" aria-label="حذف">✕</button></div>`).join('')}</div>
+  <div class="flex"><button class="btn sm sec2" id="zfadd">+ فرد</button><button class="btn sm sec2" id="zfadd5">+ ٥ أفراد</button></div>
+  <div class="grid2"><div><label>الصاع (كجم)</label><input id="zfk" type="number" step="0.1" min="2" max="4" value="${z.kg||3}"></div><div><label>سعر الكيلو (ريال، اختياري)</label><input id="zfp" type="number" step="0.5" min="0" value="${esc(z.pr||'')}"></div></div>
+  <div class="px-zkr" id="zfr"></div>
+  <label class="flex"><input type="checkbox" id="zfdone" style="width:auto" ${z.done?'checked':''}> أخرجتُ زكاة الفطر هذا العام ✅</label>
+  <h4>أخرجها عبر الجمعية</h4>${donBtns(['zfitr'])}`}
+function zfBind(){const z=S.zf||(S.zf={m:[{n:myNm()||'أنا',on:1}],kg:3});const c=()=>{z.kg=+$('#zfk').value||3;z.pr=$('#zfp').value;$$('[data-zfn]').forEach(i=>z.m[+i.dataset.zfn].n=i.value);$$('[data-zfo]').forEach(i=>z.m[+i.dataset.zfo].on=i.checked?1:0);save();
+    const n=z.m.filter(x=>x.on).length,kg=n*z.kg,pr=+z.pr||0;$('#zfr').innerHTML=`<b class="px-big">${AR(+kg.toFixed(1))} كجم</b> عن ${AR(n)} ${n>10||n<3?'فردًا':'أفراد'}${pr?` • تكلفة تقريبية <b>${SAR(kg*pr)}</b>`:''}<br><small class="muted">إن أخرجتها عبر جمعية فهي توكيل لها بشراء الطعام وإيصاله للمستحقين قبل العيد.</small>`};
+  $$('#zk input').forEach(i=>i.oninput=i.onchange=c);c();
+  on8('zfadd',()=>{z.m.push({n:'فرد '+AR(z.m.length+1),on:1});save();rZk()});on8('zfadd5',()=>{for(let i=0;i<5;i++)z.m.push({n:'فرد '+AR(z.m.length+1),on:1});save();rZk()});
+  $$('[data-zfd]').forEach(b=>b.onclick=()=>{z.m.splice(+b.dataset.zfd,1);save();rZk()});const d=$('#zfdone');if(d)d.onchange=()=>{z.done=d.checked?1:0;save();if(z.done)cheer('تقبّل الله منك')}}
+function donHTML(){const o=chOrg(),lg=safeURL(o.logo);return `<h3>🤝 التبرع عبر الجمعية الخيرية</h3>${lg?`<img src="${esc(lg)}" alt="شعار ${esc(o.n)}" class="px-orglogo">`:''}<p><b>${esc(o.n||'منصة إحسان الوطنية للعمل الخيري')}</b></p>
+  <p class="muted">اختر نوع التبرع لتنتقل إلى صفحة التبرع الرسمية الموثوقة. لا يمر أي مبلغ عبر التطبيق ولا نحفظ أي بيانات دفع.</p>${donBtns()}
+  <h4>🎯 صدقتك في رمضان</h4><p class="muted">«من فطّر صائمًا كان له مثلُ أجره، غير أنه لا ينقص من أجر الصائم شيئًا» — رواه الترمذي (٨٠٧) وقال: حسن صحيح.</p>
+  <div class="px-chk">${DON.map(([k,ic,t])=>`<label class="px-ck ${(S.donL||{})[k]?'on':''}"><input type="checkbox" data-dl="${k}" ${(S.donL||{})[k]?'checked':''}> ${ic} تبرعت في ${t}</label>`).join('')}</div>`}
+function donBind(){$$('[data-dl]').forEach(i=>i.onchange=()=>{S.donL=S.donL||{};S.donL[i.dataset.dl]=i.checked?Date.now():0;save();if(i.checked)cheer('تقبّل الله صدقتك')})}
+function rZk(){const el=$('#zk');if(!el)return;const T=[['m','💰 زكاة المال'],['f','🌾 زكاة الفطر'],['d','🤝 تبرّع عبر الجمعية']];
+  el.innerHTML=`<div class="card">${subTabs('zkt',ZK.t,T)}${ZK.t==='m'?zkMalHTML():ZK.t==='f'?zfHTML():donHTML()}</div>`;subBind('zk','zkt',k=>{ZK.t=k;rZk()});
+  if(ZK.t==='m')zkMalBind();else if(ZK.t==='f')zfBind();else donBind()}
+SYNC.keys.push('chOrg','zkp','eidD');
+/* ربط حاسبة الأذكار القديمة بالحاسبة الجديدة */
+const zakatHTML0=zakatHTML;zakatHTML=function(){return zakatHTML0().replace(/<\/div>$/,'<div class="flex"><button class="btn sm" onclick="ZK.t=\'f\';go(\'zk\')">🌾 حاسبة الأسرة وإخراجها عبر الجمعية</button></div></div>')};
+/* الإدارة */
+ax8('c','🤝','الجمعية الخيرية وروابط التبرع',()=>{const o=chOrg();return `${donTemp()?'<p class="err">⚠️ رابط مؤقت: الأزرار تفتح الآن منصة إحسان (ehsan.sa) حتى تُضاف بيانات الجمعية المعتمدة.</p>':''}
+   <div class="grid2"><input id="cgn" maxlength="60" placeholder="اسم الجمعية" value="${esc(o.n||'')}"><input id="cgl" placeholder="رابط الشعار https://..." value="${esc(o.logo||'')}"><input id="cgh" placeholder="الصفحة الرئيسية للتبرع https://..." value="${esc(o.home||'')}"></div>
+   ${DON.map(([k,ic,t])=>`<input data-cgu="${k}" placeholder="${ic} رابط ${t} https://..." value="${esc((o.u||{})[k]||'')}">`).join('')}<button class="btn sm" id="cgs">حفظ</button>
+   <h4>أسعار الذهب والفضة وموعد العيد</h4><p class="muted">يجلب التطبيق السعر تلقائيًا من مصدر مجاني؛ إن أدخلت سعرًا هنا فهو المعتمد للجميع.</p><div class="grid2"><input id="cgau" type="number" step="any" placeholder="غرام الذهب ٢٤ (ريال)" value="${esc((S.zkp||{}).au||'')}"><input id="cgag" type="number" step="any" placeholder="غرام الفضة (ريال)" value="${esc((S.zkp||{}).ag||'')}"><div><label>تاريخ العيد (اختياري)</label><input id="cged" type="date" value="${esc(S.eidD||'')}"></div></div><button class="btn sm" id="cgps">حفظ الأسعار</button>`},
+  re=>{on8('cgs',()=>{const u={};let bad=0;$$('[data-cgu]').forEach(i=>{const v=i.value.trim();if(v&&!safeURL(v))bad=1;u[i.dataset.cgu]=safeURL(v)});if(bad||(v8('cgl')&&!safeURL(v8('cgl')))||(v8('cgh')&&!safeURL(v8('cgh'))))return toast('كل الروابط يجب أن تبدأ بـ https');
+      S.chOrg={n:v8('cgn'),logo:safeURL(v8('cgl')),home:safeURL(v8('cgh')),u};save();toast('حُفظت بيانات الجمعية');re()});
+    on8('cgps',()=>{S.zkp={au:+v8('cgau')||0,ag:+v8('cgag')||0,at:Date.now()};S.eidD=v8('cged');save();toast('حُفظت');re()})});
+/* ══════ v8: القبيلة — الدليل، رمضان أسرتي، تقرير الأسرة، سفرة القبيلة، التهاني، صلة الرحم، إنجازات القرآن، التكافل، الداعمون ══════ */
+const TR={t:'fam',q:''};
+ROLES.s='مشرف التكافل الأسري (سرّي)';
+/* دليل الفخوذ والأسر: أعداد ونقاط فقط، بلا أسماء أفراد ولا أرقام */
+function trDirHTML(){const T=treeParse(),fs=famStats(),q=keyOf(TR.q||''),F=f=>fs.find(x=>x.name===f)||{n:0,score:0,juz:0};
+  const B=T.length?T:[...new Set(fs.map(f=>f.br||'غير محدد'))].map(b=>({b,f:fs.filter(x=>(x.br||'غير محدد')===b).map(x=>x.name)}));
+  const L=B.map(t=>({b:t.b,f:t.f.filter(f=>!q||keyOf(f).includes(q)||keyOf(t.b).includes(q))})).filter(t=>t.f.length||(!q||keyOf(t.b).includes(q)));
+  return `<h3>🌳 دليل الفخوذ والأسر</h3><p class="muted">يعرض الفخوذ والأسر المشاركة وعدد المشاركين ونقاطها فقط، دون أسماء الأفراد أو أرقام التواصل.</p>
+  <div class="flex"><input id="trq" placeholder="ابحث عن أسرة أو فخذ" value="${esc(TR.q)}" aria-label="بحث في الدليل"><button class="btn sm" id="trqb">بحث</button></div>
+  ${L.map(t=>{const tot=t.f.reduce((a,f)=>a+F(f).n,0);return `<details class="px-ax" ${q?'open':''}><summary>🌿 ${esc(t.b)} <small class="muted">${AR(t.f.length)} أسرة • ${AR(tot)} مشارك</small></summary>${t.f.map(f=>{const s=F(f);return `<div class="row flex sp"><span>🏠 ${esc(f)}</span><small class="muted">${AR(s.n)} مشارك • ${AR(s.score)} نقطة • ${AR(s.juz)} جزءًا</small></div>`}).join('')||'<p class="muted">لا أسر بعد.</p>'}
+    <button class="btn sm sec2" data-trinv="${esc(t.b)}">📨 دعوة أبناء الفخذ</button></details>`}).join('')||'<p class="muted">لا توجد نتائج. يضيف المشرف شجرة الفخوذ والأسر من لوحة الإدارة.</p>'}`}
+function trDirBind(){const s=()=>{TR.q=v8('trq');rTrb()};on8('trqb',s);const i=$('#trq');if(i)i.onkeydown=e=>{if(e.key==='Enter')s()};$$('[data-trinv]').forEach(b=>b.onclick=()=>inviteShare(b.dataset.trinv,''))}
+/* رمضان أسرتي: مهام يومية تجتمع عليها الأسرة */
+const RFT_DEF=[['read','📖','قراءة جماعية لوجه من المصحف بعد العصر'],['tdb','💡','تدبّر آية اليوم والحديث عنها في المجلس'],['dua','🤲','الدعاء قبل الإفطار جماعة'],['adhk','📿','أذكار المساء معًا'],['qiyam','🕌','صلاة التراويح أو القيام']];
+const rft=()=>(S.rft&&S.rft.length?S.rft:RFT_DEF);
+const rfDay=()=>effDay()||0,rfKey=()=>riyDate(Date.now());
+function rfChecks(fam,dk){return SUB.loc('rfam').filter(x=>x.d.fam===fam&&x.d.dk===dk)}
+function rfHTML(){const f=famOf(),dk=rfKey(),C=f?rfChecks(f,dk):[],a=(typeof aotd==='function')?aotd():null;
+  if(!f)return `<h3>🏡 رمضان أسرتي</h3><p class="muted">حدّد أسرتك في «ملفي» لتشارك أسرتك المهام اليومية.</p><button class="btn sm" id="rfpf">ملفي</button>`;
+  const done=new Set(C.filter(x=>x.d.by===hk(myNm())).map(x=>x.d.t));
+  return `<h3>🏡 رمضان أسرتي — أسرة ${esc(f)}</h3><p class="muted">مهام يومية خفيفة تجمع الأسرة على القرآن والدعاء. علّم ما أنجزته، ويرى أفراد أسرتك الإنجاز المشترك.</p>
+  ${a?`<div class="px-wp"><small class="ref">آية اليوم للتدبّر — ${esc(a.ref)}</small><p class="px-ayah" id="rfay">…</p></div>`:''}
+  <div class="px-chk">${rft().map(([k,ic,t])=>{const by=C.filter(x=>x.d.t===k);return `<label class="px-ck ${done.has(k)?'on':''}"><input type="checkbox" data-rf="${k}" ${done.has(k)?'checked':''}> ${ic} ${esc(t)} ${by.length?`<small class="muted">(${AR(by.length)} من الأسرة)</small>`:''}</label>`}).join('')}</div>
+  <p class="muted">أنجزت أسرتك اليوم ${AR(new Set(C.map(x=>x.d.t)).size)} من ${AR(rft().length)} مهام.</p>`}
+function rfBind(){on8('rfpf',()=>profOpen(()=>rTrb()));const a=(typeof aotd==='function')?aotd():null;if(a&&$('#rfay'))aotdText(a).then(v=>{const e=$('#rfay');if(e)e.textContent=v?v.t:a.ref});
+  $$('[data-rf]').forEach(i=>i.onchange=()=>{const f=famOf(),dk=rfKey(),me=hk(myNm());if(!myNm())return profOpen(()=>rTrb());const ex=SUB.loc('rfam').find(x=>x.d.fam===f&&x.d.dk===dk&&x.d.t===i.dataset.rf&&x.d.by===me);
+    if(i.checked&&!ex){SUB.put('rfam',{fam:f,dk,t:i.dataset.rf,by:me,pub:myPubN()});cheer('بارك الله في أسرتك')}else if(!i.checked&&ex)SUB.mod(ex.id,'x');rTrb()})}
+/* تقرير الأسرة الأسبوعي لكبير الأسرة */
+function frData(f){const wk=Date.now()-7*864e5,mem=board().filter(p=>p.fam===f),fs=famStats(),me=fs.find(x=>x.name===f),rk=me?fs.indexOf(me)+1:0;
+  const rows=mem.map(p=>{const W=S.subs.filter(s=>keyOf(s.name)===p.k&&s.ts>=wk);return{n:dispN(p.name,true),wa:W.length,wp:W.reduce((a,s)=>a+s.pts+(s.bonus||0),0),pts:p.pts,wins:p.wins}}).sort((a,b)=>b.wp-a.wp||b.pts-a.pts);
+  const rf=SUB.loc('rfam').filter(x=>x.d.fam===f&&x.ts>=wk).length,hz=(S.hzc||[]).filter(r=>r.fam===f&&r.ts>=wk).length;
+  return{f,rows,rk,of:fs.length,score:me?me.score:0,juz:me?me.juz:0,wa:rows.reduce((a,r)=>a+r.wa,0),wp:rows.reduce((a,r)=>a+r.wp,0),rf,hz}}
+function frText(d){return `📊 التقرير الأسبوعي لأسرة ${d.f} — مسابقة تدبّر ${AR(CUR_Y)}هـ\n🏆 ترتيب الأسرة: ${AR(d.rk||'—')} من ${AR(d.of)} • النقاط: ${AR(d.score)}\n✍️ إجابات الأسبوع: ${AR(d.wa)} • نقاط الأسبوع: ${AR(d.wp)}\n📖 أجزاء ختمة الأسرة: ${AR(d.juz)} • 🏡 مهام «رمضان أسرتي»: ${AR(d.rf)} • 🎙️ تسجيلات الحفظ: ${AR(d.hz)}\n\n${d.rows.slice(0,15).map((r,i)=>`${AR(i+1)}. ${r.n}: ${AR(r.wa)} إجابة هذا الأسبوع (${AR(r.pts)} نقطة)`).join('\n')}\n\nبارك الله في الجميع 🌙 ${siteURL()}`}
+function frHTML(){const f=famOf();if(!f)return '';const d=frData(f);
+  return `<h3>📨 التقرير الأسبوعي للأسرة</h3><p class="muted">ملخص آخر ٧ أيام لأسرة ${esc(f)}، يرسله كبير الأسرة أو ممثلها إلى مجموعة الأسرة. الأسماء تظهر بالصيغة المعلنة فقط.</p>
+  <div class="stats"><div class="stat"><b>${AR(d.rk||'—')}</b>ترتيب الأسرة من ${AR(d.of)}</div><div class="stat"><b>${AR(d.wa)}</b>إجابة هذا الأسبوع</div><div class="stat"><b>${AR(d.wp)}</b>نقطة هذا الأسبوع</div><div class="stat"><b>${AR(d.rf)}</b>مهمة أسرية</div></div>
+  <div class="px-frt">${d.rows.map((r,i)=>`<div class="row flex sp"><span>${AR(i+1)}. ${esc(r.n)}</span><small>${AR(r.wa)} إجابة • ${AR(r.pts)} نقطة${r.wins?' • 🏆'+AR(r.wins):''}</small></div>`).join('')||'<p class="muted">لا مشاركات مسجلة لأفراد الأسرة بعد.</p>'}</div>
+  <div class="flex"><button class="btn sm" id="frwa">💬 إرسال عبر واتساب</button><button class="btn sm sec2" id="frimg">🖼️ بطاقة صورة</button><button class="btn sm sec2" id="frpr">🖨️ طباعة</button></div>
+  <label class="flex"><input type="checkbox" id="frhd" style="width:auto" ${PF().head?'checked':''}> أنا كبير الأسرة أو ممثلها — ذكّرني كل جمعة بإرسال التقرير</label>`}
+function frBind(){const f=famOf();if(!f)return;const d=()=>frData(f);on8('frwa',()=>{S.frSent=riyDate(Date.now());save();waShare(frText(d()))});
+  on8('frimg',()=>{const x=d();shareCanvas(brandCard({kicker:'📊 التقرير الأسبوعي',title:'أسرة '+f,big:AR(x.wp)+' نقطة',lines:['الترتيب: '+AR(x.rk||'—')+' من '+AR(x.of),'إجابات الأسبوع: '+AR(x.wa),'مهام رمضان أسرتي: '+AR(x.rf)],foot:'مسابقة تدبّر '+AR(CUR_Y)+'هـ • '+S.tribe}),'family-report.png','التقرير الأسبوعي لأسرة '+f)});
+  on8('frpr',()=>{const w=window.open('','_blank');if(!w)return toast('اسمح بالنوافذ المنبثقة للطباعة');w.document.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>تقرير أسرة ${esc(f)}</title><style>body{font-family:Tahoma,sans-serif;padding:24px;line-height:1.9;white-space:pre-wrap;color:#0b1d3a}</style></head><body>${esc(frText(d()))}<script>print()<\/script></body></html>`);w.document.close()});
+  const h=$('#frhd');if(h)h.onchange=()=>{PF().head=h.checked?1:0;save()}}
+/* سفرة القبيلة: تنسيق الإفطار الجماعي */
+function sfHTML(){const L=(S.sufra||[]).slice().sort((a,b)=>(a.d||'').localeCompare(b.d||'')),P=SUB.loc('sufra');
+  return `<h3>🍽️ سفرة القبيلة</h3><p class="muted">إفطارات جماعية تنسّقها الإدارة: الموعد والمكان، وما تحتاجه السفرة، ومن تكفّل بإحضاره.</p>
+  ${L.map(e=>{const my=P.find(p=>p.d.e===e.id&&p.d.by===hk(myNm()));return `<div class="px-wp"><div class="flex sp"><b>${esc(e.t)}</b><span class="badge">${e.d?dstr(Date.parse(e.d+'T00:00:00Z')):''}</span></div><small class="muted">📍 ${esc(e.pl||'—')}${e.note?' • '+esc(e.note):''}</small>
+    ${(e.items||[]).map(it=>{const by=P.filter(p=>p.d.e===e.id&&p.d.it===it);return `<div class="row flex sp"><span>${esc(it)}</span><span>${by.map(p=>`<small class="badge">${esc(p.d.pub)}</small>`).join(' ')}${!my?`<button class="btn sm sec2" data-sfb="${e.id}|${esc(it)}">أتكفّل به</button>`:''}</span></div>`}).join('')}
+    ${my?`<p class="muted">✅ تكفّلت بـ «${esc(my.d.it)}» — جزاك الله خيرًا <button class="btn sm red" data-sfx="${my.id}">تراجع</button></p>`:''}</div>`}).join('')||'<p class="muted">لا توجد سفرة مجدولة بعد.</p>'}`}
+function sfBind(){$$('[data-sfb]').forEach(b=>b.onclick=()=>{if(!myNm())return profOpen(()=>rTrb());const[e,it]=b.dataset.sfb.split('|');SUB.put('sufra',{e,it,by:hk(myNm()),pub:myPubN(),fam:famOf()});cheer('جزاك الله خيرًا، سُجّل تكفّلك');rTrb()});
+  $$('[data-sfx]').forEach(b=>b.onclick=()=>{SUB.mod(b.dataset.sfx,'x');rTrb()})}
+/* لوحة تهاني المناسبات (تُراجع قبل النشر) */
+const GRK=['🎓 تخرّج','💍 زواج','👶 مولود','📖 حفظ القرآن أو جزء منه','🕋 حج أو عمرة','🌷 شفاء','🎉 عيد','🌟 أخرى'];
+function grHTML(){const A=SUB.loc('greet',true).sort((a,b)=>b.ts-a.ts),mine=SUB.loc('greet').filter(x=>x.mine&&x.st==='p').length;
+  return `<h3>💐 تهاني مناسبات القبيلة</h3><p class="muted">شارك تهنئة لأحد أبناء القبيلة بمناسبة سعيدة. تُراجع الإدارة التهاني قبل نشرها.</p>
+  <div class="grid2"><select id="grk">${GRK.map(k=>`<option>${k}</option>`).join('')}</select><input id="grto" maxlength="40" placeholder="المهنّأ (اسم أو لقب)"></div><textarea id="grt" rows="2" maxlength="300" placeholder="نص التهنئة"></textarea><button class="btn sm" id="grs">إرسال للمراجعة</button>
+  ${mine?`<p class="muted">لديك ${AR(mine)} تهنئة بانتظار المراجعة.</p>`:''}<div class="px-wall">${A.map(g=>`<div class="px-wp"><small class="ref">${esc(g.d.k)} — ${esc(g.d.to)}</small><p>${esc(g.d.t)}</p><small class="muted">— ${esc(g.d.pub)}</small></div>`).join('')||'<p class="muted">لا تهاني منشورة بعد.</p>'}</div>`}
+function grBind(){on8('grs',()=>{const t=v8('grt');if(t.length<5||!v8('grto'))return toast('اكتب اسم المهنّأ ونص التهنئة');SUB.put('greet',{k:v8('grk'),to:v8('grto'),t,pub:myPubN()||'أحد أبناء القبيلة'});cheer('أُرسلت التهنئة للمراجعة');rTrb()})}
+/* صلة الرحم وزيارة كبار السن (قائمة شخصية على جهازك فقط) */
+function shHTML(){const L=S.silah||[],now=Date.now();
+  return `<h3>🤝 صلة الرحم</h3><p class="muted">«من أحب أن يُبسط له في رزقه، ويُنسأ له في أثره، فليصل رحمه» — متفق عليه (البخاري ٥٩٨٦، مسلم ٢٥٥٧). قائمتك خاصة على جهازك ولا تُرسل لأحد.</p>
+  <div class="grid2"><input id="shn" maxlength="40" placeholder="الاسم (مثل: العم أبو محمد)"><select id="shr"><option value="call">اتصال</option><option value="visit">زيارة</option></select><select id="shev"><option value="3">كل ٣ أيام</option><option value="7" selected>كل أسبوع</option><option value="14">كل أسبوعين</option><option value="30">كل شهر</option></select><label class="flex"><input type="checkbox" id="shel" style="width:auto"> من كبار السن</label></div><button class="btn sm" id="sha">إضافة</button>
+  ${L.map((x,i)=>{const due=x.last?x.last+x.ev*864e5:0,late=!x.last||due<=now;return `<div class="row flex sp ${late?'px-due':''}"><span>${x.el?'🧓 ':''}${esc(x.n)} <small class="muted">${x.r==='visit'?'زيارة':'اتصال'} كل ${AR(x.ev)} يوم • ${x.last?'آخر تواصل '+dstr(x.last+TZ*36e5):'لم تتواصل بعد'}</small>${late?' <b>حان موعد التواصل</b>':''}</span><span class="flex"><button class="btn sm" data-shd="${i}">✅ تواصلت</button><button class="btn sm red" data-shx="${i}" aria-label="حذف">✕</button></span></div>`}).join('')||'<p class="muted">أضف أقاربك وكبار السن ليذكّرك التطبيق بالتواصل معهم.</p>'}`}
+function shBind(){on8('sha',()=>{if(!v8('shn'))return toast('اكتب الاسم');S.silah=(S.silah||[]).concat({n:v8('shn'),r:v8('shr'),ev:+v8('shev')||7,el:$('#shel').checked?1:0,last:0});save();rTrb()});
+  $$('[data-shd]').forEach(b=>b.onclick=()=>{S.silah[+b.dataset.shd].last=Date.now();S.silahN=(S.silahN|0)+1;save();cheer('وصلك الله برحمته');rTrb()});$$('[data-shx]').forEach(b=>b.onclick=()=>{S.silah.splice(+b.dataset.shx,1);save();rTrb()})}
+const silahDue=()=>(S.silah||[]).filter(x=>!x.last||x.last+x.ev*864e5<=Date.now()).length;
+/* سجل إنجازات أبناء القبيلة في القرآن */
+const HONK=['ختم القرآن تلاوة','حفظ القرآن كاملًا','حفظ عشرة أجزاء','حفظ خمسة أجزاء','حفظ جزء','إجازة بالسند','ختمة استماع','ختمة في رمضان'];
+function hnHTML(){const H=(S.qhon||[]).slice().sort((a,b)=>(b.y||0)-(a.y||0)||b.ts-a.ts);
+  return `<h3>🏅 سجل إنجازات القرآن</h3><p class="muted">توثيق إنجازات أبناء وبنات القبيلة في القرآن الكريم. تُعتمد بعد تحقق الإدارة، وتُعرض الأسماء بالصيغة المعلنة.</p>
+  <div class="px-hon">${H.map(h=>`<div class="px-wp"><b>🏅 ${esc(h.pub)}</b> — ${esc(h.a)} <small class="muted">${AR(h.y||CUR_Y)}هـ${h.fam?' • أسرة '+esc(h.fam):''}${h.note?' • '+esc(h.note):''}</small></div>`).join('')||'<p class="muted">لا إنجازات موثقة بعد.</p>'}</div>
+  <details class="px-ax"><summary>➕ وثّق إنجازًا</summary><div class="grid2"><select id="hna">${HONK.map(k=>`<option>${k}</option>`).join('')}</select><input id="hnn" maxlength="40" placeholder="اسم صاحب الإنجاز" value="${esc(myNm())}"><input id="hny" type="number" min="1400" max="1500" value="${CUR_Y}"><input id="hnno" maxlength="80" placeholder="ملاحظة (مثل: على يد الشيخ فلان)"></div><button class="btn sm" id="hns">إرسال للتحقق</button></details>`}
+function hnBind(){on8('hns',()=>{const n=v8('hnn');if(!n)return toast('اكتب الاسم');const me=keyOf(n)===keyOf(myNm());SUB.put('hon',{a:v8('hna'),n,pub:me?myPubN():dispN(n,true),y:+v8('hny')||CUR_Y,note:v8('hnno'),fam:famOf()});cheer('أُرسل للتحقق، بارك الله في صاحبه');rTrb()})}
+/* صندوق التكافل الأسري: سرّي، يصل لمشرفي التكافل فقط */
+const SUPK=['مساعدة في مصاريف رمضان والعيد','سداد دين','علاج','إيجار سكن','تعليم','أخرى'];
+function spHTML(){const n=(S.supN|0);return `<h3>🤲 صندوق التكافل الأسري</h3><p class="muted">للتنسيق السرّي بين الأسر. الطلب يصل فقط إلى المشرفين المخوّلين بالتكافل، ولا يُنشر ولا يظهر لأحد غيرهم، ولا يُحفظ على جهازك بعد الإرسال. التطبيق لا يستقبل أموالًا.</p>
+  <div class="grid2"><select id="spk">${SUPK.map(k=>`<option>${k}</option>`).join('')}</select><select id="spf"><option value="self">لي ولأسرتي</option><option value="other">لأسرة أعرفها (بإذنها)</option></select></div>
+  <textarea id="spt" rows="3" maxlength="600" placeholder="وصف مختصر للحاجة"></textarea><input id="spc" maxlength="40" inputmode="tel" placeholder="وسيلة تواصل للمشرف فقط (جوال، اختياري)">
+  <button class="btn sm" id="sps">إرسال بسرّية</button>${n?`<p class="muted">✅ أرسلت ${AR(n)} طلبًا. سيتواصل معك المشرف المختص بإذن الله.</p>`:''}`}
+function spBind(){on8('sps',()=>{const t=v8('spt');if(t.length<10)return toast('اكتب وصفًا مختصرًا (١٠ أحرف على الأقل)');const o=SUB.put('sup',{k:v8('spk'),f:v8('spf'),t,c:v8('spc'),n:myNm(),fam:famOf(),s:'new'});
+  if(!SUB.fire()){/* الوضع المحلي: يبقى للمشرف على هذا الجهاز فقط */}S.supN=(S.supN|0)+1;save();['spt','spc'].forEach(i=>$('#'+i).value='');cheer('وصل طلبك بسرّية تامة، يسّر الله أمرك');rTrb()})}
+/* الداعمون والرعاة */
+function spnHTML(){const L=S.spn||[];return `<h3>💚 شكر الداعمين والرعاة</h3><p class="muted">نشكر كل من دعم مسابقة تدبّر بجوائز أو جهد، جعله الله في موازين حسناتهم.</p>
+  <div class="px-spn">${L.map(s=>{const lg=safeURL(s.logo),u=safeURL(s.u);return `<div class="px-wp">${lg?`<img src="${esc(lg)}" alt="${esc(s.n)}" class="px-orglogo">`:''}<b>${esc(s.n)}</b>${s.tier?` <span class="badge">${esc(s.tier)}</span>`:''}${s.note?`<p>${esc(s.note)}</p>`:''}${u?`<a href="${esc(u)}" target="_blank" rel="noopener" class="muted">${esc(urlHost(u))}</a>`:''}</div>`}).join('')||'<p class="muted">تضيف الإدارة الداعمين من لوحة الإدارة.</p>'}</div>`}
+function rTrb(){const el=$('#trb');if(!el)return;const T=[['fam','🏡 رمضان أسرتي'],['dir','🌳 الدليل'],['sufra','🍽️ سفرة القبيلة'],['greet','💐 التهاني'],['silah','🤝 صلة الرحم'],['hon','🏅 إنجازات القرآن'],['sup','🤲 التكافل'],['spn','💚 الداعمون']];
+  const B={fam:()=>rfHTML()+frHTML(),dir:trDirHTML,sufra:sfHTML,greet:grHTML,silah:shHTML,hon:hnHTML,sup:spHTML,spn:spnHTML};if(!B[TR.t])TR.t='fam';
+  el.innerHTML=`<div class="card">${subTabs('trt',TR.t,T)}${B[TR.t]()}</div>`;subBind('trb','trt',k=>{TR.t=k;rTrb()});
+  ({fam:()=>{rfBind();frBind()},dir:trDirBind,sufra:sfBind,greet:grBind,silah:shBind,hon:hnBind,sup:spBind,spn:()=>{}})[TR.t]();
+  if(SUB.fire()&&!TR.pulled){TR.pulled=1;Promise.all([SUB.pull('rfam'),SUB.pull('sufra'),SUB.pull('greet',true)]).then(r=>{if(r.some(Boolean)&&cur==='trb')rTrb()})}}
+SYNC.keys.push('sufra','qhon','spn','rft');
+/* الإدارة */
+ax8('c','🍽️','سفرة القبيلة',()=>`<div class="grid2"><input id="asft" maxlength="60" placeholder="العنوان (مثل: إفطار أسر الفخذ)"><input id="asfd" type="date"><input id="asfp" maxlength="60" placeholder="المكان"><input id="asfn" maxlength="100" placeholder="ملاحظة"></div><textarea id="asfi" rows="3" placeholder="ما تحتاجه السفرة، سطر لكل بند (تمر، قهوة، ماء، شوربة…)"></textarea><button class="btn sm" id="asfa">إضافة السفرة</button>
+  ${(S.sufra||[]).map(e=>`<div class="row flex sp"><span>${esc(e.t)} — ${esc(e.d||'')} <small class="muted">${AR(SUB.loc('sufra').filter(p=>p.d.e===e.id).length)} تكفّل</small></span><button class="btn sm red" data-asfx="${e.id}">حذف</button></div>`).join('')}`,
+  re=>{on8('asfa',()=>{const items=v8('asfi').split('\n').map(x=>x.trim()).filter(Boolean);if(!v8('asft')||!items.length)return toast('اكتب العنوان والبنود');S.sufra=(S.sufra||[]).concat({id:uid(),t:v8('asft'),d:v8('asfd'),pl:v8('asfp'),note:v8('asfn'),items});save();toast('أُضيفت');re()});
+    $$('[data-asfx]').forEach(b=>b.onclick=()=>{S.sufra=S.sufra.filter(e=>e.id!==b.dataset.asfx);save();re()})});
+ax8('c','💐','مراجعة التهاني وإنجازات القرآن',()=>{const G=SUB.loc('greet').filter(x=>x.st==='p'),H=SUB.loc('hon').filter(x=>x.st==='p');
+  return `<h4>التهاني (${AR(G.length)})</h4>${G.map(g=>`<div class="px-wp"><small class="ref">${esc(g.d.k)} — ${esc(g.d.to)}</small><p>${esc(g.d.t)}</p><div class="flex"><button class="btn sm" data-mda="${g.id}">نشر</button><button class="btn sm red" data-mdx="${g.id}">رفض</button></div></div>`).join('')||'<p class="muted">لا شيء.</p>'}
+  <h4>طلبات توثيق الإنجازات (${AR(H.length)})</h4>${H.map(h=>`<div class="row flex sp"><span>${esc(h.d.n)} — ${esc(h.d.a)} ${AR(h.d.y)} <small class="muted">${esc(h.d.note||'')}</small></span><span class="flex"><button class="btn sm" data-hna="${h.id}">اعتماد</button><button class="btn sm red" data-mdx="${h.id}">رفض</button></span></div>`).join('')||'<p class="muted">لا شيء.</p>'}
+  <h4>إضافة إنجاز مباشرة</h4><div class="grid2"><input id="ahn" placeholder="الاسم المعلن"><select id="aha">${HONK.map(k=>`<option>${k}</option>`).join('')}</select><input id="ahy" type="number" value="${CUR_Y}"><input id="ahf" placeholder="الأسرة (اختياري)"></div><button class="btn sm" id="ahadd">إضافة</button>
+  ${(S.qhon||[]).map((h,i)=>`<div class="row flex sp"><span>${esc(h.pub)} — ${esc(h.a)} ${AR(h.y)}</span><button class="btn sm red" data-ahx="${i}">حذف</button></div>`).join('')}`},
+  re=>{$$('[data-mda]').forEach(b=>b.onclick=()=>{SUB.mod(b.dataset.mda,'a');re()});$$('[data-mdx]').forEach(b=>b.onclick=()=>{SUB.mod(b.dataset.mdx,'x');re()});
+    $$('[data-hna]').forEach(b=>b.onclick=()=>{const h=(S.subL||[]).find(x=>x.id===b.dataset.hna);if(!h)return;S.qhon=(S.qhon||[]).concat({id:h.id,pub:h.d.pub,a:h.d.a,y:h.d.y,note:h.d.note,fam:h.d.fam,ts:Date.now()});SUB.mod(h.id,'a');save();re()});
+    on8('ahadd',()=>{if(!v8('ahn'))return toast('اكتب الاسم');S.qhon=(S.qhon||[]).concat({id:uid(),pub:v8('ahn'),a:v8('aha'),y:+v8('ahy')||CUR_Y,fam:v8('ahf'),ts:Date.now()});save();re()});
+    $$('[data-ahx]').forEach(b=>b.onclick=()=>{S.qhon.splice(+b.dataset.ahx,1);save();re()})});
+ax8('s','🤲','صندوق التكافل (سرّي)',()=>{const L=SUB.loc('sup').sort((a,b)=>b.ts-a.ts),ST={new:'جديد',fu:'قيد المتابعة',done:'أُغلق'};
+  return `<p class="muted">🔒 لا يراه إلا المشرف العام ومشرف التكافل. لا تنقل محتواه خارج المختصين.</p>${L.map(x=>`<div class="px-wp"><div class="flex sp"><b>${esc(x.d.k)}</b><select data-sps="${x.id}">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${x.d.s===k?'selected':''}>${v}</option>`).join('')}</select></div><p>${esc(x.d.t)}</p><small class="muted">${esc(x.d.n||'بدون اسم')}${x.d.fam?' • '+esc(x.d.fam):''}${x.d.c?' • 📞 '+esc(x.d.c):''} • ${x.d.f==='other'?'لأسرة أخرى':'لنفسه'} • ${dstr(x.ts+TZ*36e5)}</small> <button class="btn sm red" data-spx="${x.id}">حذف</button></div>`).join('')||'<p class="muted">لا طلبات.</p>'}`},
+  re=>{$$('[data-sps]').forEach(s=>s.onchange=()=>SUB.upd(s.dataset.sps,{s:s.value}));$$('[data-spx]').forEach(b=>b.onclick=()=>{if(confirm('حذف الطلب نهائيًا؟')){SUB.mod(b.dataset.spx,'x');re()}})},0,()=>SUB.pull('sup'));
+ax8('c','💚','الداعمون والرعاة ورمضان أسرتي',()=>`<div class="grid2"><input id="asn" maxlength="60" placeholder="اسم الداعم"><input id="ast" maxlength="30" placeholder="الفئة (راعٍ ذهبي، داعم…)"><input id="asl" placeholder="رابط الشعار https://"><input id="asu" placeholder="الموقع https://"><input id="asno" maxlength="120" placeholder="كلمة شكر"></div><button class="btn sm" id="asadd">إضافة</button>
+  ${(S.spn||[]).map((s,i)=>`<div class="row flex sp"><span>${esc(s.n)} ${s.tier?'('+esc(s.tier)+')':''}</span><button class="btn sm red" data-asx="${i}">حذف</button></div>`).join('')}
+  <h4>مهام «رمضان أسرتي» اليومية</h4><textarea id="arft" rows="5" placeholder="سطر لكل مهمة">${esc(rft().map(x=>x[2]).join('\n'))}</textarea><button class="btn sm" id="arfs">حفظ المهام</button>`,
+  re=>{on8('asadd',()=>{if(!v8('asn'))return toast('اكتب الاسم');S.spn=(S.spn||[]).concat({n:v8('asn'),tier:v8('ast'),logo:safeURL(v8('asl')),u:safeURL(v8('asu')),note:v8('asno')});save();re()});
+    $$('[data-asx]').forEach(b=>b.onclick=()=>{S.spn.splice(+b.dataset.asx,1);save();re()});
+    on8('arfs',()=>{const L=v8('arft').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,10);const ic=['📖','💡','🤲','📿','🕌','🌙','💝','🍽️','📚','✨'];S.rft=L.map((t,i)=>{const d=RFT_DEF.find(x=>x[2]===t);return d||['t'+i,ic[i],t]});save();toast('حُفظت المهام');re()})});
+/* ══════ v8: تعلّم — دروس يومية، أحكام الصيام، آية اليوم (حفظ ومراجعة)، التدبّر بالكتابة، ختمة الاستماع، شهادة رمضان، الاستبيان ══════ */
+const LR={t:'ls',lj:0};
+/* دروس قصيرة (مختارات موثّقة، ويضيف المشرف غيرها) */
+const LSN_DEF=[{id:'d1',day:1,t:'الصيام طريق التقوى',by:'مختارات',txt:'قال الله تعالى: ﴿يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ﴾ [البقرة: ١٨٣]. فغاية الصيام أن يورث التقوى: أن يجعل العبد بينه وبين ما يغضب الله وقاية، بترك المحرمات وحفظ الجوارح، لا ترك الطعام والشراب وحده.',src:'سورة البقرة: ١٨٣'},
+ {id:'d2',day:2,t:'صيام رمضان إيمانًا واحتسابًا',by:'مختارات',txt:'قال رسول الله ﷺ: «من صام رمضان إيمانًا واحتسابًا غُفر له ما تقدّم من ذنبه». ومعنى إيمانًا: تصديقًا بفرضه وثوابه، واحتسابًا: طلبًا للأجر من الله وحده لا لرياء ولا عادة. فجدّد نيتك كل يوم.',src:'متفق عليه: البخاري (٣٨)، مسلم (٧٦٠)'},
+ {id:'d3',day:3,t:'قيام رمضان',by:'مختارات',txt:'قال رسول الله ﷺ: «من قام رمضان إيمانًا واحتسابًا غُفر له ما تقدّم من ذنبه». وصلاة التراويح مع الإمام حتى ينصرف تُكتب لصاحبها قيام ليلة، كما في حديث أبي ذر رضي الله عنه.',src:'البخاري (٣٧)، مسلم (٧٥٩)؛ وحديث أبي ذر: أبو داود (١٣٧٥)، الترمذي (٨٠٦) وقال: حسن صحيح'}];
+const lsns=()=>LSN_DEF.concat(S.lsn||[]).sort((a,b)=>(a.day||99)-(b.day||99));
+function lsHTML(){const d=effDay()||0,L=lsns(),td=L.filter(x=>+x.day===d),rest=L.filter(x=>+x.day!==d);const card=x=>{const au=safeURL(x.au);return `<div class="px-wp"><div class="flex sp"><b>${esc(x.t)}</b>${x.day?`<span class="badge">اليوم ${AR(x.day)}</span>`:''}</div><small class="muted">${esc(x.by||'')}</small>${au?`<audio controls preload="none" src="${esc(au)}" style="width:100%"></audio>`:''}<p>${esc(x.txt||'')}</p>${x.src?`<small class="ref">📚 المصدر: ${esc(x.src)}</small>`:''}<div class="flex"><button class="btn sm sec2" data-lsd="${x.id}">${(S.lsDone||{})[x.id]?'✅ استمعت/قرأت':'علّمه كمقروء'}</button></div></div>`};
+  return `<h3>🎓 الدرس اليومي (٥ دقائق)</h3><p class="muted">درس قصير كل يوم من مشايخ القبيلة أو مختارات موثقة المصدر.</p>${td.length?td.map(card).join(''):'<p class="muted">لا يوجد درس مخصص لليوم، وهذه دروس سابقة:</p>'}<details class="px-ax" ${td.length?'':'open'}><summary>كل الدروس (${AR(L.length)})</summary>${rest.map(card).join('')}</details>`}
+function lsBind(){$$('[data-lsd]').forEach(b=>b.onclick=()=>{S.lsDone=S.lsDone||{};S.lsDone[b.dataset.lsd]=S.lsDone[b.dataset.lsd]?0:Date.now();save();rLrn()})}
+/* أحكام الصيام: مختصرات بأدلتها، مع الإحالة لأهل العلم */
+const FQ_DEF=[
+ {q:'من أكل أو شرب ناسيًا وهو صائم، هل يفسد صومه؟',a:'لا يفسد صومه، ويتمّ صيامه ولا قضاء عليه.',src:'حديث أبي هريرة: «من نسي وهو صائم فأكل أو شرب فليتمّ صومه، فإنما أطعمه الله وسقاه» — البخاري (١٩٣٣)، مسلم (١١٥٥)'},
+ {q:'ما حكم السحور؟',a:'سنّة مؤكدة فيها بركة، ويُستحب تأخيره.',src:'«تسحّروا فإن في السحور بركة» — البخاري (١٩٢٣)، مسلم (١٠٩٥)'},
+ {q:'هل يُستحب تعجيل الفطر؟',a:'نعم، يُستحب الفطر عند تحقق غروب الشمس.',src:'«لا يزال الناس بخير ما عجّلوا الفطر» — البخاري (١٩٥٧)، مسلم (١٠٩٨)'},
+ {q:'ما حكم المريض والمسافر في رمضان؟',a:'يجوز لهما الفطر، ويقضيان عدد الأيام التي أفطراها بعد رمضان.',src:'﴿فَمَن كَانَ مِنكُم مَّرِيضًا أَوْ عَلَىٰ سَفَرٍ فَعِدَّةٌ مِّنْ أَيَّامٍ أُخَرَ﴾ — البقرة: ١٨٤'},
+ {q:'الكبير في السن العاجز عن الصيام ماذا يفعل؟',a:'يُفطر ويُطعم عن كل يوم مسكينًا، ولا قضاء عليه.',src:'البقرة: ١٨٤، وقول ابن عباس رضي الله عنهما في الشيخ الكبير والمرأة الكبيرة — صحيح البخاري (٤٥٠٥)'},
+ {q:'الحائض والنفساء هل تقضيان الصوم؟',a:'تُفطران وجوبًا، وتقضيان الصيام دون الصلاة.',src:'قول عائشة رضي الله عنها: «كنا نؤمر بقضاء الصوم ولا نؤمر بقضاء الصلاة» — مسلم (٣٣٥)'},
+ {q:'متى يجب تبييت نية صيام رمضان؟',a:'تجب النية من الليل قبل طلوع الفجر لصيام الفرض، وتكفي نية من أول الشهر عند جمع من أهل العلم ما لم يقطعها عذر.',src:'«من لم يُجمع الصيام قبل الفجر فلا صيام له» — أبو داود (٢٤٥٤)، الترمذي (٧٣٠)'},
+ {q:'متى تُخرج زكاة الفطر؟',a:'قبل صلاة العيد، ويجوز تقديمها بيوم أو يومين.',src:'حديث ابن عمر: «وأمر بها أن تؤدّى قبل خروج الناس إلى الصلاة» — البخاري (١٥٠٣)، مسلم (٩٨٤)؛ وتقديمها بيوم أو يومين: البخاري (١٥١١)'},
+ {q:'ما الدعاء المأثور في ليلة القدر؟',a:'«اللهم إنك عفوّ تحب العفو فاعفُ عني».',src:'حديث عائشة رضي الله عنها — الترمذي (٣٥١٣) وقال: حسن صحيح'}];
+const fqs=()=>FQ_DEF.concat(S.fiqh||[]);
+function fqHTML(){const q=keyOf(LR.fq||''),L=fqs().filter(x=>!q||keyOf(x.q+' '+x.a).includes(q));
+  return `<h3>⚖️ أحكام الصيام</h3><p class="muted">مختصرات بأدلتها من الكتاب والسنة. للمسائل الخاصة يُرجع إلى أهل العلم والجهات الرسمية (مثل الرئاسة العامة للبحوث العلمية والإفتاء: alifta.gov.sa).</p>
+  <input id="fqq" placeholder="ابحث في الأحكام" value="${esc(LR.fq||'')}" aria-label="بحث في الأحكام">${L.map(x=>`<details class="px-ax"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p><small class="ref">📚 الدليل/المصدر: ${esc(x.src)}</small></details>`).join('')||'<p class="muted">لا نتائج.</p>'}`}
+function fqBind(){const i=$('#fqq');if(i)i.onchange=()=>{LR.fq=i.value.trim();rLrn()}}
+/* آية اليوم: حفظ مع المعنى، ومراجعة أسبوعية */
+const AOTD=[[2,183],[2,186],[2,152],[2,201],[3,8],[3,133],[7,23],[13,28],[14,7],[14,41],[17,24],[18,10],[20,25],[21,87],[23,118],[25,74],[28,24],[29,69],[33,41],[39,53],[40,60],[49,10],[59,10],[71,10],[94,5],[97,3],[3,200],[2,45],[17,9],[3,31]];
+const aotdIdx=()=>((effDay()||(Math.floor(todayMs()/864e5)%30+1))-1)%30;
+function aotd(i=aotdIdx()){const[s,a]=AOTD[i];return{i,s,a,g:SC[s-1]+a,ref:'سورة '+SN[s-1]+' — '+AR(a)}}
+async function aotdText(x){try{const[v]=await ayGet([x.g]);if(v)return v}catch(e){}try{const Q=await qtLoad();const r=Q.find(y=>y[0]===x.s&&y[1]===x.a);if(r)return{t:r[2],tf:''}}catch(e){}return null}
+function aoHTML(){const x=aotd(),M=S.aom||{},wk=Object.entries(M).filter(([i,t])=>Date.now()-t<8*864e5).map(([i])=>+i),R=S.aor||{};
+  return `<h3>🌟 تحدي آية اليوم</h3><p class="muted">احفظ آية واحدة كل يوم مع معناها من التفسير الميسر، وراجع ما حفظته في نهاية الأسبوع.</p>
+  <div class="px-wp"><small class="ref">${x.ref}</small><p class="px-ayah" id="aot">…</p><details class="px-ax"><summary>المعنى (التفسير الميسر)</summary><p id="aotf" class="muted">…</p></details>
+  <div class="flex"><button class="btn sm" id="aodn">${M[x.i]?'✅ حفظتها':'حفظتها'}</button><button class="btn sm sec2" id="aopl">🔊 استمع</button></div></div>
+  <p class="muted">حفظت ${AR(Object.keys(M).length)} آية من ${AR(AOTD.length)}.</p>
+  <h4>🔁 المراجعة الأسبوعية (${AR(wk.length)})</h4>${wk.map(i=>{const y=aotd(i);return `<div class="row flex sp"><span>${y.ref}</span><span class="flex"><button class="btn sm sec2" data-aos="${i}">اختبر نفسي</button><button class="btn sm ${R[i]&&Date.now()-R[i]<7*864e5?'':'sec2'}" data-aor="${i}">${R[i]&&Date.now()-R[i]<7*864e5?'✅ روجعت':'راجعتها'}</button></span></div><div id="aos${i}" class="px-ayah" hidden></div>`}).join('')||'<p class="muted">ما تحفظه هذا الأسبوع يظهر هنا للمراجعة.</p>'}`}
+function aoBind(){const x=aotd();aotdText(x).then(v=>{const t=$('#aot'),f=$('#aotf');if(t)t.textContent=v?v.t:'تعذّر تحميل النص الآن — افتح المصحف على '+x.ref;if(f)f.textContent=v&&v.tf?v.tf:'يظهر المعنى عند الاتصال بالإنترنت.'});
+  on8('aodn',()=>{S.aom=S.aom||{};if(!S.aom[x.i]){S.aom[x.i]=Date.now();save();cheer('أحسنت! حفظ الله عليك')}rLrn()});
+  on8('aopl',()=>{try{new Audio(ayURL(x.g,0)).play()}catch(e){toast('تعذّر التشغيل')}});
+  $$('[data-aos]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.aos,e=$('#aos'+i),v=await aotdText(aotd(i));if(!e||!v)return;const w=v.t.split(' ');e.hidden=false;e.innerHTML=`${esc(w.slice(0,3).join(' '))} <button class="btn sm sec2" data-aosh="${i}">أكمل… ثم اضغط لإظهار الآية</button>`;e.querySelector('button').onclick=()=>{e.textContent=v.t}});
+  $$('[data-aor]').forEach(b=>b.onclick=()=>{S.aor=S.aor||{};S.aor[b.dataset.aor]=Date.now();save();cheer('بارك الله في مراجعتك');rLrn()})}
+/* التدبّر بالكتابة: يكتب المشارك وقفته، وتختار الإدارة الأفضل لعرضه */
+function tdHTML(){const F=(S.tdF||[]).slice().reverse(),mine=SUB.loc('tdb').filter(x=>x.mine),x=aotd();
+  return `<h3>✍️ التدبّر بالكتابة</h3><p class="muted">اكتب وقفتك مع آية (آية اليوم أو غيرها): ما المعنى الذي استوقفك؟ وما العمل الذي ستغيّره؟ تختار الإدارة أفضل التدبرات لعرضها.</p>
+  <div class="grid2"><input id="tda" maxlength="60" value="${esc(x.ref)}" aria-label="الآية"><input id="tdn" maxlength="40" value="${esc(myPubN())}" placeholder="الاسم الظاهر"></div><textarea id="tdt" rows="4" maxlength="800" placeholder="وقفتي مع الآية…"></textarea><button class="btn sm" id="tds">إرسال</button>
+  ${mine.length?`<p class="muted">كتبت ${AR(mine.length)} تدبّرًا${mine.some(m=>m.st==='a')?'، واختير بعضها للعرض 🌟':''}.</p>`:''}
+  <h4>🌟 تدبّرات مختارة</h4>${F.map(f=>`<div class="px-wp"><small class="ref">${esc(f.ay)}</small><p>${esc(f.t)}</p><small class="muted">— ${esc(f.n)}</small></div>`).join('')||'<p class="muted">لم يُختر شيء بعد.</p>'}`}
+function tdBind(){on8('tds',()=>{const t=v8('tdt');if(wc(t)<8)return toast('اكتب ثماني كلمات على الأقل');SUB.put('tdb',{ay:v8('tda'),n:v8('tdn')||'مشارك',t});S.tdN=(S.tdN|0)+1;save();cheer('وصل تدبّرك، نفع الله بك');rLrn()})}
+/* ختمة الاستماع: لكبار السن ومن يشق عليه النظر */
+const LKR=[['afs','server8','مشاري العفاسي'],['basit','server7','عبدالباسط عبدالصمد'],['husr','server13','محمود خليل الحصري']];
+function juzSurahs(j){const R=[];for(let s=1;s<=114;s++){const a=hzJuzOf(SC[s-1]+1),b=hzJuzOf(SC[s]);if(a<=j-1&&b>=j-1)R.push(s)}return R}
+function lkHTML(){const L=new Set(S.lk||[]),j=LR.lj,r=LKR[S.lkr|0]||LKR[0];
+  return `<h3>🎧 ختمة الاستماع</h3><p class="muted">لكبار السن ومن يشق عليه النظر: استمع للقرآن جزءًا جزءًا، وعلّم ما أتممته لتُحتسب لك ختمة استماع.</p>
+  <div class="grid2"><div><label>القارئ</label><select id="lkr">${LKR.map((x,i)=>`<option value="${i}" ${(S.lkr|0)===i?'selected':''}>${x[2]}</option>`).join('')}</select></div><div class="stat"><b>${AR(L.size)} / ٣٠</b>جزءًا استمعت إليه</div></div>
+  <div class="px-jg">${Array.from({length:30},(_,i)=>`<button class="${L.has(i+1)?'on':''} ${j===i+1?'cur':''}" data-lkj="${i+1}" aria-label="الجزء ${i+1}">${AR(i+1)}</button>`).join('')}</div>
+  ${j?`<div class="px-wp"><b>الجزء ${AR(j)}</b><small class="muted"> — السور (تُشغَّل كاملة، وقد تمتد السورة لجزء آخر)</small>${juzSurahs(j).map(s=>`<div class="row flex sp"><span>${esc(SN[s-1])}</span><button class="btn sm sec2" data-lkp="${s}">▶️ تشغيل</button></div>`).join('')}
+    <audio id="lka" controls preload="none" style="width:100%"></audio><button class="btn sm" id="lkd">${L.has(j)?'✅ أتممت الاستماع':'أتممت الاستماع لهذا الجزء'}</button></div>`:'<p class="muted">اختر جزءًا لتبدأ.</p>'}
+  ${L.size>=30?'<p><b>🎉 أتممت ختمة استماع كاملة، تقبّل الله منك.</b></p>':''}`}
+function lkBind(){const s=$('#lkr');if(s)s.onchange=()=>{S.lkr=+s.value;save()};$$('[data-lkj]').forEach(b=>b.onclick=()=>{LR.lj=+b.dataset.lkj;rLrn()});
+  $$('[data-lkp]').forEach(b=>b.onclick=()=>{const r=LKR[S.lkr|0]||LKR[0],a=$('#lka');a.src=`https://${r[1]}.mp3quran.net/${r[0]}/${String(b.dataset.lkp).padStart(3,'0')}.mp3`;a.play().catch(()=>toast('تعذّر التشغيل، تحقق من الاتصال'))});
+  on8('lkd',()=>{const L=new Set(S.lk||[]);L.has(LR.lj)?L.delete(LR.lj):L.add(LR.lj);S.lk=[...L];save();if(L.has(LR.lj))cheer(L.size>=30?'🎉 ختمة استماع كاملة!':'أحسن الله إليك');rLrn()})}
+/* شهادة نهاية رمضان: كل الإنجازات */
+function achv(){const me=board().find(p=>p.k===keyOf(myNm()))||{pts:0,ans:0,wins:0},lv=lvl();
+  return [['🏆','نقاط المسابقة',me.pts],['✍️','إجابات صحيحة',me.ans],['🎉','مرات الفوز في القرعة',me.wins],['📖','أجزاء الختمة',(S.juz||[]).length],['🎧','أجزاء ختمة الاستماع',(S.lk||[]).length],['🌟','آيات حفظتها في تحدي آية اليوم',Object.keys(S.aom||{}).length],
+   ['🌙','أيام صيام مسجلة',fastDays()],['🎓','دروس قرأتها',Object.values(S.lsDone||{}).filter(Boolean).length],['📿','حلقات تلاوة حضرتها',Object.values(S.hlMe||{}).reduce((a,m)=>a+(m.att||[]).length,0)],['✍️','تدبّرات كتبتها',S.tdN|0],['🤝','مرات صلة رحم',S.silahN|0],['🏅','أوسمة',(S.bdg||[]).length]].filter(x=>x[2]>0).concat([['⭐','المستوى',lv.ic+' '+lv.n]])}
+function crHTML(){const A=achv();return `<h3>📜 شهادة نهاية رمضان</h3><p class="muted">شهادة مطبوعة باسمك تجمع إنجازاتك في رمضان ${AR(CUR_Y)}هـ.</p><div class="stats">${A.map(([ic,t,v])=>`<div class="stat"><b>${typeof v==='number'?AR(v):esc(v)}</b>${ic} ${t}</div>`).join('')}</div>
+  <div class="grid2"><div><label>الاسم على الشهادة</label><input id="crn" maxlength="60" value="${esc(myNm())}"></div></div><div class="flex"><button class="btn sm" id="crp">🖨️ طباعة الشهادة</button><button class="btn sm sec2" id="crs">🖼️ مشاركة بطاقة</button></div>`}
+function crPrint(name){const A=achv(),w=window.open('','_blank');if(!w)return toast('اسمح بالنوافذ المنبثقة للطباعة');const logo=($('#lg2')||{}).src||'';
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>شهادة رمضان ${CUR_Y}</title><style>@page{size:A4 landscape;margin:0}body{margin:0;font-family:Amiri,'Traditional Arabic',serif}.c{width:297mm;height:210mm;box-sizing:border-box;padding:16mm 22mm;background:linear-gradient(#0a1628,#132a4a);color:#fff;text-align:center;position:relative}.b{position:absolute;inset:8mm;border:3px solid #d4af37}img{width:26mm;height:26mm;border-radius:50%;background:#fff}h1{color:#d4af37;font-size:34pt;margin:2mm 0}h2{font-size:30pt;margin:3mm 0}p{color:#f5e6b8;font-size:15pt;margin:2mm}.g{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin-top:6mm}.g div{border:1px solid #d4af3780;border-radius:3mm;padding:2mm;font-size:12pt}.g b{display:block;color:#d4af37;font-size:18pt}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><div class="c"><div class="b"></div>${logo?`<img src="${logo}" alt="">`:''}<h1>شهادة إنجاز رمضان ${AR(CUR_Y)}هـ</h1><p>تشهد إدارة مسابقة تدبّر — ${esc(S.tribe||'')} بأن</p><h2>${esc(name)}</h2><p>قد حقّق في شهر رمضان المبارك الإنجازات الآتية، تقبّل الله منه صالح العمل</p><div class="g">${A.map(([ic,t,v])=>`<div><b>${typeof v==='number'?AR(v):esc(v)}</b>${ic} ${t}</div>`).join('')}</div></div><script>setTimeout(()=>print(),400)<\/script></body></html>`);w.document.close()}
+function crBind(){on8('crp',()=>crPrint(v8('crn')||myNm()||'مشارك'));on8('crs',()=>{const A=achv();shareCanvas(brandCard({kicker:'📜 حصاد رمضان '+AR(CUR_Y)+'هـ',title:v8('crn')||myPubN()||'مشارك',lines:A.slice(0,6).map(([ic,t,v])=>ic+' '+t+': '+(typeof v==='number'?AR(v):v)),foot:'مسابقة تدبّر • '+S.tribe}),'ramadan-cert.png','حصادي في رمضان')})}
+/* استبيان نهاية المسابقة */
+const SVQ=[['r1','رضاك العام عن المسابقة','s'],['r2','وضوح الأسئلة ومناسبتها','s'],['r3','سهولة استخدام المنصة','s'],['best','أكثر ما أفادك','t'],['imp','ما الذي تقترح تحسينه للعام القادم؟','t'],['again','هل تشارك العام القادم؟','yn']];
+function svHTML(){if(S.svDone)return `<h3>📝 استبيان نهاية المسابقة</h3><p>✅ شكرًا لك، وصلت إجابتك. نفع الله بك.</p>`;const open=S.svOpen||((effDay()||0)>=25)||ramDay()>30;
+  return `<h3>📝 استبيان نهاية المسابقة</h3>${open?'':'<p class="muted">يُفتح الاستبيان في آخر أيام المسابقة، ويمكنك تعبئته الآن إن رغبت.</p>'}<p class="muted">إجاباتك تصل للإدارة فقط، ولا يُطلب فيها اسمك، وتساعدنا على تطوير مسابقة العام القادم.</p>
+  ${SVQ.map(([k,t,ty])=>`<label>${t}</label>${ty==='s'?`<div class="px-stars" role="radiogroup" aria-label="${t}">${[1,2,3,4,5].map(i=>`<label><input type="radio" name="sv${k}" value="${i}"> ${'⭐'.repeat(i)}</label>`).join('')}</div>`:ty==='yn'?`<select id="sv${k}"><option value="">—</option><option value="y">نعم بإذن الله</option><option value="m">ربما</option><option value="n">لا</option></select>`:`<textarea id="sv${k}" rows="2" maxlength="400"></textarea>`}`).join('')}<button class="btn sm" id="svs">إرسال</button>`}
+function svBind(){on8('svs',()=>{const d={};let miss=0;SVQ.forEach(([k,t,ty])=>{if(ty==='s'){const r=$(`input[name="sv${k}"]:checked`);d[k]=r?+r.value:0;if(!r)miss=1}else d[k]=v8('sv'+k)});if(miss)return toast('قيّم البنود الثلاثة الأولى');SUB.put('svy',d);S.svDone=1;save();cheer('شكرًا لك، وصلت إجابتك');rLrn()})}
+function rLrn(){const el=$('#lrn');if(!el)return;const T=[['ls','🎓 الدرس اليومي'],['ao','🌟 آية اليوم'],['fq','⚖️ أحكام الصيام'],['td','✍️ التدبّر بالكتابة'],['lk','🎧 ختمة الاستماع'],['cr','📜 شهادتي'],['sv','📝 الاستبيان']];
+  const H={ls:lsHTML,ao:aoHTML,fq:fqHTML,td:tdHTML,lk:lkHTML,cr:crHTML,sv:svHTML},B={ls:lsBind,ao:aoBind,fq:fqBind,td:tdBind,lk:lkBind,cr:crBind,sv:svBind};if(!H[LR.t])LR.t='ls';
+  el.innerHTML=`<div class="card">${subTabs('lrt',LR.t,T)}${H[LR.t]()}</div>`;subBind('lrn','lrt',k=>{LR.t=k;rLrn()});B[LR.t]()}
+SYNC.keys.push('lsn','fiqh','tdF','svOpen');
+/* الإدارة */
+ax8('c','🎓','الدروس اليومية وأحكام الصيام',()=>`<div class="grid2"><input id="alt" maxlength="80" placeholder="عنوان الدرس"><input id="alb" maxlength="40" placeholder="الشيخ/المصدر"><input id="ald" type="number" min="1" max="30" placeholder="يوم رمضان (١–٣٠)"><input id="alu" placeholder="رابط صوتي https://… (اختياري)"></div><textarea id="alx" rows="3" maxlength="1500" placeholder="نص الدرس"></textarea><input id="als" maxlength="120" placeholder="المصدر/التوثيق (إلزامي للأحاديث والفتاوى)"><button class="btn sm" id="ala">إضافة الدرس</button>
+  ${(S.lsn||[]).map((x,i)=>`<div class="row flex sp"><span>${AR(x.day||'—')}: ${esc(x.t)}</span><button class="btn sm red" data-alx="${i}">حذف</button></div>`).join('')}
+  <h4>إضافة حكم صيام</h4><input id="afq" maxlength="160" placeholder="السؤال"><textarea id="afa" rows="2" maxlength="600" placeholder="الجواب المختصر"></textarea><input id="afs" maxlength="200" placeholder="الدليل أو المصدر (إلزامي: آية، حديث برقمه، أو فتوى جهة رسمية)"><button class="btn sm" id="afadd">إضافة</button>
+  ${(S.fiqh||[]).map((x,i)=>`<div class="row flex sp"><span>${esc(x.q)}</span><button class="btn sm red" data-afx="${i}">حذف</button></div>`).join('')}`,
+  re=>{on8('ala',()=>{if(!v8('alt')||!v8('alx'))return toast('اكتب العنوان والنص');if(v8('alu')&&!safeURL(v8('alu')))return toast('الرابط يبدأ بـ https');S.lsn=(S.lsn||[]).concat({id:uid(),t:v8('alt'),by:v8('alb'),day:+v8('ald')||0,au:safeURL(v8('alu')),txt:v8('alx'),src:v8('als')});save();toast('أُضيف الدرس');re()});
+    $$('[data-alx]').forEach(b=>b.onclick=()=>{S.lsn.splice(+b.dataset.alx,1);save();re()});
+    on8('afadd',()=>{if(!v8('afq')||!v8('afa'))return toast('اكتب السؤال والجواب');if(v8('afs').length<4)return toast('المصدر إلزامي');S.fiqh=(S.fiqh||[]).concat({q:v8('afq'),a:v8('afa'),src:v8('afs')});save();re()});
+    $$('[data-afx]').forEach(b=>b.onclick=()=>{S.fiqh.splice(+b.dataset.afx,1);save();re()})});
+ax8('c','✍️','اختيار أفضل التدبّرات',()=>{const L=SUB.loc('tdb').filter(x=>x.st==='p').sort((a,b)=>b.ts-a.ts);return `${L.map(x=>`<div class="px-wp"><small class="ref">${esc(x.d.ay)}</small><p>${esc(x.d.t)}</p><div class="flex sp"><small>— ${esc(x.d.n)}</small><span class="flex"><button class="btn sm" data-tdf="${x.id}">🌟 اختيار للعرض</button><button class="btn sm red" data-tdx="${x.id}">إخفاء</button></span></div></div>`).join('')||'<p class="muted">لا تدبرات جديدة.</p>'}
+  <h4>المختارة (${AR((S.tdF||[]).length)})</h4>${(S.tdF||[]).map((f,i)=>`<div class="row flex sp"><span>${esc(f.n)}: ${esc(f.t.slice(0,60))}…</span><button class="btn sm red" data-tdu="${i}">إزالة</button></div>`).join('')}`},
+  re=>{$$('[data-tdf]').forEach(b=>b.onclick=()=>{const x=(S.subL||[]).find(y=>y.id===b.dataset.tdf);if(!x)return;S.tdF=(S.tdF||[]).concat({ay:x.d.ay,n:x.d.n,t:x.d.t});SUB.mod(x.id,'a');save();re()});$$('[data-tdx]').forEach(b=>b.onclick=()=>{SUB.mod(b.dataset.tdx,'r');re()});
+    $$('[data-tdu]').forEach(b=>b.onclick=()=>{S.tdF.splice(+b.dataset.tdu,1);save();re()})},0,()=>SUB.pull('tdb'));
+ax8('a','📝','نتائج الاستبيان',()=>{const L=SUB.loc('svy'),n=L.length,avg=k=>n?(L.reduce((a,x)=>a+(+x.d[k]||0),0)/n).toFixed(1):'—',cnt=v=>L.filter(x=>x.d.again===v).length;
+  return `<label class="flex"><input type="checkbox" id="asvo" style="width:auto" ${S.svOpen?'checked':''}> فتح الاستبيان للجميع الآن</label><div class="stats"><div class="stat"><b>${AR(n)}</b>إجابة</div>${SVQ.filter(q=>q[2]==='s').map(([k,t])=>`<div class="stat"><b>${AR(avg(k))} / ٥</b>${t}</div>`).join('')}<div class="stat"><b>${AR(cnt('y'))} • ${AR(cnt('m'))} • ${AR(cnt('n'))}</b>يشارك القادم: نعم • ربما • لا</div></div>
+   <details class="px-ax"><summary>الملاحظات المكتوبة</summary>${L.filter(x=>x.d.best||x.d.imp).map(x=>`<div class="row">${x.d.best?'👍 '+esc(x.d.best):''}${x.d.imp?'<br>💡 '+esc(x.d.imp):''}</div>`).join('')||'<p class="muted">لا شيء.</p>'}</details><button class="btn sm sec2" id="asvx">⬇️ تصدير CSV</button>`},
+  re=>{const o=$('#asvo');if(o)o.onchange=()=>{S.svOpen=o.checked?1:0;save()};on8('asvx',()=>{const L=SUB.loc('svy'),h=SVQ.map(q=>q[1]),csv='\ufeff'+[h.join(',')].concat(L.map(x=>SVQ.map(q=>'"'+String(x.d[q[0]]??'').replace(/"/g,'""')+'"').join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='survey-'+CUR_Y+'.csv';a.click()})},0,()=>SUB.pull('svy'));
+/* ══════ v8: لوحة الإدارة للميزات الجديدة + متابعة تسليم الجوائز + بحث في أقسام الإدارة ══════ */
+let PRZ_N=[];
+function przList(){const L=[];(S.draws||[]).forEach(d=>(d.winners||[]).forEach((w,i)=>L.push({k:'d'+d.day+'_'+i+'_'+hk(w),src:'قرعة اليوم '+AR(d.day),n:w,pub:dispN(w,true)})));
+  PRZ_N.forEach(d=>(d.winners||[]).forEach((w,i)=>L.push({k:'n'+d.day+'_'+(w.pid||i),src:'قرعة الليلة '+AR(d.day),n:w.full||w.name,pub:w.name})));return L}
+ax8('d','🎁','متابعة تسليم الجوائز',()=>{const L=przList(),P=S.prz||{},dn=L.filter(x=>(P[x.k]||{}).st==='d').length;
+  return `<p class="muted">سجّل تسليم جائزة كل فائز. تظهر الأسماء الكاملة هنا للمشرف فقط.</p><div class="stats"><div class="stat"><b>${AR(dn)} / ${AR(L.length)}</b>جائزة سُلّمت</div></div>
+   <div class="flex"><select id="przf"><option value="">الكل</option><option value="n">لم تُسلّم</option><option value="d">سُلّمت</option></select></div>
+   <div id="przl">${L.map(x=>{const p=P[x.k]||{};return `<div class="row flex sp" data-przr="${p.st==='d'?'d':'n'}"><span>${esc(x.n)} <small class="muted">${x.src}${p.at?' • سُلّمت '+dstr(p.at+TZ*36e5):''}</small></span><span class="flex"><input data-przn="${x.k}" value="${esc(p.note||'')}" placeholder="ملاحظة (الجائزة، المستلم)" style="max-width:180px"><label class="flex"><input type="checkbox" style="width:auto" data-przc="${x.k}" ${p.st==='d'?'checked':''}> سُلّمت</label></span></div>`}).join('')||'<p class="muted">لا فائزين بعد.</p>'}</div>`},
+  re=>{$$('[data-przc]').forEach(c=>c.onchange=()=>{S.prz=S.prz||{};const k=c.dataset.przc;S.prz[k]={...(S.prz[k]||{}),st:c.checked?'d':'',at:c.checked?Date.now():0};save();toast(c.checked?'سُجّل التسليم':'أُلغي')});
+    $$('[data-przn]').forEach(i=>i.onchange=()=>{S.prz=S.prz||{};const k=i.dataset.przn;S.prz[k]={...(S.prz[k]||{}),note:i.value.trim()};save()});
+    const f=$('#przf');if(f)f.onchange=()=>$$('[data-przr]').forEach(r=>r.hidden=!!f.value&&r.dataset.przr!==f.value)},0,async()=>{try{const D=await NB.draws();const ch=JSON.stringify(D.map(d=>d.day))!==JSON.stringify(PRZ_N.map(d=>d.day));PRZ_N=D||[];return ch}catch(e){return false}});
+function ax8HTML(){const S8=AX8.filter(x=>can(x.k));if(!S8.length)return '';
+  return `<div class="card px-adm" id="ax8"><div class="flex sp"><h2>🧭 البرامج والخدمات</h2><span class="badge">${AR(S8.length)} قسم</span></div>
+  <div class="flex"><input id="axfind" placeholder="🔎 ابحث في أقسام الإدارة (مثال: الجوائز، الحلقات)" aria-label="بحث في أقسام الإدارة"><button class="btn sm sec2" id="axall">فتح/طي الكل</button></div>
+  ${S8.map((x,i)=>`<details class="px-ax" data-ax8="${i}" ${x.open?'open':''}><summary>${x.ic} ${x.t}</summary><div class="px-ax8b"></div></details>`).join('')}</div>`}
+function ax8Bind(){const S8=AX8.filter(x=>can(x.k));const fill=(d,x)=>{const b=d.querySelector('.px-ax8b'),re=()=>{b.innerHTML=x.html();x.bind&&x.bind(re)};re();return re};
+  $$('#ax8 [data-ax8]').forEach(d=>{const x=S8[+d.dataset.ax8];let re=null;const go8=()=>{re=fill(d,x);if(x.pull)Promise.resolve(x.pull()).then(ch=>{if(ch&&d.open)re()})};if(d.open)go8();d.addEventListener('toggle',()=>{if(d.open)go8()})});
+  const f=$('#axfind');if(f)f.oninput=()=>{const q=keyOf(f.value);$$('#admin details.px-ax').forEach(d=>{const s=d.querySelector('summary');if(!s||d.closest('.px-ax8b'))return;d.hidden=!!q&&!keyOf(s.textContent).includes(q)})};
+  on8('axall',()=>{const D=$$('#admin details.px-ax').filter(d=>!d.closest('.px-ax8b')),o=!D.every(d=>d.open);D.forEach(d=>d.open=o)})}
+const rAdmin8=rAdmin;
+rAdmin=function(){rAdmin8();if(!isAdmin())return;$('#admin').insertAdjacentHTML('beforeend',ax8HTML());ax8Bind()};
+/* الرئيسية: بطاقات تذكير (زكاة الفطر، تقرير الأسرة يوم الجمعة، صلة الرحم) وروابط البرامج الجديدة */
+const hBase8=rHome;
+rHome=function(){hBase8();const t=$('#home .px-today');if(!t||$('#px8h'))return;const now=Date.now(),ep=eidPrayer(),z=S.zf||{},C=[];
+  if(!z.done&&now<ep&&now>eidMs()-3*864e5)C.push(`<div class="flex sp"><b>🌾 زكاة الفطر: آخر موعد قبل صلاة العيد (بعد ${nqLeft(ep)})</b><button class="btn sm" data-h8="zk|f">احسبها وأخرجها</button></div>`);
+  if(PF().head&&famOf()&&new Date(now+TZ*36e5).getUTCDay()===5&&S.frSent!==riyDate(now))C.push(`<div class="flex sp"><b>📨 تقرير أسرتك الأسبوعي جاهز للإرسال</b><button class="btn sm" data-h8="trb|fam">افتح التقرير</button></div>`);
+  const sd=silahDue();if(sd)C.push(`<div class="flex sp"><b>🤝 حان موعد التواصل مع ${AR(sd)} من أقاربك</b><button class="btn sm sec2" data-h8="trb|silah">صلة الرحم</button></div>`);
+  t.insertAdjacentHTML('afterend',`<div class="card px-8h" id="px8h">${C.join('')}<div class="px-tiles px-8t">
+    <button class="px-t" data-h8="lrn|ao"><b>🌟</b><span>آية اليوم</span></button><button class="px-t" data-h8="lrn|ls"><b>🎓</b><span>درس اليوم</span></button><button class="px-t" data-h8="trb|fam"><b>🏡</b><span>رمضان أسرتي</span></button>
+    <button class="px-t" data-h8="hlq|c"><b>📖</b><span>حلقات التلاوة</span></button><button class="px-t" data-h8="zk|m"><b>💰</b><span>حاسبة الزكاة</span></button><button class="px-t" data-h8="zk|d"><b>🤝</b><span>تبرّع</span></button></div></div>`);
+  $$('#px8h [data-h8]').forEach(b=>b.onclick=()=>{const[g,s]=b.dataset.h8.split('|');if(g==='zk')ZK.t=s;else if(g==='trb')TR.t=s;else if(g==='lrn')LR.t=s;else if(g==='hlq')HL.t=s;go(g)})};
+/* تذكير بالحلقة التي تبدأ قريبًا (ضمن مركز التنبيهات) */
+const ntItems8=ntItems;
+ntItems=function(){const L=ntItems8(),now=Date.now();(S.circ||[]).forEach(c=>{if(!hlMine(c.id))return;const s=hlState(c,now);if(s.s&&s.s-now<36e5&&s.s+6e5>now)L.push({id:'hl'+c.id+s.key,ic:'📖',t:'حلقتك «'+c.t+'» '+(s.st==='live'?'متاحة الآن':'تبدأ بعد '+nqLeft(s.s)),b:'افتح «الحلقات» للدخول وتسجيل الحضور',ts:now,go:'hlq'})});
+  const ep=eidPrayer();if(!(S.zf||{}).done&&now<ep&&now>eidMs()-2*864e5)L.push({id:'zf'+CUR_Y,ic:'🌾',t:'أخرج زكاة الفطر قبل صلاة العيد',b:'احسب زكاة أسرتك من «الزكاة والصدقة»',ts:now,go:'zk'});return L};
+if(/^#(hlq|trb|zk|lrn)$/.test(location.hash))setTimeout(()=>{const h=location.hash.slice(1);if(cur!==h)go(h)},300);
 render();ntBadge();
 
 /* ══════════ ١٥. العمل دون اتصال (Service Worker — في النسخة المنشورة فقط) ══════════ */
