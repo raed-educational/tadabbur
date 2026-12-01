@@ -7,8 +7,8 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#0a1628",
- "theme_color": "#0a1628",
+ "background_color": "#061020",
+ "theme_color": "#4d6b8a",
  "description": "منصة تدبّر لقبيلة بني غنمي — المسابقة الرمضانية: السؤال اليومي، القرعة، النقاط، الإمساكية، الختمة، الأذكار، المصحف والتلاوات",
  "icons": [
   {

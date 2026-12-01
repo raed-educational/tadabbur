@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0a1628">
+<meta name="theme-color" content="#4d6b8a">
 <meta name="description" content="منصة تدبّر لقبيلة بني غنمي — المسابقة الرمضانية ١٤٤٨ هـ: سؤال التدبّر اليومي، وسؤالا الليلة مع القرعة، والمصحف والختمة والأذكار.">
 <link rel="canonical" href="https://raed-educational.github.io/tadabbur/">
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_SA"><meta property="og:site_name" content="Tadabbur Bani Ghanmi | تدبّر بني غنمي">
 <meta property="og:title" content="تدبّر | المسابقة الرمضانية ١٤٤٨ — قبيلة بني غنمي"><meta property="og:description" content="منصة تدبّر لقبيلة بني غنمي — المسابقة الرمضانية ١٤٤٨ هـ: سؤال التدبّر اليومي، وسؤالا الليلة مع القرعة، والمصحف والختمة والأذكار.">
-<meta property="og:url" content="https://raed-educational.github.io/tadabbur/"><meta property="og:image" content="https://raed-educational.github.io/tadabbur/assets/og-c3e0679d.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="شعار تدبّر — المسابقة الرمضانية ١٤٤٨">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://raed-educational.github.io/tadabbur/assets/og-c3e0679d.jpg">
+<meta property="og:url" content="https://raed-educational.github.io/tadabbur/"><meta property="og:image" content="https://raed-educational.github.io/tadabbur/assets/og-a3139376.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="شعار تدبّر — المسابقة الرمضانية ١٤٤٨">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://raed-educational.github.io/tadabbur/assets/og-a3139376.jpg">
 <title>تدبّر | المسابقة الرمضانية ١٤٤٨</title>
 <link rel="icon" id="fav" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -456,6 +456,65 @@ footer.bgft{display:flex;align-items:center;justify-content:center;gap:12px;flex
 .toast{bottom:calc(20px + env(safe-area-inset-bottom))}
 .bgbko-bar .btn.sec2{color:#f3e3a8;border-color:#d4af37;background:transparent}
 .bglast .row{gap:8px;flex-wrap:wrap}
+/* ══ لوحة ألوان تدبّر بني غنمي (v10): أزرق رمادي أردوازي + ذهبي، أغمق بنحو ١٠٪ — ملف تدبّر الخاص ══ */
+:root{--gold:#d4af37;--gold2:#f3e7c4;--gold3:#b8912a;--night:#061020;--night2:#0e1f44;
+--blue1:#1f6a9c;--blue2:#2f7fb3;--blue3:#4b9bd0;--slate1:#4d6b8a;--slate2:#6a88a8;--skysoft:#b4c7de;
+--bg:#eef3f7;--card:#fff;--ink:#15303e;--mut:#43606f;--line:#bcd6e2;--soft:#e6f1f5;--h2:#0b4352;--inp:#f3f8fa;--ok:#2e7d32;--okbg:#e8f5e9}
+:root[data-theme=dark]{--bg:#0d151e;--card:#141c27;--ink:#e6edf3;--mut:#a9bccb;--line:#273749;--soft:#1a2533;--okbg:#16301d;--h2:#f3e3b0;--inp:#1a2533}
+body{background:var(--bg)}
+/* الترويسة */
+header{background:linear-gradient(180deg,var(--slate1) 0%,var(--slate2) 100%);box-shadow:0 4px 20px rgba(77,107,138,.25)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#d4af37,#f0e6c8,#d4af37,transparent);animation:bgShine 3s ease-in-out infinite}
+@keyframes bgShine{0%,100%{opacity:.65}50%{opacity:1}}
+.main-title{color:#fbf1cf;text-shadow:0 2px 0 rgba(120,90,10,.55),0 0 18px rgba(212,175,55,.55)}
+.sub-title{color:#fff}
+.tools button{background:rgba(6,16,32,.22);border-color:rgba(240,230,200,.55)}
+:root[data-theme=dark] header{background:linear-gradient(180deg,#050c1b 0%,#0d1d40 100%);box-shadow:0 4px 30px rgba(0,0,0,.5);border-bottom:1px solid rgba(217,180,90,.45)}
+:root[data-theme=dark] .main-title{color:#e7c873}
+/* التنقل: أيقونات بإطار ذهبي */
+nav{background:var(--skysoft);border-bottom:1px solid rgba(212,175,55,.45);box-shadow:0 2px 12px rgba(77,107,138,.18)}
+nav .in{gap:8px}
+nav button{border:2px solid var(--gold);color:var(--ink);border-radius:30px;padding:7px 15px;background:rgba(255,255,255,.35)}
+nav button.on,nav button:hover{background:linear-gradient(135deg,#2a75a8,#1f6a9c);color:#fff;border-color:var(--gold);box-shadow:0 6px 16px rgba(212,175,55,.4)}
+:root[data-theme=dark] nav{background:rgba(7,14,30,.96);border-bottom:1px solid rgba(217,180,90,.35)}
+:root[data-theme=dark] nav button{color:#efe9d8;border-color:rgba(217,180,90,.75);background:rgba(255,255,255,.02)}
+:root[data-theme=dark] nav button.on,:root[data-theme=dark] nav button:hover{background:linear-gradient(135deg,#e7c873,#b8912a);color:#1a1405;box-shadow:0 6px 18px rgba(217,180,90,.35)}
+/* البطاقات والأزرار */
+.card{border:1px solid rgba(212,175,55,.45);box-shadow:0 8px 32px rgba(77,107,138,.12),0 2px 8px rgba(212,175,55,.08)}
+:root[data-theme=dark] .card{border:1px solid rgba(217,180,90,.38);box-shadow:0 10px 36px rgba(0,0,0,.35),inset 0 1px 0 rgba(231,200,115,.08)}
+.btn{background:linear-gradient(135deg,#2a77aa,#1f6a9c);box-shadow:0 4px 15px rgba(212,175,55,.3)}
+.btn.sec2{background:transparent;color:var(--ink);border:1.5px solid var(--gold);box-shadow:none}
+:root[data-theme=dark] .btn:not(.sec2){background:linear-gradient(135deg,#e7c873,#b8912a);color:#1a1405}
+:root[data-theme=dark] .btn.sec2{color:#efe9d8;border-color:rgba(217,180,90,.8)}
+.badge{background:linear-gradient(135deg,#e7c873,#b8912a);color:#1a1405}
+.ref{color:#8a6a10}:root[data-theme=dark] .ref{color:#e7c873}
+.qbox{border-right-color:var(--gold)}
+.tile{background:linear-gradient(160deg,#34506e,#22384f);color:#fff;border:1px solid rgba(212,175,55,.45)}
+:root[data-theme=dark] .tile{background:linear-gradient(160deg,#0d1d40,#061020)}
+.winner{background:linear-gradient(135deg,#0e1f44,#061020)}
+/* المصحف */
+.mz-bar button{background:linear-gradient(135deg,#2a77aa,#1f6a9c);box-shadow:0 3px 10px rgba(212,175,55,.25)}
+:root[data-theme=dark] .mz-bar button{background:linear-gradient(135deg,#e7c873,#b8912a);color:#1a1405}
+.mz-top{background:linear-gradient(135deg,var(--slate1),#2f4a66);color:#fff}
+.mz-top b{color:#f6e3a0}
+:root[data-theme=dark] .mz-top{background:linear-gradient(135deg,#0d1d40,#061020)}
+:root[data-theme=dark] .mz-top b{color:#e7c873}
+/* شريط الإعلانات */
+.bgtk{background:linear-gradient(90deg,#a7831f,#c9a332 50%,#a7831f);color:#1f1703;font-weight:700;border-block:1px solid rgba(0,0,0,.08)}
+:root[data-theme=dark] .bgtk{background:linear-gradient(90deg,#5f4708,#86681f 50%,#5f4708);color:#fff8e1}
+/* الثيم الذهبي الليلي يعتمد القيم نفسها */
+:root[data-theme=dark][data-gold="1"]{--bg:#0b1219;--card:#121a24;--soft:#18222f;--line:rgba(217,180,90,.30);--h2:#f3e3b0;--mut:#b5c3cf}
+:root[data-theme=dark][data-gold="1"] body{background:radial-gradient(ellipse at top,#0d1d40 0%,#0b1219 55%) fixed}
+/* زر المشرف والتنبيه */
+#bgadm{background:linear-gradient(135deg,#2a77aa,#1f6a9c);border:2px solid var(--gold)}
+:root[data-theme=dark] #bgadm{background:linear-gradient(135deg,#e7c873,#b8912a);color:#1a1405}
+.toast{background:#0e1f44}
+/* شاشة الفائزين */
+.bgwin{background:radial-gradient(circle at 50% 40%,#13285a 0%,#061020 60%,#02060e 100%)}
+.bgwin-box{background:linear-gradient(180deg,rgba(6,16,32,.88),rgba(14,31,68,.94))}
+.bgwin .btn{background:linear-gradient(135deg,#e7c873,#b8912a);color:#1a1405}
+.bgbko-bar{background:#061020}
+.tile b,.tile .n,.tile strong{color:#f6e3a0}
 </style>
 </head>
 <body>
@@ -3713,15 +3772,15 @@ async function bgBook(print){const b=BG(),abs=u=>{try{return new URL(u,location.
   const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>أثري — كتيّب تدبّر ١٤٤٨</title>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Amiri:wght@400;700&family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>@page{size:A5;margin:0}*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Noto Naskh Arabic','Amiri',serif;color:#1a1a22;background:#e9e4d8}
-.cv{width:148mm;height:210mm;margin:0 auto;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1b3a66 0%,#0a1628 62%,#050b16 100%);color:#f3e3a8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;page-break-after:always}
+.cv{width:148mm;height:210mm;margin:0 auto;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#13285a 0%,#061020 62%,#02060e 100%);color:#f3e3a8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;page-break-after:always}
 .cv:before{content:'';position:absolute;inset:7mm;border:1.2mm double #d4af37;border-radius:4mm}.cv:after{content:'';position:absolute;inset:10mm;border:.3mm solid rgba(212,175,55,.55);border-radius:3mm}
 .cv .orn{font-size:9mm;color:#d4af37;letter-spacing:3mm}.cv img{width:34mm;height:34mm;object-fit:contain;border-radius:50%;background:#fff;padding:2mm;box-shadow:0 0 0 1mm #d4af37,0 0 8mm rgba(212,175,55,.5);margin:6mm 0}
 .cv h1{font-family:'Aref Ruqaa','Amiri',serif;font-size:26mm;line-height:1.2;color:#e6c65c;text-shadow:0 1mm 3mm rgba(0,0,0,.5)}.cv h2{font-family:Amiri,serif;font-size:7mm;color:#fff;margin-top:2mm}
 .cv .sub{font-size:4.6mm;margin-top:4mm;color:#e8f4ff}.cv .yr{position:absolute;bottom:16mm;font-size:4mm;color:#d4af37}
 .pg{width:148mm;min-height:210mm;margin:6mm auto;background:#fffdf7;padding:14mm 13mm;border:.4mm solid #d4af37;page-break-after:always;line-height:2}
-.dh{font-family:Amiri,serif;font-weight:700;color:#1e4d8c;font-size:6mm;border-bottom:.5mm solid #d4af37;margin-bottom:3mm}.rf{color:#8a6d1a;font-size:3.8mm}
+.dh{font-family:Amiri,serif;font-weight:700;color:#0b4352;font-size:6mm;border-bottom:.5mm solid #d4af37;margin-bottom:3mm}.rf{color:#8a6d1a;font-size:3.8mm}
 .ay{font-family:'Amiri Quran',Amiri,serif;font-size:5.6mm;line-height:2.4;text-align:center;background:#faf6ea;border-radius:3mm;padding:3mm;margin:3mm 0}
-.qq,.bn,.nt,.at{font-size:4.2mm;margin:2.5mm 0}.bn{background:#f2f7ff;border-right:1mm solid #3a7bd5;padding:2mm 3mm}.at{background:#fbf5e3;border-right:1mm solid #d4af37;padding:2mm 3mm}.nt ol{padding-right:6mm}
+.qq,.bn,.nt,.at{font-size:4.2mm;margin:2.5mm 0}.bn{background:#e6f1f5;border-right:1mm solid #2f7fb3;padding:2mm 3mm}.at{background:#fbf5e3;border-right:1mm solid #d4af37;padding:2mm 3mm}.nt ol{padding-right:6mm}
 @media screen and (max-width:620px){body{zoom:.66}}
 @media print{body{background:none}.pg{margin:0;border:none}}</style></head><body>
 <div class="cv"><div class="orn">✦ ✦ ✦</div><img src="${abs($('#lg2').src)}" alt=""><h1>أثري</h1><h2>كتيّب منصة تدبّر</h2><div class="sub">أسئلة التدبّر وفوائدها ووقفات المشرفين<br>المسابقة الرمضانية ١٤٤٨ هـ</div><div class="orn" style="margin-top:6mm">✦</div><div class="yr">قبيلة بني غنمي</div></div>
