@@ -515,6 +515,23 @@ nav button.on,nav button:hover{background:linear-gradient(135deg,#2e86c1,#2e86c1
 .bgwin .btn{background:linear-gradient(135deg,#e7c873,#b8912a);color:#1a1405}
 .bgbko-bar{background:#0a1428}
 .tile b,.tile .n,.tile strong{color:#f6e3a0}
+
+/* أزرار هيدر قسم القرآن: نفس أسلوب الأيقونات المصغّرة */
+.tools{top:calc(8px + env(safe-area-inset-top,0px));left:calc(4px + env(safe-area-inset-left,0px));gap:0;z-index:8}
+.tools button{width:44px;height:44px;padding:0;margin:0;border:0;background:transparent;border-radius:50%;color:#fff;font-size:15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;position:relative}
+.tools button::before{content:"";position:absolute;width:32px;height:32px;border-radius:50%;border:1px solid rgba(212,175,55,.7);background:rgba(10,24,44,.28);box-shadow:0 2px 8px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:-1}
+:root[data-theme=dark] .tools button::before,body.night .tools button::before{background:rgba(7,16,34,.55);border-color:rgba(231,200,115,.75)}
+
+body{font-size:calc(21px * var(--td-q-fs,1))}
+
+.td-fspop{position:absolute;top:calc(100% - 2px);right:0;z-index:20;display:flex;align-items:center;gap:4px;padding:6px 8px;border-radius:18px;border:1px solid rgba(212,175,55,.65);background:rgba(12,22,40,.92);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.td-fspop[hidden]{display:none!important}
+.td-fspop button{width:auto!important;min-width:36px;min-height:36px;color:#fff;font-weight:800}
+.td-dots{display:flex;gap:5px;align-items:center}
+.td-dots button{width:10px!important;height:10px!important;min-width:10px!important;padding:10px!important;border-radius:50%;position:relative;background:transparent!important}
+.td-dots button::after{content:"";position:absolute;inset:7px;border-radius:50%;background:rgba(255,255,255,.35);border:1px solid rgba(212,175,55,.4)}
+.td-dots button[aria-current=true]::after{background:#d4af37;border-color:#f0e6c8}
+.td-fspop button::before{display:none!important}
 </style>
 </head>
 <body>
@@ -3807,6 +3824,26 @@ bgTheme();bgTick();
 setInterval(()=>{bgTheme();bgNotifTick();bgMorning()},60000);setTimeout(()=>{bgNotifTick();bgMorning();TDB.flush()},4000);
 const bgGo0=go;go=function(id){bgGo0(id);if(id==='night'||id==='draw')setTimeout(bgNightWin,1200)};
 render();
+
+/* أيقونة حجم الخط في هيدر قسم القرآن */
+(()=>{const t=document.querySelector('.tools');if(!t||t.querySelector('#fs-open'))return;
+  const b=document.createElement('button');b.id='fs-open';b.type='button';b.title='حجم الخط';b.setAttribute('aria-label','حجم الخط');b.innerHTML='<b>أ</b>';
+  t.insertBefore(b,t.firstChild);
+  const STEPS=[1,1.12,1.25,1.4,1.55],LAB=['عادي','كبير','أكبر','كبير جدًا','الأكبر'];
+  let k=0;try{const a=localStorage.getItem('tadabbur.fs');if(a!=null&&a!=='')k=+a}catch(e){}
+  const apply=()=>{document.documentElement.style.setProperty('--td-q-fs',STEPS[k]);document.documentElement.dataset.fs=String(k);
+    try{localStorage.setItem('tadabbur.fs',k)}catch(e){}
+    document.querySelectorAll('#fs-pop-q [data-fs]').forEach(d=>d.setAttribute('aria-current',+d.dataset.fs===k?'true':'false'))};
+  const pop=document.createElement('div');pop.id='fs-pop-q';pop.className='td-fspop';pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-label','حجم الخط');
+  pop.innerHTML='<button type="button" data-act="qfs-minus" aria-label="تصغير الخط">أ-</button><div class="td-dots">'+[0,1,2,3,4].map(i=>'<button type="button" data-fs="'+i+'" aria-label="'+LAB[i]+'"></button>').join('')+'</div><button type="button" data-act="qfs-plus" aria-label="تكبير الخط">أ+</button>';
+  t.style.position=t.style.position||'absolute';t.appendChild(pop);
+  b.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden;b.setAttribute('aria-expanded',pop.hidden?'false':'true')};
+  pop.addEventListener('click',e=>{const fs=e.target.closest('[data-fs]');if(fs){k=+fs.dataset.fs;apply();return}
+    if(e.target.closest('[data-act=qfs-minus]')){k=Math.max(0,k-1);apply()}
+    if(e.target.closest('[data-act=qfs-plus]')){k=Math.min(STEPS.length-1,k+1);apply()}});
+  document.addEventListener('click',e=>{if(!t.contains(e.target)){pop.hidden=true;b.setAttribute('aria-expanded','false')}});
+  apply();
+})();
 
 /* ══════════ ١٥. العمل دون اتصال (Service Worker — في النسخة المنشورة فقط) ══════════ */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{

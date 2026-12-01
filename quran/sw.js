@@ -3,7 +3,7 @@
    - الخطوط (Google Fonts): تُخزَّن أول مرة ثم تُقرأ من الذاكرة
    - نص الآيات والتفسير وقائمة القرّاء: الشبكة أولًا ثم المخزَّن عند انقطاع الاتصال
    - صور صفحات المصحف: يخزّنها التطبيق نفسه في IndexedDB (لا تُكرَّر هنا)، والصوتيات تُبثّ مباشرة */
-const VER='7391772558';
+const VER='989ba31f0f';
 const SHELL='tadabbur-shell-'+VER, FONTS='tadabbur-fonts-v1', DATA='tadabbur-data-v1';
 const ASSETS=['./','index.html','manifest.webmanifest','assets/logo1.webp','assets/logo2.webp','assets/poster.webp',
   'icons/icon-192.png','icons/icon-512.png','icons/icon-512-maskable.png','icons/apple-touch-icon.png'];
