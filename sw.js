@@ -1,5 +1,5 @@
-/* تدبّر — العامل الخدمي للنسخة الرئيسية (كاش خاص: tadabbur-main-*)؛ قسم القرآن الكريم quran/ له عامله الخاص */
-const C='tadabbur-main-mx50vhbv',A=['./','index.html','manifest.webmanifest','assets/crescent.webp','assets/icon-192.png','assets/icon-48.png','assets/logo1.webp','assets/logo2.webp','assets/title.webp','assets/tadabbur-share-364cbbdcff.jpg'];
+/* تدبّر — العامل الخدمي للنسخة الرئيسية (كاش خاص: tadabbur-main-*) */
+const C='tadabbur-main-mx50xcmw',A=['./','index.html','manifest.webmanifest','assets/crescent.webp','assets/icon-192.png','assets/icon-48.png','assets/logo1.webp','assets/logo2.webp','assets/title.webp','assets/tadabbur-share-364cbbdcff.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>(x.startsWith('tadabbur-main-')||x.startsWith('tadabbur-shell-'))&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||/supabase/.test(u.host)||u.pathname.includes('/quran/'))return;
