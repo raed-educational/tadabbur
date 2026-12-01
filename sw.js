@@ -3,7 +3,7 @@
    - الخطوط (Google Fonts): تُخزَّن أول مرة ثم تُقرأ من الذاكرة
    - نص الآيات والتفسير وقائمة القرّاء: الشبكة أولًا ثم المخزَّن عند انقطاع الاتصال
    - صور صفحات المصحف: يخزّنها التطبيق نفسه في IndexedDB (لا تُكرَّر هنا)، والصوتيات تُبثّ مباشرة */
-const VER='3d04bc1e2c';
+const VER='136ef6c3f5';
 const SHELL='tadabbur-shell-'+VER, FONTS='tadabbur-fonts-v1', DATA='tadabbur-data-v1';
 const ASSETS=['./','index.html','manifest.webmanifest','assets/logo1.webp','assets/logo2.webp','assets/poster.webp',
   'icons/icon-192.png','icons/icon-512.png','icons/icon-512-maskable.png','icons/apple-touch-icon.png'];
@@ -47,3 +47,13 @@ self.addEventListener('fetch',e=>{
   if(u.host==='api.alquran.cloud'||u.host==='api.quran.com'||(u.host.endsWith('mp3quran.net')&&u.pathname.startsWith('/api/v3/'))){e.respondWith(netFirst(req,DATA));return}
   // صور الصفحات والصوتيات: تمر مباشرة (التطبيق يخزّن الصفحات في IndexedDB)
 });
+
+/* ─── الإشعارات: نزول سؤال اليوم (مزامنة دورية عند توفرها)، ومعالج Push جاهز لربط خادم تدبّر لاحقًا ─── */
+self.addEventListener('periodicsync',e=>{if(e.tag!=='td-daily')return;e.waitUntil((async()=>{
+  const k=new Date(Date.now()+3*36e5).toISOString().slice(0,10),c=await caches.open(DATA),m='/__td_notified_'+k;
+  if(await c.match(m))return;const h=new Date(Date.now()+3*36e5).getUTCHours();if(h<6)return;
+  await c.put(m,new Response('1'));await self.registration.showNotification('🌙 تدبّر — سؤال اليوم',{body:'سؤال التدبّر لهذا اليوم متاح، شاركنا تدبّرك.',tag:'td-daily-'+k,icon:'icons/icon-192.png',badge:'icons/icon-192.png',dir:'rtl',lang:'ar'})})())});
+self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data&&e.data.text()}}
+  e.waitUntil(self.registration.showNotification(d.title||'تدبّر',{body:d.body||'',tag:d.tag||'td-push',icon:'icons/icon-192.png',badge:'icons/icon-192.png',dir:'rtl',lang:'ar',data:{url:d.url||'./'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||'./#q';
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if('focus' in c){c.navigate&&c.navigate(u).catch(()=>{});return c.focus()}}return self.clients.openWindow(u)}))});
