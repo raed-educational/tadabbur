@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#5A7A9A">
+<meta name="theme-color" content="#1F6F8B">
 <meta name="description" content="منصة تدبّر لقبيلة بني غنمي — المسابقة الرمضانية ١٤٤٨ هـ: سؤال التدبّر اليومي، وسؤالا الليلة مع القرعة، والمصحف والختمة والأذكار.">
 <link rel="canonical" href="https://raed-educational.github.io/tadabbur/quran/">
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_SA"><meta property="og:site_name" content="Tadabbur Bani Ghanmi | تدبّر بني غنمي">
@@ -532,6 +532,11 @@ body{font-size:calc(21px * var(--td-q-fs,1))}
 .td-dots button::after{content:"";position:absolute;inset:7px;border-radius:50%;background:rgba(255,255,255,.35);border:1px solid rgba(212,175,55,.4)}
 .td-dots button[aria-current=true]::after{background:#d4af37;border-color:#f0e6c8}
 .td-fspop button::before{display:none!important}
+
+/* فيروزي النهار فقط في قسم القرآن — الليل (:root[data-theme=dark]) كما هو */
+:root:not([data-theme=dark]){--slate1:#1F6F8B;--slate2:#1F6F8B;--blue1:#1F6F8B;--blue2:#1F6F8B;--skysoft:#D4E8EE}
+:root:not([data-theme=dark]) header{background:#1F6F8B;box-shadow:0 4px 20px rgba(31,111,139,.28)}
+:root:not([data-theme=dark]) .btn:not(.sec2):not(.sec){background:#1F6F8B}
 </style>
 </head>
 <body>
