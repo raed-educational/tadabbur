@@ -1,0 +1,1 @@
+window.SW_ON=1
