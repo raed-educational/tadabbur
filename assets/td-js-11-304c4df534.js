@@ -8,3 +8,12 @@ try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){if(k
 try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(/\/quran\//.test(r.scope))r.unregister()})}).catch(function(){})}catch(e){}
 try{localStorage.setItem(FLAG,'1')}catch(e){}
 })();
+
+/* t234: قسم «إثراء» حُذف من المسابقة — تنظيف بياناته من أجهزة من استخدمه (مرة واحدة). لا يمس الأسئلة ولا الإجابات ولا المشاركين ولا الفوائد */
+(function(){'use strict';
+var FLAG='tadabbur.ithraaGone';try{if(localStorage.getItem(FLAG)==='1')return}catch(e){return}
+try{var ch=false;if(typeof S==='object'&&S){if('ithraa' in S){delete S.ithraa;ch=true}if('ithraaAt' in S){delete S.ithraaAt;ch=true}if(S.pub&&typeof S.pub==='object'&&'ithraa' in S.pub){delete S.pub.ithraa;ch=true}if(ch&&typeof saveNow==='function')saveNow()}}catch(e){}
+try{var raw=localStorage.getItem('tadabbur.s1448');if(raw){var o=JSON.parse(raw),c2=false;if(o&&'ithraa' in o){delete o.ithraa;c2=true}if(o&&'ithraaAt' in o){delete o.ithraaAt;c2=true}if(c2)localStorage.setItem('tadabbur.s1448',JSON.stringify(o))}}catch(e){}
+try{localStorage.setItem(FLAG,'1')}catch(e){}
+try{if((location.hash||'')==='#ithraa'&&history.replaceState)history.replaceState(null,'','#home')}catch(e){}
+})();

@@ -594,7 +594,7 @@ function setup(){const main=$('main');if(!main||setup.done)return;setup.done=1;
   ['ranking','tdstats','tdsum','tdcert','tdsched','tdhub'].forEach(id=>{if(!$(id)){const s=document.createElement('section');s.id=id;s.className='section';main.appendChild(s)}});
   Object.assign(R,{ranking:rRanking,tdstats:rTdStats,tdsum:rSummary,tdcert:rCertPage,tdsched:rSched,tdhub:rHub});
   ['ranking','tdstats','tdsum','tdcert','tdsched','tdhub'].forEach(id=>STAFF.add(id));
-  /* لا نضيف عناصر إلى شريط التنقل الرئيسي — يبقى: الرئيسية، عن المسابقة، السؤال اليومي، فوائد، إثراء، القرعة */
+  /* لا نضيف عناصر إلى شريط التنقل الرئيسي — يبقى: الرئيسية، عن المسابقة، السؤال اليومي، فوائد، القرعة */
   const wrap=(name,post)=>{const o=window[name];if(typeof o!=='function'||o.__td)return;const w=function(){const r=o.apply(this,arguments);try{post()}catch(e){console.error('td '+name,e)}return r};w.__td=1;window[name]=w;return w};
   const h=wrap('rHome',homeExtras);if(h)R.home=h;
   const q=wrap('rQuestion',questionExtras);if(q)R.question=q;else if(R.question&&!R.question.__td){const o=R.question,w=function(){const r=o.apply(this,arguments);try{questionExtras()}catch(e){console.error(e)}return r};w.__td=1;R.question=w;window.rQuestion=w}
