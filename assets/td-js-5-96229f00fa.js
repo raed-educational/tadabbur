@@ -95,11 +95,11 @@ const rpSet=(k,v)=>{const o=rp();o[k]=v?1:0;LS.s(K.rem,JSON.stringify(o))};
 const today=()=>dkey(now());
 const xKey=(t,d)=>'tadabbur.td_rx_'+t+'_'+(d||today());
 const mm=n=>n<1?AR(Math.round(n*60))+' ثانية':AR(n)+' '+(n===1?'دقيقة':n===2?'دقيقتين':n<=10?'دقائق':'دقيقة');
-function drawTarget(){if(typeof tdTrialDayToday==='function'&&tdTrialDayToday())return null;const q=nextAuto();if(!q||qDate(q)!==today())return null;const at=drawAt(q);return at>now()?{q,at}:null}
+function drawTarget(){const q=nextAuto();if(!q||qDate(q)!==today())return null;const at=drawAt(q);return at>now()?{q,at}:null}
 function remState(){const R_=TD().rem;if(!R_.on)return null;const t=now(),p=rp(),me_=me(),out={};
   const dt=drawTarget();
   if(dt){const left=dt.at-t,m1=R_.d1*6e4,m2=R_.d2*6e4;
-    if(left<=m1){const ans=me_&&myAns(currentQ()),cq=currentQ();
+    if(left<=m1){const ans=me_&&(dt.q&&dt.q.trialNight&&window.tdTrialAnswered?tdTrialAnswered():myAns(currentQ())),cq=currentQ();
       out.draw={left,at:dt.at,stage:left<=m2?2:1,answered:!!ans,sub:me_?(ans?(isAdm()?'سؤال اليوم مجاب ✓ — كل من أجاب إجابة صحيحة داخل القرعة.':'تم استلام إجابتك ✓'):'لم تُجب على سؤال اليوم'+(cq&&qStatus(cq)==='open'?' — ما زال متاحًا':'')+'.'):'تُعلن النتيجة هنا مباشرة.',open:!!(me_&&!ans&&cq&&qStatus(cq)==='open')}}}
   const cq=currentQ();
   if(R_.q&&me_&&cq&&qStatus(cq)==='open'&&!myAns(cq)&&S.settings.enforce){const c=qWin(cq).c,left=c-t;if(left>0&&left<=R_.qMin*6e4)out.q={left,at:c}}

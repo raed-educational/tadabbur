@@ -473,6 +473,19 @@ function trialRunDraws(force){if(trialEnded())return[];const t=now(),T=trialStat
 window.tdTrialRunDraws=trialRunDraws;
 setInterval(()=>{try{if(trialDayToday()||trialState().draws.length){const m=trialRunDraws();if(m.length)setTimeout(()=>{try{maybeAuto()}catch(e){}},100)}}catch(e){}},5000);
 {const o=R.lottery;if(typeof o==='function'&&!o.__tdtrial){const w=function(){const r=o.apply(this,arguments);try{trialLotteryBadge()}catch(e){console.error('trial lot',e)}return r};w.__tdtrial=1;R.lottery=w}}
+/* t260u: قرعة التجربة (٩–١١ ديسمبر ٢٠٢٦) — العدّاد والتنبيهات تستهدف ١١ مساءً ليلة التجربة نفسها؛ وبعد انتهاء التجربة يعود كل شيء لرمضان تلقائيًا */
+function trialNextDraw(){if(trialEnded())return null;const t=now();if(t<at('2026-12-09','05:00'))return null;const T=trialState();
+  for(const date of Object.keys(TRIAL_MAP).sort()){const n=TRIAL_MAP[date],a=at(date,S.settings.drawAt||'23:00');
+    if(a<=t||T.draws.some(d=>d.date===date))continue;const qs=trialQs(n);if(!qs.length)continue;
+    return{date,n,at:a,q:Object.assign({},qs[0],{date,trialNight:n})}}
+  return null}
+window.tdTrialNextDraw=trialNextDraw;
+window.tdTrialAnswered=function(){const n=trialDayToday(),qs=n?trialQs(n):[];return !!qs.length&&qs.every(q=>tdMyAns(q))};
+{const o=window.nextAuto;if(typeof o==='function'&&!o.__tdtn){const w=function(){const tn=trialNextDraw();return tn?tn.q:o.apply(this,arguments)};w.__tdtn=1;window.nextAuto=w}}
+{const o=window.tdAutoInfo;if(typeof o==='function'&&!o.__tdtn){const w=function(t){if(t&&t.trialNight){const base=trialCorrect(t.date),pw=trialPastWinners(t.date);return{list:base.filter(x=>!pw.has(x)),excl:base.filter(x=>pw.has(x)),gold:new Set(),all:base.length,closeAt:window.tdCloseAt?window.tdCloseAt(t):0}}return o.apply(this,arguments)};w.__tdtn=1;window.tdAutoInfo=w}}
+{const o=window.tdDrawDay;if(typeof o==='function'&&!o.__tdtn){const w=function(q){if(q&&q.trialNight)return 'قرعة التجربة — يوم التجربة '+AR(q.trialNight)+' (تجربة)';return o.apply(this,arguments)};w.__tdtn=1;window.tdDrawDay=w}}
+{const o=window.runAutoDraws;if(typeof o==='function'&&!o.__tdtn){const w=function(){const m=o.apply(this,arguments)||[];try{const tm=trialRunDraws();if(tm.length){tm.forEach(d=>m.push(d));setTimeout(()=>{try{maybeAuto()}catch(e){}},80)}}catch(e){}return m};w.__tdtn=1;window.runAutoDraws=w}}
+{const o=window.autoCardHTML;if(typeof o==='function'&&!o.__tdtn){const w=function(){let h=o.apply(this,arguments);try{const tn=trialNextDraw();if(tn&&!/auto-cd/.test(h)){h=h.replace(/(<p class="small dl-sec">[^<]*<\/p>)/,'$1<p class="cd-l">موعد قرعة يوم التجربة '+AR(tn.n)+' بعد</p><div class="cd auto-cd" data-t="'+tn.at+'">'+cdText(tn.at)+'</div>')}}catch(e){}return h};w.__tdtn=1;window.autoCardHTML=w}}
 function trialLotteryBadge(){const host=$('lottery');if(!host)return;host.querySelectorAll('.tdq-trial-badge').forEach(x=>x.remove());
   const n=trialDayToday();const hasDraw=trialState().draws.length;
   if(!n&&!(hasDraw&&!trialEnded()))return;
