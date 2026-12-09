@@ -3,7 +3,7 @@
    متوافقة مع CSP الصارمة: بلا سكربت مضمّن ولا معالجات on* — كل الأحداث بـ addEventListener. */
 (function(){'use strict';
 const PHONE_LOCAL='0590424447',PHONE_SHOW='059 042 4447',PHONE_INTL='966590424447',LABEL='جوال بني غنمي';
-const SITE='https://raed-educational.github.io/tadabbur/',BUILD='mxffo983',APPV='V12';
+const SITE='https://raed-educational.github.io/tadabbur/',BUILD='mxfxum29',APPV='V12';
 const SEASON='مسابقة تدبّر — الموسم الثامن ١٤٤٨هـ';
 const arD=s=>String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const A_=n=>typeof AR==='function'?AR(n):arD(n);
@@ -214,12 +214,29 @@ document.addEventListener('click',async ev=>{const el=ev.target.closest&&ev.targ
 function removeHomeRules(){const host=$_('home');if(!host)return;
   host.querySelectorAll('details > summary').forEach(sm=>{if(/شروط المسابقة/.test(sm.textContent||'')){const card=sm.closest('.card')||sm.closest('details');card&&card.remove()}})}
 
+/* نقل قائمة «📜 شروط المسابقة وآلية التقييم» كاملة من بطاقة الرئيسية المحذوفة إلى تبويب «عن المسابقة»، مكان قسم «الشروط» المختصر (بلا تكرار) */
+const OFFICIAL_RULES=['المسابقة خاصة بكافة أفراد قبيلة بني غنمي السراة، رجالًا ونساءً.','تتناول المسابقة أجزاء القرآن الكريم، بمعدل جزء واحد يوميًا، ابتداءً من الجزء الأول.','يُطرح سؤالان يوميًا إلكترونيًا.','يُفتح السؤال يوميًا الساعة الخامسة فجرًا، ويُغلق في تمام الساعة العاشرة مساءً.','تُقبل الإجابات عبر الرابط الإلكتروني فقط.','تُتاح المشاركة لمن هم في الصف الأول المتوسط فما فوق، ولا يُسمح بمشاركة من هم دون ذلك.','يُشترط التسجيل بالاسم الرباعي الصريح.','تُجرى قرعة إلكترونية كل ليلة لاختيار عدد من الفائزين.','تُقدّم جوائز نقدية في كل ليلة من ليالي شهر رمضان المبارك.','تُسلّم الجوائز للفائزين يدويًا.','يُشترط للدخول في السحب النهائي المشاركة في جميع أيام المسابقة.'];
+const ARNUM=['١','٢','٣','٤','٥','٦','٧','٨','٩','١٠','١١'];
+function officialRulesHTML(){return `<div class="td-rl-head"><div class="td-rl-t1">المسابقة الرمضانية «تدبّر»</div><div class="td-rl-t2">لعام ١٤٤٨هـ</div><h3 class="td-rl-t3">شروط المسابقة وآلية المشاركة:</h3></div>
+  <ol class="td-rl-list">${OFFICIAL_RULES.map((t,i)=>`<li><span class="td-rl-n" aria-hidden="true">${ARNUM[i]}.</span><span class="td-rl-x">${E_(t)}</span></li>`).join('')}</ol>
+  <div class="td-rl-close"><p class="td-rl-motto">مع القرآن نرتقي، وبالتدبّر نحيا.</p><p class="td-rl-dua">نسأل الله للجميع التوفيق والسداد، وأن يجعل القرآن الكريم ربيع قلوبنا ونور صدورنا.</p></div>`}
+/* الشروط الرسمية التي أرسلها المستخدم (t248u) مكان القائمة القديمة في تبويب «عن المسابقة» — بالنص كما هو، بلا إعادة صياغة للمشاركين، وبلا الشروط الإضافية التي يضيفها المشرف */
+function moveRulesToAbout(){const host=$_('about');if(!host)return;
+  if(host.querySelector('[data-ct-rules]'))return;
+  const h3=[...host.querySelectorAll('h3')].find(h=>/^\s*الشروط\s*$/.test(h.textContent||''));
+  const sec=document.createElement('div');sec.setAttribute('data-ct-rules','');sec.className='td-ct-rules';
+  sec.innerHTML=officialRulesHTML();
+  if(h3){const rm=[];let n=h3.nextElementSibling;while(n&&n.tagName!=='H3'&&n.tagName!=='H2'){rm.push(n);n=n.nextElementSibling}
+    h3.replaceWith(sec);rm.forEach(x=>x.remove())}
+  else{const card=host.querySelector('.card');(card||host).appendChild(sec)}
+  host.querySelectorAll('ol.rules').forEach(o=>{if(!sec.contains(o))o.remove()})}
+
 /* ───── التسجيل في الواجهة ───── */
 function setup(){const main=$_('main');if(!main||setup.done)return;setup.done=1;
   if(!$_('contact')){const s=document.createElement('section');s.id='contact';s.className='section';main.appendChild(s)}
   try{R.contact=()=>{renderContact();fabSync()}}catch(e){console.error('contact route',e)}
   const wrapR=(name,post)=>{try{const o=R[name];if(typeof o!=='function'||o.__ct)return;const w=function(){const r=o.apply(this,arguments);try{post()}catch(e){console.error('contact '+name,e)}return r};w.__ct=1;R[name]=w}catch(e){}};
-  wrapR('home',()=>{swapHomeQuestion();removeHomeRules()});try{if(R.home&&R.home.__ct)window.rHome=R.home}catch(e){}wrapR('about',()=>injectEntry('about'));wrapR('tdhub',injectAlert);
+  wrapR('home',()=>{swapHomeQuestion();removeHomeRules()});try{if(R.home&&R.home.__ct)window.rHome=R.home}catch(e){}wrapR('about',()=>{moveRulesToAbout();injectEntry('about')});wrapR('tdhub',injectAlert);
   const sh=window.show;if(typeof sh==='function'&&!sh.__ct){window.show=function(){const r=sh.apply(this,arguments);try{fabSync()}catch(e){}return r};window.show.__ct=1}
   fabSync();setInterval(()=>{try{fabSync()}catch(e){}},1500);
   try{if(typeof hashId==='function'&&hashId()==='contact')show('contact');else if(typeof cur!=='undefined'&&R[cur])R[cur]()}catch(e){}}
