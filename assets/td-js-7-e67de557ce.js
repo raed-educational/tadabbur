@@ -6,7 +6,7 @@
    الحماية الحقيقية في قواعد Firestore؛ هذا الملف واجهة فقط. */
 (function(){'use strict';
 const $=id=>document.getElementById(id);
-const FB_SRC='assets/td-fb-da93fa7074.js';
+const FB_SRC='assets/td-fb-bc60a82353.js';
 const HOSTS=['raed-educational.github.io','tadabbur-1448.web.app','tadabbur-1448.firebaseapp.com'];
 const LS={q:'tadabbur.fbq',staff:'tadabbur.fb_staff',reg:'tadabbur.fbreg.',on:'tadabbur.fb_on'};
 const fbOn=()=>HOSTS.includes(location.hostname)||localStorage.getItem(LS.on)==='1';
