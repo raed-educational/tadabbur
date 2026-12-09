@@ -50,6 +50,9 @@ async function refresh(env,persist){if(NT.busy)return;NT.busy=true;paint();
     if(persist&&canWrite()){try{await sy.saveLists(listItems(D.map));D.saved=Date.now();tdFbApplyLists(env,D.map);NT.msg='تم التحديث وحُفظت القوائم على السيرفر ✓';}catch(e){NT.err='حُسبت القوائم لكن تعذّر حفظها: '+tdFbErr(e)}}
     else NT.msg=persist?'حُسبت القوائم (ليست لديك صلاحية حفظها: تحتاج «القرعة» أو «تعديل المحتوى»).':'تم التحديث.'
   }catch(e){NT.err=tdFbErr(e)}finally{NT.busy=false;paint()}}
+/* تحميل تلقائي من السيرفر عند فتح الصفحة (قراءة فقط — لا يحفظ قوائم) */
+NT.tried={};
+function autoLoad(env){if(NT.tried[env]||NT.busy||!has('viewAnswers'))return;const D=NT.D[env];if(D&&D.rows)return;NT.tried[env]=1;refresh(env,false)}
 function buildDays(env){const D=NT.D[env];const days=[],all=[];
   for(let d=D.w.firstDay;d<=D.to;d++){const slots=[1,2].filter(s=>qInfo(env,d,s).exists);const hasAns=D.rows.some(r=>r.day===d);if(!slots.length&&!hasAns)continue;
     all.push({day:d,slots:slots.length?slots:[1,2]});
@@ -66,17 +69,28 @@ const AR_=n=>typeof AR==='function'?AR(n):String(n);
 const lists=env=>{const D=NT.D[env];return(D&&D.map)||((S.fbLists||{})[env])||{}};
 const nightNo=(env,D,d)=>env==='trial'?'يوم التجربة '+AR_(d-D.w.firstDay+1):'الليلة '+AR_(d-D.w.firstDay+1);
 function dayCard(env,D,dd,open){const d=dd.day;
-  return `<div class="card td-fb-card ng-night" data-day="${d}"><div class="td-fb-hd"><span class="td-fb-ic" aria-hidden="true">🌙</span><div><h3>${nightNo(env,D,d)}</h3><small>${iso(d)}</small></div></div>
-    ${dd.slots.map(sl=>{const id=d+'_'+sl,i=qInfo(env,d,sl),rs=D.rows.filter(r=>r.day===d&&r.slot===sl);
-      const ok=((D.res||{}).correct||{})[id]||[],bad=((D.res||{}).wrong||{})[id]||[],na=((D.res||{}).ungraded||{})[id]||[];const st={};ok.forEach(e=>st[e.u]=1);bad.forEach(e=>st[e.u]=0);
-      return `<details class="ng-slot" ${open?'open':''}><summary><span class="ng-q">السؤال ${sl===1?'الأول':'الثاني'}</span><span class="ng-cnt"><b class="ng-okc">✓ ${AR_(ok.length)}</b><b class="ng-badc">✗ ${AR_(bad.length)}</b>${na.length?`<b class="ng-nac">؟ ${AR_(na.length)}</b>`:''}</span></summary>
-      <p class="ng-qt">${esc(i.ref?i.ref+' — ':'')}${esc(i.text||'(نص السؤال غير متوفر على هذا الجهاز)')}</p>
-      ${!i.key&&na.length?'<p class="small ng-warn">لا يوجد مفتاح إجابة لهذا السؤال على هذا الجهاز — اضغط «تحميل مفاتيح الإجابات».</p>':''}
-      ${rs.length?`<ul class="ng-list">${rs.slice().sort((a,b)=>(st[b.uid]===1)-(st[a.uid]===1)||String(a.name).localeCompare(String(b.name),'ar')).map(r=>{const v=st[r.uid];const nm=D.names[r.uid]||r.name;return `<li class="ng-row ${v===1?'ok':v===0?'bad':'na'}"><span class="ng-ic" aria-hidden="true">${v===1?'✓':v===0?'✗':'؟'}</span><b>${esc(nm)}</b><span class="ng-a">${esc(r.a)}</span><span class="sr">${v===1?'صحيحة':v===0?'خاطئة':'بلا حكم'}</span></li>`}).join('')}</ul>`:'<p class="small muted">لا توجد إجابات.</p>'}</details>`}).join('')}</div>`}
+  return `<div class="card td-fb-card ng-night" data-day="${d}"><div class="td-fb-hd"><span class="td-fb-ic" aria-hidden="true">🌙</span><div><h3>${nightNo(env,D,d)}</h3><small>${iso(d)} — ${arDate(d)}</small></div></div>
+    ${nightRepBtns(env,D,d)}
+    ${dd.slots.map(sl=>{const i=qInfo(env,d,sl);return i.text?`<p class="ng-qt"><b>${slotName(sl)}:</b> ${esc(i.ref?i.ref+' — ':'')}${esc(i.text)}</p>`:''}).join('')}
+    ${nightTableHTML(env,D,dd)}</div>`}
+const ready=env=>{const D=NT.D[env];return !!(D&&D.rows&&D.allDays)};
+const selDay=(env,D)=>{const c=NT['day_'+env];return c&&D.allDays.some(x=>x.day===c)?c:(D.allDays.length?D.allDays[D.allDays.length-1].day:null)};
+function dayPicker(env){const D=NT.D[env];if(!ready(env)||!D.allDays.length)return'';const cur=selDay(env,D),ix=D.allDays.findIndex(x=>x.day===cur);
+  const cnt=d=>D.rows.filter(r=>r.day===d).length;
+  return `<div class="ng-pick"><label for="ng-day">اختر الليلة / اليوم</label><select id="ng-day">${D.allDays.map(x=>`<option value="${x.day}"${x.day===cur?' selected':''}>${nightNo(env,D,x.day)} — ${iso(x.day)} (${AR_(cnt(x.day))} إجابة)</option>`).join('')}</select>
+   <div class="row tight"><button type="button" class="btn sm sec" data-ng="dayprev"${ix<=0?' disabled':''}>→ السابق</button><button type="button" class="btn sm sec" data-ng="daynext"${ix>=D.allDays.length-1?' disabled':''}>التالي ←</button></div></div>`}
+function repBtns(env){if(!has('export'))return'';const D=NT.D[env],ok=ready(env),d=ok?selDay(env,D):null;
+  const lbl=d!=null?nightNo(env,D,d):'الليلة المختارة';
+  return `<div class="ng-rep ng-rep-main"><b class="ng-rep-t">🖨️📊 طباعة التقارير (PDF و Excel)</b>${dayPicker(env)}
+   <div class="row tight"><button type="button" class="btn sm" data-ng="pdf" data-kind="day"${ok?'':' disabled'}>🖨️ PDF — ${lbl}</button><button type="button" class="btn sm" data-ng="xlsx" data-kind="day"${ok?'':' disabled'}>📊 Excel — ${lbl}</button></div>
+   <div class="row tight"><button type="button" class="btn sm sec" data-ng="pdf" data-kind="season"${ok?'':' disabled'}>🖨️ PDF الموسم كامل</button><button type="button" class="btn sm sec" data-ng="xlsx" data-kind="season"${ok?'':' disabled'}>📊 Excel الموسم (ورقة لكل يوم)</button></div>
+   ${ok?'':'<p class="small muted">تظهر الأزرار بعد تحميل الإجابات من السيرفر.</p>'}</div>`}
+function nightRepBtns(env,D,d){if(!has('export'))return'';
+  return `<div class="row tight ng-rep ng-rep-night"><button type="button" class="btn sm" data-ng="pdf" data-kind="one" data-day="${d}">🖨️ PDF — ${nightNo(env,D,d)}</button><button type="button" class="btn sm" data-ng="xlsx" data-kind="one" data-day="${d}">📊 Excel — ${nightNo(env,D,d)}</button></div>`}
 function needLoad(D){return(!D||!D.rows)?(has('viewAnswers')?'<p class="muted center">اضغط «تحديث» لجلب إجابات هذه البيئة من السيرفر.</p>':'<p class="muted">يتطلب صلاحية «عرض الإجابات والتصحيح».</p>'):''}
 function nightsHTML(env){const D=NT.D[env];if(!has('viewAnswers'))return'<p class="muted">صفحة الليالي تتطلب صلاحية «عرض الإجابات والتصحيح».</p>';
   if(!D||!D.rows)return needLoad(D);
-  return D.allDays.slice().reverse().map((dd,ix)=>dayCard(env,D,dd,ix===0)).join('')}
+  return D.allDays.map(dd=>dayCard(env,D,dd,true)).join('')}
 /* ───── الأرشيف: أي يوم بالاختيار (للمشرفين فقط، قراءة فقط) ───── */
 function archiveHTML(env){const D=NT.D[env];if(!has('viewAnswers'))return'<p class="muted">الأرشيف يتطلب صلاحية «عرض الإجابات والتصحيح».</p>';if(!D||!D.rows)return needLoad(D);
   if(!D.allDays.length)return'<p class="muted center">لا توجد أيام مسجّلة بعد.</p>';
@@ -85,9 +99,9 @@ function archiveHTML(env){const D=NT.D[env];if(!has('viewAnswers'))return'<p cla
   const cnt=d=>D.rows.filter(r=>r.day===d).length;
   const tot=D.rows.length,parts=new Set(D.rows.map(r=>r.uid)).size;
   return `<div class="stats"><div class="stat"><b>${AR_(D.allDays.length)}</b><span>أيام مسجّلة</span></div><div class="stat"><b>${AR_(tot)}</b><span>إجابة محفوظة</span></div><div class="stat"><b>${AR_(parts)}</b><span>مشارك</span></div></div>
-   <label for="ng-day">اختر اليوم</label><select id="ng-day">${D.allDays.map(x=>`<option value="${x.day}"${x.day===cur?' selected':''}>${nightNo(env,D,x.day)} — ${iso(x.day)} (${AR_(cnt(x.day))} إجابة)</option>`).join('')}</select>
+   <label for="ng-day-arch">اختر اليوم</label><select id="ng-day-arch">${D.allDays.map(x=>`<option value="${x.day}"${x.day===cur?' selected':''}>${nightNo(env,D,x.day)} — ${iso(x.day)} (${AR_(cnt(x.day))} إجابة)</option>`).join('')}</select>
    <div class="row tight"><button type="button" class="btn sm sec" data-ng="dayprev"${ix<=0?' disabled':''}>→ اليوم السابق</button><button type="button" class="btn sm sec" data-ng="daynext"${ix>=D.allDays.length-1?' disabled':''}>اليوم التالي ←</button>
-   </div>${has('export')?'<div class="row tight ng-rep"><button type="button" class="btn sm" data-ng="pdf" data-kind="day">🖨️ PDF لهذا اليوم</button><button type="button" class="btn sm" data-ng="xlsx" data-kind="day">📊 Excel لهذا اليوم</button><button type="button" class="btn sm sec" data-ng="pdf" data-kind="season">🖨️ PDF الموسم</button><button type="button" class="btn sm sec" data-ng="xlsx" data-kind="season">📊 Excel الموسم (ورقة لكل يوم)</button><button type="button" class="btn sm sec" data-ng="csv" data-kind="day">CSV اليوم</button><button type="button" class="btn sm sec" data-ng="csv" data-kind="season">CSV الموسم</button></div>':''}
+   </div>${has('export')?'<div class="row tight ng-rep"><button type="button" class="btn sm" data-ng="pdf" data-kind="day">🖨️ PDF لهذا اليوم</button><button type="button" class="btn sm" data-ng="xlsx" data-kind="day">📊 Excel لهذا اليوم</button><button type="button" class="btn sm sec" data-ng="pdf" data-kind="season">🖨️ PDF الموسم</button><button type="button" class="btn sm sec" data-ng="xlsx" data-kind="season">📊 Excel الموسم (ورقة لكل يوم)</button></div>':''}
    <p class="small muted">أرشيف مسابقة تدبّر ١٤٤٨ — سجلات محفوظة على السيرفر، للقراءة فقط، لا تُحذف ولا تُعدَّل.</p>`+dayCard(env,D,dd,true)}
 /* ───── سجل مشارك عبر كل الأيام ───── */
 function partsOf(env){const D=NT.D[env],m={};D.rows.forEach(r=>{m[r.uid]=D.names[r.uid]||m[r.uid]||r.name||'مشارك'});return Object.keys(m).map(u=>({u,n:m[u]})).sort((a,b)=>String(a.n).localeCompare(String(b.n),'ar')||a.u.localeCompare(b.u))}
@@ -99,7 +113,7 @@ function personHTML(env){const D=NT.D[env];if(!has('viewAnswers'))return'<p clas
   const days=D.allDays;const nights=days.filter(dd=>mine.some(r=>r.day===dd.day)).length;
   return `<label for="ng-pid">المشارك</label><select id="ng-pid">${P.map(x=>`<option value="${esc(x.u)}"${x.u===cur?' selected':''}>${esc(x.n)}</option>`).join('')}</select>
    <div class="stats"><div class="stat"><b>${AR_(ok)}</b><span>صحيحة ✓</span></div><div class="stat"><b>${AR_(bad)}</b><span>خاطئة ✗</span></div><div class="stat"><b>${AR_(nights)} من ${AR_(days.length)}</b><span>ليالٍ شارك فيها</span></div></div>
-   ${has('export')?'<div class="row tight"><button type="button" class="btn sm" data-ng="csv" data-kind="part">📄 تصدير سجل هذا المشارك</button></div>':''}
+   ${has('export')?'<div class="row tight"><button type="button" class="btn sm" data-ng="xlsx" data-kind="part">📊 Excel — سجل هذا المشارك</button></div>':''}
    ${days.map(dd=>`<div class="card td-fb-card ng-pday"><div class="td-fb-hd"><span class="td-fb-ic" aria-hidden="true">🌙</span><div><h3>${nightNo(env,D,dd.day)}</h3><small>${iso(dd.day)}</small></div></div><ul class="ng-list">${dd.slots.map(sl=>{const r=mine.find(x=>x.day===dd.day&&x.slot===sl);const v=r?verdictOfRow(D,r):undefined;
      return `<li class="ng-row ${r?(v===1?'ok':v===0?'bad':'na'):'na'}"><span class="ng-ic" aria-hidden="true">${r?(v===1?'✓':v===0?'✗':'؟'):'—'}</span><b>السؤال ${sl===1?'الأول':'الثاني'}</b><span class="ng-a">${r?esc(r.a):'لم يُجب'}</span><span class="sr">${r?(v===1?'صحيحة':v===0?'خاطئة':'بلا حكم'):'لم يجب'}</span></li>`}).join('')}</ul></div>`).join('')}`}
 /* ───── تقارير: PDF (صفحة طباعة A4) و Excel حقيقي — بصلاحية التصدير ───── */
@@ -107,36 +121,68 @@ function dayData(env,D,dd){return{day:dd.day,date:iso(dd.day),no:dd.day-D.w.firs
   const o={sl,ref:i.ref||'',text:i.text||'',ok:[],bad:[],na:[]};rs.forEach(r=>{const v=verdictOfRow(D,r),e={u:r.uid,n:D.names[r.uid]||r.name||'مشارك',a:r.a};(v===1?o.ok:v===0?o.bad:o.na).push(e)});return o})}}
 const envLabel=env=>env==='trial'?'تجربة':'رمضان ١٤٤٨';
 function sumRow(d){const t=k=>d.slots.reduce((s,x)=>s+x[k].length,0);return{ok:t('ok'),bad:t('bad'),na:t('na')}}
-function buildXlsx(env,days){const D=NT.D[env],T='أرشيف مسابقة تدبّر ١٤٤٨ — '+envLabel(env);const data=days.map(dd=>dayData(env,D,dd));
-  const sheets=[];const sum=[[{v:T,s:'title'}],[],[{v:'اليوم',s:'hd'},{v:'التاريخ',s:'hd'},{v:'إجابات س١ ✓',s:'hd'},{v:'إجابات س١ ✗',s:'hd'},{v:'إجابات س٢ ✓',s:'hd'},{v:'إجابات س٢ ✗',s:'hd'},{v:'إجمالي الإجابات',s:'hd'},{v:'المشاركون',s:'hd'}]];
-  data.forEach(d=>{const g=n=>(d.slots.find(x=>x.sl===n)||{ok:[],bad:[]}),a=g(1),b=g(2),us=new Set();d.slots.forEach(x=>['ok','bad','na'].forEach(k=>x[k].forEach(e=>us.add(e.u))));
-    sum.push([{v:d.no,s:'num'},d.date,{v:a.ok.length,s:'ok'},{v:a.bad.length,s:'bad'},{v:b.ok.length,s:'ok'},{v:b.bad.length,s:'bad'},{v:d.slots.reduce((s,x)=>s+x.ok.length+x.bad.length+x.na.length,0),s:'num'},{v:us.size,s:'num'}])});
-  sheets.push({name:'ملخص',widths:[10,14,14,14,14,14,16,14],rows:sum,merges:['A1:H1']});
-  data.forEach(d=>{const rows=[[{v:T+' — '+nightNo(env,D,d.day)+' — '+d.date,s:'title'}],[]];
-    d.slots.forEach(x=>{rows.push([{v:'السؤال '+(x.sl===1?'الأول':'الثاني')+(x.ref?' — '+x.ref:''),s:'sub'},{v:x.text,s:'sub'},{v:'✓ '+x.ok.length+'   ✗ '+x.bad.length+(x.na.length?'   ؟ '+x.na.length:''),s:'sub'}]);
-      rows.push([{v:'المشارك',s:'hd'},{v:'الإجابة',s:'hd'},{v:'الحكم',s:'hd'}]);
-      x.ok.forEach(e=>rows.push([{v:e.n,s:'ok'},{v:e.a,s:'ok'},{v:'صحيحة ✓',s:'ok'}]));x.bad.forEach(e=>rows.push([{v:e.n,s:'bad'},{v:e.a,s:'bad'},{v:'خاطئة ✗',s:'bad'}]));x.na.forEach(e=>rows.push([{v:e.n,s:'na'},{v:e.a,s:'na'},{v:'بلا حكم',s:'na'}]));
-      if(!x.ok.length&&!x.bad.length&&!x.na.length)rows.push([{v:'لا توجد إجابات',s:'na'}]);rows.push([])});
-    sheets.push({name:'يوم '+d.no,widths:[30,46,18],rows,merges:['A1:C1']})});
-  if(days.length>1||true){const P=partsOf(env),cols=[];data.forEach(d=>d.slots.forEach(x=>cols.push([d,x])));
-    const rows=[[{v:'سجل المشاركين — '+T,s:'title'}],[],[{v:'المشارك',s:'hd'},...cols.map(([d,x])=>({v:'ي'+d.no+' س'+x.sl,s:'hd'})),{v:'صحيحة',s:'hd'},{v:'خاطئة',s:'hd'}]];
-    P.forEach(p=>{let ok=0,bad=0;const cells=cols.map(([d,x])=>{const f=(k,a)=>x[k].find(e=>e.u===p.u);const o=f('ok'),b=f('bad'),n=f('na');if(o){ok++;return{v:o.a,s:'ok'}}if(b){bad++;return{v:b.a,s:'bad'}}if(n)return{v:n.a,s:'na'};return{v:'—',s:'na'}});rows.push([{v:p.n,s:'txt'},...cells,{v:ok,s:'ok'},{v:bad,s:'bad'}])});
-    sheets.push({name:'سجل المشاركين',widths:[26,...cols.map(()=>22),10,10],rows})}
+/* ───── تقرير عربي موحّد (Excel و PDF): ورقة/صفحة لكل ليلة ───── */
+const ORD_F=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة','الثالثة عشرة','الرابعة عشرة','الخامسة عشرة','السادسة عشرة','السابعة عشرة','الثامنة عشرة','التاسعة عشرة','العشرون','الحادية والعشرون','الثانية والعشرون','الثالثة والعشرون','الرابعة والعشرون','الخامسة والعشرون','السادسة والعشرون','السابعة والعشرون','الثامنة والعشرون','التاسعة والعشرون','الثلاثون'];
+const ORD_M=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون','الحادي والعشرون','الثاني والعشرون','الثالث والعشرون','الرابع والعشرون','الخامس والعشرون','السادس والعشرون','السابع والعشرون','الثامن والعشرون','التاسع والعشرون','الثلاثون'];
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function arDate(day){const d=new Date(day*864e5);return AR_(d.getUTCDate())+' '+MONTHS[d.getUTCMonth()]}
+function repTitle(env,D,day){const n=day-D.w.firstDay+1,o=n>=1&&n<=30?n-1:-1;
+  return env==='trial'?`تقرير يوم التجربة ${o>=0?ORD_M[o]:AR_(n)} — ${arDate(day)}`:`تقرير الليلة ${o>=0?ORD_F[o]:AR_(n)} — ${arDate(day)}`}
+function repSheetName(env,D,day){const n=day-D.w.firstDay+1,o=n>=1&&n<=30?n-1:-1;
+  return env==='trial'?`يوم التجربة ${o>=0?ORD_M[o]:AR_(n)}`:`الليلة ${o>=0?ORD_F[o]:AR_(n)}`}
+const slotName=sl=>sl===1?'السؤال الأول':'السؤال الثاني';
+/* ───── صف واحد لكل مشارك في الليلة (t281u) ───── */
+const TOT={both:{t:'الاثنتان صحيحتان',s:'ok'},mixed:{t:'واحدة صحيحة وواحدة خاطئة',s:'mid'},none:{t:'الاثنتان خاطئتان',s:'bad'},
+  oneOk:{t:'صحيحة واحدة — لم يجب على الأخرى',s:'mid'},oneBad:{t:'خاطئة واحدة — لم يجب على الأخرى',s:'bad'},noAns:{t:'لم يجب',s:'na'},
+  soloOk:{t:'صحيحة',s:'ok'},soloBad:{t:'خاطئة',s:'bad'},na:{t:'بلا حكم',s:'na'}};
+function nightPeople(env,D,dd,onlyUid){const d=dd.day,m={};
+  D.rows.filter(r=>r.day===d&&(!onlyUid||r.uid===onlyUid)).forEach(r=>{const p=m[r.uid]||(m[r.uid]={u:r.uid,n:D.names[r.uid]||r.name||'مشارك',s:{}});
+    p.s[r.slot]={a:r.a,v:verdictOfRow(D,r)}});
+  const slots=dd.slots&&dd.slots.length?dd.slots:[1,2];
+  const list=Object.values(m).map(p=>{const vs=slots.map(sl=>p.s[sl]?p.s[sl].v:'miss');let k;
+    if(vs.some(v=>v===null))k='na';
+    else if(slots.length===1)k=vs[0]==='miss'?'noAns':vs[0]===1?'soloOk':'soloBad';
+    else{const ok=vs.filter(v=>v===1).length,bad=vs.filter(v=>v===0).length,miss=vs.filter(v=>v==='miss').length;
+      k=ok===2?'both':bad===2?'none':ok===1&&bad===1?'mixed':miss===2?'noAns':ok===1?'oneOk':'oneBad'}
+    return{...p,tot:k}});
+  list.sort((a,b)=>String(a.n).localeCompare(String(b.n),'ar'));
+  const cnt={};Object.keys(TOT).forEach(k=>cnt[k]=0);list.forEach(p=>cnt[p.tot]++);
+  return{list,cnt,slots}}
+const SUM_ORDER=['both','mixed','none','oneOk','oneBad','soloOk','soloBad','na'];
+const sumItems=(cnt,n)=>SUM_ORDER.filter(k=>cnt[k]||['both','mixed','none'].includes(k)).map(k=>({k,t:TOT[k].t,s:TOT[k].s,n:cnt[k]}));
+const cellOf=(p,sl)=>{const c=p.s[sl];if(!c)return{a:'لم يجب',r:'لم يجب',s:'na'};const v=c.v;return{a:c.a,r:v===1?'صحيحة ✓':v===0?'خاطئة ✗':'بلا حكم',s:v===1?'ok':v===0?'bad':'na'}};
+const COLS=['م','الاسم','إجابة السؤال الأول','نتيجة السؤال الأول','إجابة السؤال الثاني','نتيجة السؤال الثاني','الحصيلة'];
+function buildXlsx(env,days,onlyUid){const D=NT.D[env];const sheets=[];const per=[];
+  days.forEach(dd=>{const P=nightPeople(env,D,dd,onlyUid);per.push([dd,P]);
+    const R=[[{v:repTitle(env,D,dd.day),s:'title'}],
+      [{v:`مسابقة تدبّر — الموسم الثامن ١٤٤٨ هـ • ${envLabel(env)} • عدد المشاركين: ${AR_(P.list.length)}`,s:'sub'}],
+      [{v:'الملخص — '+sumItems(P.cnt).map(x=>`${x.t}: ${AR_(x.n)}`).join('   •   '),s:'sub'}],
+      COLS.map(c=>({v:c,s:'hd'}))];
+    P.list.forEach((p,i)=>{const a=cellOf(p,1),b=cellOf(p,2);
+      R.push([{v:AR_(i+1),s:'txt'},{v:p.n,s:'txt'},{v:a.a,s:a.s},{v:a.r,s:a.s},{v:b.a,s:b.s},{v:b.r,s:b.s},{v:TOT[p.tot].t,s:TOT[p.tot].s}])});
+    if(!P.list.length)R.push([{v:'لا توجد إجابات في هذه الليلة',s:'na'}]);
+    sheets.push({name:repSheetName(env,D,dd.day),rtl:true,landscape:true,widths:[5,30,36,16,36,16,30],rows:R,merges:['A1:G1','A2:G2','A3:G3']})});
+  if(days.length>1&&!onlyUid){const cats=SUM_ORDER.filter(k=>per.some(([,P])=>P.cnt[k])||['both','mixed','none'].includes(k));
+    const R=[[{v:`ملخص الموسم — مسابقة تدبّر ١٤٤٨ • ${envLabel(env)}`,s:'title'}],[],
+      [{v:'الليلة',s:'hd'},{v:'التاريخ',s:'hd'},{v:'عدد المشاركين',s:'hd'},...cats.map(k=>({v:TOT[k].t,s:'hd'}))]];
+    per.forEach(([dd,P])=>R.push([{v:nightNo(env,D,dd.day),s:'txt'},{v:arDate(dd.day),s:'txt'},{v:AR_(P.list.length),s:"num"},...cats.map(k=>({v:AR_(P.cnt[k]),s:TOT[k].s}))]));
+    sheets.unshift({name:'ملخص الموسم',rtl:true,landscape:true,widths:[22,14,16,...cats.map(()=>24)],rows:R,merges:['A1:'+String.fromCharCode(67+cats.length)+'1']})}
   return tdXlsx.build(sheets)}
-function printHTML(env,days){const D=NT.D[env],T='أرشيف مسابقة تدبّر ١٤٤٨';const data=days.map(dd=>dayData(env,D,dd));
-  return `<div class="pr-doc" dir="rtl">`+data.map((d,ix)=>{const s=sumRow(d);
-   return `<section class="pr-page"><div class="pr-hd"><img src="assets/logo1.webp" alt="" class="pr-logo"><div><h1>مسابقة تدبّر — الموسم الثامن ١٤٤٨ هـ</h1><h2>${T} — ${envLabel(env)}</h2></div><img src="assets/logo2.webp" alt="" class="pr-logo"></div>
-    <div class="pr-day"><b>${nightNo(env,D,d.day)}</b><span>${d.date}</span><span class="pr-c ok">✓ صحيحة ${AR_(s.ok)}</span><span class="pr-c bad">✗ خاطئة ${AR_(s.bad)}</span>${s.na?`<span class="pr-c na">؟ ${AR_(s.na)}</span>`:''}</div>
-    ${d.slots.map(x=>`<div class="pr-q"><div class="pr-qh"><b>السؤال ${x.sl===1?'الأول':'الثاني'}</b>${x.ref?`<span>${esc(x.ref)}</span>`:''}<span class="pr-c ok">✓ ${AR_(x.ok.length)}</span><span class="pr-c bad">✗ ${AR_(x.bad.length)}</span></div><p class="pr-qt">${esc(x.text)}</p>
-     <table class="pr-t"><thead><tr><th style="width:6%">#</th><th style="width:30%">المشارك</th><th>الإجابة</th><th style="width:14%">الحكم</th></tr></thead><tbody>${
-      [...x.ok.map(e=>['ok','✓ صحيحة',e]),...x.bad.map(e=>['bad','✗ خاطئة',e]),...x.na.map(e=>['na','؟ بلا حكم',e])].map((r,i)=>`<tr class="${r[0]}"><td>${AR_(i+1)}</td><td>${esc(r[2].n)}</td><td>${esc(r[2].a)}</td><td>${r[1]}</td></tr>`).join('')||'<tr class="na"><td colspan="4">لا توجد إجابات</td></tr>'}</tbody></table></div>`).join('')}
-    <div class="pr-ft">أرشيف رسمي للقراءة فقط — ${ix+1}/${data.length} — للمشرفين فقط</div></section>`}).join('')+`</div>`}
+function nightTableHTML(env,D,dd,cls){const P=nightPeople(env,D,dd);
+  return `<div class="ng-sum">${sumItems(P.cnt).map(x=>`<span class="ng-sc ${x.s}">${esc(x.t)}: <b>${AR_(x.n)}</b></span>`).join('')}<span class="ng-sc">المشاركون: <b>${AR_(P.list.length)}</b></span></div>
+   ${cls?'':'<p class="small muted ng-swipe">↔ اسحب الجدول يمينًا ويسارًا لرؤية كل الأعمدة</p>'}<div class="ng-tw"><table class="ng-t ${cls||''}"><thead><tr>${COLS.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${
+    P.list.map((p,i)=>{const a=cellOf(p,1),b=cellOf(p,2);return `<tr><td>${AR_(i+1)}</td><td class="ng-tn">${esc(p.n)}</td><td class="${a.s}">${esc(a.a)}</td><td class="${a.s} ng-tr">${a.r}</td><td class="${b.s}">${esc(b.a)}</td><td class="${b.s} ng-tr">${b.r}</td><td class="${TOT[p.tot].s} ng-tr">${TOT[p.tot].t}</td></tr>`}).join('')||'<tr><td colspan="7" class="na">لا توجد إجابات في هذه الليلة</td></tr>'}</tbody></table></div>`}
+function printHTML(env,days){const D=NT.D[env];
+  return `<div class="pr-doc" dir="rtl" lang="ar">`+days.map((dd,ix)=>{
+   return `<section class="pr-page"><div class="pr-hd"><img src="assets/logo1.webp" alt="" class="pr-logo"><div><h1>${esc(repTitle(env,D,dd.day))}</h1><h2>مسابقة تدبّر — الموسم الثامن ١٤٤٨ هـ • ${envLabel(env)}</h2></div><img src="assets/logo2.webp" alt="" class="pr-logo"></div>
+    ${nightTableHTML(env,D,dd,'pr-nt')}
+    <div class="pr-ft">تقرير للمشرفين فقط — ${AR_(ix+1)}/${AR_(days.length)}</div></section>`}).join('')+`</div>`}
 window.tdFbPrint=function(env,days,opt){if(!has('export'))return false;const D=NT.D[env];if(!D||!D.rows)return false;let h=document.getElementById('td-print');if(!h){h=document.createElement('div');h.id='td-print';document.body.appendChild(h)}
   h.innerHTML=printHTML(env,days);document.body.classList.add('td-printing');
   const done=()=>{document.body.classList.remove('td-printing');const e=document.getElementById('td-print');if(e)e.innerHTML='';window.removeEventListener('afterprint',done)};
   if(opt&&opt.noPrint)return true;window.addEventListener('afterprint',done);setTimeout(()=>{try{window.print()}catch(e){done()}},150);return true};
-function curDays(env,kind){const D=NT.D[env];if(!D||!D.allDays)return[];if(kind==='season')return D.allDays;const d=D.allDays.find(x=>x.day===NT['day_'+env]);return d?[d]:[]}
-window.tdFbXlsx=function(env,kind){if(!has('export'))return false;const days=curDays(env,kind);if(!days.length)return false;const bytes=buildXlsx(env,days);window.__lastXlsx=bytes;tdXlsx.download(bytes,`tadabbur-1448-${env}-${kind==='season'?'season':'day'+(days[0].day-NT.D[env].w.firstDay+1)}.xlsx`);return true};
+function curDays(env,kind){const D=NT.D[env];if(!D||!D.allDays)return[];if(kind==='season')return D.allDays;if(Array.isArray(kind))return D.allDays.filter(x=>kind.includes(x.day));const d=D.allDays.find(x=>x.day===selDay(env,D));return d?[d]:[]}
+window.tdFbXlsx=function(env,kind){if(!has('export'))return false;const days=curDays(env,kind);if(!days.length)return false;const bytes=buildXlsx(env,days);window.__lastXlsx=bytes;tdXlsx.download(bytes,kind==='season'?`تقرير موسم تدبّر ١٤٤٨ — ${envLabel(env)}.xlsx`:days.length===1?`${repTitle(env,NT.D[env],days[0].day)}.xlsx`:`تقرير تدبّر ١٤٤٨ — ${envLabel(env)}.xlsx`);return true};
 function listBlock(env,kind){const L=lists(env),ids=Object.keys(L).filter(k=>L[k].kind===kind).sort((a,b)=>L[b].day-L[a].day||L[a].slot-L[b].slot);
   if(!ids.length)return`<p class="muted center">لا توجد قوائم محفوظة بعد. اضغط «تحديث وحفظ»${has('viewAnswers')?'':' (أو اطلب من مشرف لديه الصلاحية)'}.</p>`;
   const D=NT.D[env];const when=(D&&D.saved)||(L[ids[0]]||{}).genAtMs;
@@ -157,12 +203,14 @@ function rNights(){const el=$('tdnights');if(!el)return;
   if(typeof isAdm==='function'&&!isAdm()){el.innerHTML='<div class="card td-card td-lock center"><div class="td-lock-ic">🔒</div><h2>للمشرفين فقط</h2><a class="btn" href="#admin">قسم الإدارة</a></div>';return}
   if(!(has('viewAnswers')||has('draw')||has('export'))){el.innerHTML='<div class="card td-card td-lock center"><div class="td-lock-ic">🔒</div><h2>ليست لديك صلاحية</h2><p class="muted">تحتاج «عرض الإجابات» أو «القرعة» أو «تنزيل النتائج».</p></div>';return}
   if(['nights','archive','person'].includes(NT.tab)&&!has('viewAnswers'))NT.tab='cont';
-  const env=NT.env,tabs=TABS.filter(t=>!['nights','archive','person'].includes(t[0])||has('viewAnswers')).map(([k,l])=>`<button type="button" role="tab" class="td-fb-tab${NT.tab===k?' on':''}" aria-selected="${NT.tab===k}" data-ng="tab" data-tab="${k}">${l}</button>`).join('');
+  const env=NT.env;setTimeout(()=>autoLoad(env),0);
+  const tabs=TABS.filter(t=>!['nights','archive','person'].includes(t[0])||has('viewAnswers')).map(([k,l])=>`<button type="button" role="tab" class="td-fb-tab${NT.tab===k?' on':''}" aria-selected="${NT.tab===k}" data-ng="tab" data-tab="${k}">${l}</button>`).join('');
   const body=NT.tab==='nights'?nightsHTML(env):NT.tab==='archive'?archiveHTML(env):NT.tab==='person'?personHTML(env):NT.tab==='correct'?listBlock(env,'correct'):NT.tab==='wrong'?listBlock(env,'wrong'):contBlock(env);
-  const ex=has('export')?`<div class="row tight"><button type="button" class="btn sm sec" data-ng="csv" data-kind="correct">📄 الصحيحة</button><button type="button" class="btn sm sec" data-ng="csv" data-kind="wrong">📄 الخاطئة</button><button type="button" class="btn sm sec" data-ng="csv" data-kind="cont">📄 بدون انقطاع</button>${has('viewAnswers')?'<button type="button" class="btn sm sec" data-ng="csv" data-kind="all">📄 كل الإجابات بالتصحيح</button>':''}</div>`:'';
+  const ex=has('export')?`<div class="row tight ng-lists-x"><button type="button" class="btn sm sec" data-ng="xlsx" data-kind="season">📊 Excel — كل الليالي (ورقة لكل ليلة)</button><button type="button" class="btn sm sec" data-ng="pdf" data-kind="season">🖨️ PDF — كل الليالي</button></div>`:'';
   el.innerHTML=`<div class="card td-card td-hero"><div class="td-hero-t"><span class="td-hero-ic">📋</span><div><h2>الليالي والقوائم</h2><p>خاصة بالمشرفين — الصحيح أخضر والخطأ أحمر • الإجابات الخام لا تُحذف ولا تُعدَّل</p></div></div></div>
    <div class="card td-fb-card"><div class="td-fb-envs" role="radiogroup" aria-label="البيئة"><button type="button" role="radio" class="td-fb-tab${env==='trial'?' on':''}" aria-checked="${env==='trial'}" data-ng="env" data-env="trial">🧪 التجربة</button><button type="button" role="radio" class="td-fb-tab${env==='season1448'?' on':''}" aria-checked="${env==='season1448'}" data-ng="env" data-env="season1448">🌙 رمضان ١٤٤٨</button></div>
    <div class="row tight">${has('viewAnswers')?`<button type="button" class="btn" data-ng="refresh"${NT.busy?' disabled':''}>${NT.busy?'جارٍ التحميل…':'🔄 تحديث'+(canWrite()?' وحفظ':'')}</button>`:''}<button type="button" class="btn sec" data-ng="loadlists"${NT.busy?' disabled':''}>⬇️ القوائم المحفوظة</button></div>${ex}
+   ${repBtns(env)}
    <p class="td-fb-msg${NT.err?' err':NT.msg?' ok':''}" role="status" aria-live="polite">${esc(NT.err||NT.msg)}</p></div>
    <div class="td-fb-tabs ng-tabs" role="tablist">${tabs}</div><div class="ng-body" id="ng-body">${body}</div>`}
 function csv(env,kind){const L=lists(env),D=NT.D[env],E=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`,out=[];
@@ -185,14 +233,17 @@ window.tdFbRestoreQuestions=async function(sy){let n=0;const L=await sy.listQues
 document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('[data-ng]');if(!b||b.tagName!=='BUTTON')return;ev.preventDefault();const k=b.dataset.ng;
   if(k==='tab'){NT.tab=b.dataset.tab;paint();const D=NT.D[NT.env];if(['archive','person'].includes(NT.tab)&&(!D||!D.rows)&&has('viewAnswers'))await refresh(NT.env,false);return}
   if(k==='dayprev'||k==='daynext'){const D=NT.D[NT.env];if(!D||!D.allDays)return;const i=D.allDays.findIndex(x=>x.day===NT['day_'+NT.env])+(k==='daynext'?1:-1);if(D.allDays[i]){NT['day_'+NT.env]=D.allDays[i].day;paint()}return}
-  if(k==='env'){NT.env=b.dataset.env;NT.msg='';NT.err='';paint();return}
+  if(k==='env'){NT.env=b.dataset.env;NT.msg='';NT.err='';paint();autoLoad(NT.env);return}
   if(k==='refresh'){NT.msg='';NT.err='';await refresh(NT.env,true);return}
   if(k==='loadlists'){if(NT.busy)return;NT.busy=true;NT.msg='';NT.err='';paint();try{const sy=await tdFbSync(NT.env);const m=await sy.listLists();const n=tdFbApplyLists(NT.env,m);NT.msg=n?`حُمّلت ${AR_(n)} قائمة محفوظة ✓`:'لا توجد قوائم محفوظة بعد.'}catch(e){NT.err=tdFbErr(e)}NT.busy=false;paint();return}
-  if(k==='pdf'){if(has('export'))tdFbPrint(NT.env,curDays(NT.env,b.dataset.kind));return}
-  if(k==='xlsx'){if(has('export')&&tdFbXlsx(NT.env,b.dataset.kind)){NT.msg='تم إنشاء ملف Excel ✓';paint()}return}
+  if(k==='pdf'||k==='xlsx'){if(!has('export'))return;const env=NT.env,D=NT.D[env];let days=curDays(env,b.dataset.kind);
+    if(b.dataset.kind==='one'){const dd=D&&D.allDays&&D.allDays.find(x=>x.day===+b.dataset.day);days=dd?[dd]:[]}
+    if(!days.length){NT.err='لا توجد ليالٍ محمّلة بعد — انتظر التحميل أو اضغط «تحديث».';paint();return}
+    if(b.dataset.kind==='part'){const pid=NT['pid_'+env];const bytes=buildXlsx(env,days,pid);window.__lastXlsx=bytes;tdXlsx.download(bytes,`سجل مشارك — ${String((D.names&&D.names[pid])||'مشارك')}.xlsx`);NT.msg='تم إنشاء ملف Excel ✓';paint();return}
+    if(k==='pdf')tdFbPrint(env,days);else{const bytes=buildXlsx(env,days);window.__lastXlsx=bytes;tdXlsx.download(bytes,b.dataset.kind==='season'?`تقرير موسم تدبّر ١٤٤٨ — ${envLabel(env)}.xlsx`:days.length===1?`${repTitle(env,D,days[0].day)}.xlsx`:`تقرير تدبّر ١٤٤٨ — ${envLabel(env)}.xlsx`);NT.msg='تم إنشاء ملف Excel ✓';paint()}return}
   if(k==='csv'){if(!has('export'))return;csv(NT.env,b.dataset.kind);NT.msg='تم التصدير ✓';paint();return}});
 document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.id)return;
-  if(t.id==='ng-day'){NT['day_'+NT.env]=+t.value;paint();return}
+  if(t.id==='ng-day'||t.id==='ng-day-arch'){NT['day_'+NT.env]=+t.value;paint();return}
   if(t.id==='ng-pid'){NT['pid_'+NT.env]=t.value;paint();return}
   if(t.id==='ng-mode'||t.id==='cd-mode'){S.settings.contMode=t.value==='all'?'all':'night';try{saveNow()}catch(e){}const D=NT.D[NT.env];if(D&&D.rows){recompute(NT.env);NT.msg='تغيّرت الطريقة — اضغط «تحديث وحفظ» لحفظ القائمة الجديدة على السيرفر.';D.saved=0}else NT.msg='تغيّرت الطريقة — اضغط «تحديث وحفظ» لإعادة بناء القائمة.';
     if(t.id==='cd-mode'){try{R.lottery()}catch(e){}}else paint()}

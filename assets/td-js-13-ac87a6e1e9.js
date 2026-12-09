@@ -94,15 +94,21 @@ async function prepareAndPublish(date,manual){if(PUB.busy)return;PUB.busy=true;P
 window.tdTrialPublish=prepareAndPublish;
 
 /* ───── كل الأجهزة: قراءة القائمة المنشورة ───── */
-const RD={busy:false,last:{}};
+const RD={busy:false,last:{},miss:{}};
 async function fetchNight(date){if(RD.busy)return;RD.busy=true;
-  try{const doc=await readDoc(date);if(doc){const ch=adopt(date,doc);if(ch)refreshUI()}}catch(e){}
+  try{const doc=await readDoc(date);if(doc){RD.miss[date]=0;const ch=adopt(date,doc);if(ch)refreshUI()}else RD.miss[date]=(RD.miss[date]||0)+1}catch(e){RD.miss[date]=(RD.miss[date]||0)+1}
   finally{RD.busy=false;RD.last[date]=Date.now()}}
 const near=()=>DATES.filter(d=>active(d)&&now()>=closeAtD(d)-1&&now()<drawAtD(d)+30*36e5);
-function nightsToFetch(){const t=now();return near().filter(date=>{const draw=drawAtD(date);if(t<draw)return false;if(hasResult(date)&&t>draw+3600e3)return false;return true})}
+/* توفير القراءات: بعد اعتماد النتيجة لا نعيد قراءة المستند (لا يتغير بعد ١١ مساءً)، وعند غياب القائمة يتباعد الطلب تدريجيًا،
+   والجهاز غير الظاهر (تبويب بالخلفية) لا يطلب شيئًا */
+const BACKOFF=[15e3,15e3,20e3,30e3,45e3,60e3,90e3,120e3];
+function nightsToFetch(){const t=now();if(typeof document!=='undefined'&&document.hidden)return[];return near().filter(date=>{const draw=drawAtD(date);if(t<draw)return false;if(hasResult(date))return false;return true})}
+function readInterval(date){const miss=RD.miss[date]||0;return BACKOFF[Math.min(miss,BACKOFF.length-1)]}
 function tick(){const t=now();
-  if(staffDrawer()){for(const date of near()){if(t<drawAtD(date)+6*36e5&&Date.now()-(PUB.last||0)>60e3){prepareAndPublish(date,false);break}}}
-  for(const date of nightsToFetch()){const iv=15e3;if(Date.now()-(RD.last[date]||0)>iv){fetchNight(date);break}}
+  if(staffDrawer()&&!(typeof document!=='undefined'&&document.hidden)){for(const date of near()){if(pubOf(date)&&t>=closeAtD(date))continue;   /* القائمة منشورة بعد الإغلاق: لا داعي لإعادة قراءة كل الإجابات */
+      const iv=t<drawAtD(date)?300e3:600e3;   /* جهاز الإشراف احتياط فقط (المهمة التلقائية تنشر): كل دقيقتين قبل ١١ وكل ٥ دقائق بعدها */
+      if(t<drawAtD(date)+2*36e5&&Date.now()-(PUB.last||0)>iv){prepareAndPublish(date,false);break}}}
+  for(const date of nightsToFetch()){const iv=readInterval(date);if(Date.now()-(RD.last[date]||0)>iv){fetchNight(date);break}}
   let ch=false;for(const date of near()){if(t>=drawAtD(date)&&pubOf(date)&&!hasResult(date))ch=materialize(date)||ch}
   if(ch){try{saveNow()}catch(e){}refreshUI();setTimeout(()=>{try{maybeAuto()}catch(e){}},80)}
   paintStatus()}

@@ -232,7 +232,7 @@ async function play(cfg){
       {const pg=ui.q('.ds-prog');if(pg){pg.hidden=!(K>1);pg.textContent=K>1?`\u200E${AR(i+1)}\u200E / \u200E${AR(K)}\u200E`:''}}
       {const pk=ui.q('.ds-picked');if(pk)pk.innerHTML=''}
       {const pt=tdTitles(v.draw,K)[i];ui.q('.ds-hk').textContent=pt?`${pt} — وقع الاختيار على`:K>1?`الفائز ${AR(i+1)} — وقع الاختيار على`:'وقع الاختيار على'}
-      const winner=v.wnames[i];sWhoosh();await spin(ui,wheelPool(v,i),winner,rm,z);
+      const winner=v.wnames[i];sWhoosh();const pool_i=wheelPool(v,i);showPoolCount(ui,pool_i.length);await spin(ui,pool_i,winner,rm,z);
       /* لحظة التثبيت: تبقى العجلة ظاهرة والمؤشر على الفائز والأسماء واضحة قبل لوحة الفائز */
       await z(2600);
       root.classList.add('landed');const hn=ui.q('.ds-hn');bigName(hn,winner,Math.min(root.clientWidth-24,ui.cfg.proj?root.clientWidth*.9:640),ui.cfg.proj?Math.min(root.clientHeight*.22,210):90);
@@ -267,6 +267,10 @@ function wheelPool(v,i){const gone=new Set((v.wnames||[]).slice(0,i)),w=v.wnames
   (v.names||[]).forEach(n=>{if(n===w||gone.has(n)||seen.has(n))return;seen.add(n);out.push(n)});
   const sd=String(v.seed||v.hash||v.id||'');out.sort((x,y)=>{const a=sha256(sd+':w'+i+':'+x),b=sha256(sd+':w'+i+':'+y);return a<b?-1:a>b?1:0});out.push(w);return out}
 window.tdWheelPool=wheelPool;
+/* عدّاد إجمالي المشاركين في هذه السحبة (يظهر فقط إذا كانت العجلة تعرض جزءًا منهم) */
+function showPoolCount(ui,total){try{const head=ui.q('.ph-reel .ds-rhead');if(!head)return;let el=head.querySelector('.ds-pool');
+  if(total>12){if(!el){el=document.createElement('p');el.className='ds-pool';head.appendChild(el)}el.textContent=`المشاركون في هذه السحبة: ${AR(total)}`}
+  else if(el)el.remove()}catch(e){}}
 function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function rimName(n){n=String(n||'').replace(/\s+/g,' ').trim();if(!n)return '';const p=n.split(' ');if(p.length<=2)return n;const part=w=>/^(بن|بنت|ابن|ابنة|إبن|إبنة)$/.test(w);const first=p[0];let i=p.length-1;while(i>0&&part(p[i]))i--;let fam=p[i];if(i>0&&p[i-1]==='آل')fam='آل '+fam;return fam&&fam!==first?first+' '+fam:first}
 function renderWheel(names,R,dpr,night){
@@ -279,6 +283,7 @@ function renderWheel(names,R,dpr,night){
   x.strokeStyle='rgba(231,200,115,.4)';x.lineWidth=Math.max(.35,R*.0016);
   for(let j=0;j<N;j++){const a=j*seg-Math.PI/2+seg/2;x.beginPath();x.moveTo(Math.cos(a)*rIn,Math.sin(a)*rIn);x.lineTo(Math.cos(a)*rOut,Math.sin(a)*rOut);x.stroke()}
   const lab=[];for(let jj=0;jj<N;jj++){const label=String(names[jj]||'').replace(/\s+/g,' ').trim();   /* الاسم كاملًا (الرباعي) كما سُجّل */if(label&&label!=='✦')lab.push({a:jj*seg-Math.PI/2,label,j:jj})}
+  if(N>LABEL_LIVE_MAX)bakeLabels(x,lab,N,seg,rIn,rOut,R);
   const rg=x.createLinearGradient(-R,-R,R,R);[[0,'#fff6d5'],[.28,'#e7c873'],[.5,'#9a7620'],[.72,'#f6e7b8'],[1,'#b8912a']].forEach(([o,c])=>rg.addColorStop(o,c));
   x.beginPath();x.arc(0,0,R,0,TAU);x.arc(0,0,rOut,0,TAU,true);x.fillStyle=rg;x.fill('evenodd');
   x.strokeStyle='rgba(60,40,5,.55)';x.lineWidth=Math.max(.5,R*.004);x.beginPath();x.arc(0,0,rOut,0,TAU);x.stroke();x.beginPath();x.arc(0,0,R-x.lineWidth/2,0,TAU);x.stroke();
@@ -288,6 +293,29 @@ function renderWheel(names,R,dpr,night){
 /* أسماء القطاعات: أفقية دائمًا على الشاشة (مقروءة بالعربية مهما دارت العجلة)، بأكبر خط يتّسع له القطاع.
    لكل اسم نجرب: سطر واحد أو سطران × اتجاه أفقي، ونختار الأكبر. */
 const LBLFONT='700 %spx Amiri, "Noto Naskh Arabic", serif';
+/* أسماء كثيرة (> LABEL_LIVE_MAX): تُرسم مرة واحدة داخل صورة العجلة باتجاه شعاعي (من الخارج للداخل) فتدور معها بلا أي حساب في كل إطار */
+const LABEL_LIVE_MAX=24;
+function bakeLabels(x,lab,N,seg,rIn,rOut,R){if(!lab.length)return;const rHub=R*.255,rA=rHub+R*.02,rB=rOut-R*.02,radial=rB-rA;
+  x.save();x.textBaseline='middle';x.textAlign='right';try{x.direction='rtl'}catch(e){}
+  const meas=(t,fs)=>{x.font=`700 ${fs}px Amiri, "Noto Naskh Arabic", serif`;return x.measureText(t).width};
+  for(const L of lab){const words=L.label.split(' ').filter(Boolean);
+    const variants=[[L.label]];if(words.length>=2)for(let c=1;c<words.length;c++)variants.push([words.slice(0,c).join(' '),words.slice(c).join(' ')]);
+    if(words.length>=3)for(let c1=1;c1<words.length-1;c1++)for(let c2=c1+1;c2<words.length;c2++)variants.push([words.slice(0,c1).join(' '),words.slice(c1,c2).join(' '),words.slice(c2).join(' ')]);
+    let best={fs:0};
+    for(const ls of variants){let lo=.5,hi=R*.16;
+      for(let it=0;it<18;it++){const fs=(lo+hi)/2;let wmax=0;ls.forEach(t=>{wmax=Math.max(wmax,meas(t,fs))});
+        const lh=fs*1.12,H=lh*ls.length;
+        // السُمك المتاح عموديًا على الشعاع = عرض القطاع عند الطرف الداخلي للنص
+        const inner=rB-wmax;const thick=seg*Math.max(inner,rA)*.86;
+        if(wmax<=radial&&H<=thick&&inner>=rA)lo=fs;else hi=fs}
+      if(lo>best.fs)best={fs:lo,ls}}
+    if(!best.ls||best.fs<1)continue;
+    const fs=best.fs,ls=best.ls;x.save();x.rotate(L.a);
+    x.font=`700 ${fs}px Amiri, "Noto Naskh Arabic", serif`;x.lineJoin='round';
+    const lh=fs*1.12;
+    ls.forEach((t,k)=>{const y=(k-(ls.length-1)/2)*lh;if(fs>=4){x.strokeStyle='rgba(3,10,28,.9)';x.lineWidth=Math.max(.6,fs*.14);x.strokeText(t,rB,y)}x.fillStyle='#fff7d6';x.fillText(t,rB,y)});
+    x.restore()}
+  x.restore()}
 function drawLabels(cx,off,p,R){const G=off.geo,lab=off.lab;if(!G||!lab||!lab.length)return;const {N,seg,rOut}=G;
   const rHub=R*.255,rA=rHub+R*.025,rB=rOut-R*.03;
   const cap=R*(N<=1?.30:N<=2?.26:N<=4?.21:N<=6?.18:N<=9?.155:N<=12?.135:N<=16?.115:N<=24?.095:.08);
@@ -328,7 +356,7 @@ function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
   const wrap=ui.q('.ds-rwrap'),box=ui.q('.ds-wheelbox'),cv=ui.q('.ds-wheel'),cx=cv.getContext('2d'),rd=ui.q('.ds-wr'),rp=rd.querySelector('.p'),rb=rd.querySelector('b'),rn=rd.querySelector('.n');
   const proj=ui.cfg.proj,night=document.body.classList.contains('night');
   let others=Array.from(new Set(pool.filter(n=>n!==winner)));   /* كل اسم مرة واحدة فقط — بلا حشو ولا تكرار، والترتيب كما وصل (حتمي) */
-  const poolN=others.length+1,N=poolN<=36?poolN:32;if(others.length>N-1)others=others.slice(0,N-1);
+  const poolN=others.length+1,N=poolN;   /* كل مؤهل شريحة واحدة — جميع الأسماء تظهر مهما كان العدد */
   const segR=Math.PI*2/N;
   /* التوقيت بوحدة «قطاع» — الدوران الكلي ثابت بالدورات فيبدو متماثلًا مهما كان العدد */
   const revS=proj?1.1:1.0,v0=revS*N,ramp=1.0,cruise=1.6,k=5,revs=3.0,pause=.55,back=0,OV=0;
@@ -344,7 +372,7 @@ function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
     const rw=land?w-S-w*.05:w;ui.rmax=rw*.94;ui.rpx=land?Math.min(h*.08,42):(proj?Math.min(h*.055,52):30);draw(cur,0,0)};
   const draw=(p,tilt,glow)=>{cx.clearRect(0,0,S,S);cx.save();cx.translate(S/2,S/2);cx.rotate(p*segR);cx.drawImage(off,-R,-R,2*R,2*R);
     const idx=mod(-Math.round(p),N),a=idx*segR-Math.PI/2,rIn=R*.2,rOut=R*.925;cx.beginPath();cx.arc(0,0,rOut,a-segR/2,a+segR/2);cx.arc(0,0,rIn,a+segR/2,a-segR/2,true);cx.closePath();cx.fillStyle=`rgba(255,232,150,${(.26+glow*.4).toFixed(3)})`;cx.fill();cx.strokeStyle=`rgba(255,246,213,${(.55+glow*.45).toFixed(2)})`;cx.lineWidth=Math.max(.6,R*.004);cx.stroke();cx.restore();
-    if(!veil&&off.lab){cx.save();cx.translate(S/2,S/2);drawLabels(cx,off,p,R);cx.restore()}
+    if(!veil&&off.lab&&off.geo.N<=LABEL_LIVE_MAX){cx.save();cx.translate(S/2,S/2);drawLabels(cx,off,p,R);cx.restore()}
     cx.drawImage(hub.cv,S/2-hub.c,S/2-hub.c,hub.cv.width/hub.dpr,hub.cv.height/hub.dpr);
     const pw=R*.15,L=S*.075*.95+R*.05;cx.save();cx.translate(S/2,S*.075*.3);cx.rotate(-tilt);cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=R*.05;cx.shadowOffsetY=R*.015;cx.beginPath();cx.moveTo(0,L);cx.lineTo(pw*.5,L*.46);cx.arc(0,L*.46,pw*.5,0,Math.PI,true);cx.closePath();const g=cx.createLinearGradient(-pw/2,0,pw/2,L);[[0,'#fff6d5'],[.5,'#e7c873'],[1,'#9a7620']].forEach(([o,c])=>g.addColorStop(o,c));cx.fillStyle=g;cx.fill();cx.shadowColor='transparent';cx.strokeStyle='rgba(70,48,6,.7)';cx.lineWidth=Math.max(.8,R*.006);cx.stroke();cx.beginPath();cx.arc(0,L*.46,pw*.17,0,Math.PI*2);cx.fillStyle='#7a5a12';cx.fill();cx.restore()};
   const setRead=idx=>{if(veil){rp.textContent='';rn.textContent='';rb.textContent='بانتظار السحب…';rb.style.fontSize='';return}const f=n=>names[mod(n,N)];rp.textContent=f(idx+1);rn.textContent=f(idx-1);bigRead(rb,names[idx])};
