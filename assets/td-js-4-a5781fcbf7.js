@@ -145,8 +145,8 @@ function bigName(el,name,maxW,maxPx){const words=name.split(' ');let html=esc(na
   el.innerHTML=html;el.style.fontSize=Math.floor(px)+'px'}
 
 /* ───── تحويل القرعة إلى «عرض» موحّد ───── */
-function viewLocal(d){const list=d.list||[];return{id:d.id,auto:!!d.auto,title:d.title||'',at:d.at,n:d.n||new Set(list).size,names:[...new Set(list)].map(x=>pub(x)),wkeys:d.winners.slice(),wnames:d.winners.map(w=>pub(w)),hash:d.hash,seed:d.seed,list,draw:d,qid:d.qid,verify:()=>d.auto?verifyAuto(d):verifyDraw(d)}}
-function viewPub(l){const list=l.list||[];return{id:l.id,auto:true,title:l.title||'',at:l.at,n:l.n||new Set(list).size,names:[...new Set(list)].map(x=>pub(x)),wkeys:[l.wp||l.w],wnames:(l.wl&&l.wl.length?l.wl:[l.w]),hash:l.hash,seed:l.seed,list:l.list,draw:l,qid:l.qid,verify:()=>verifyPub(l)}}
+function viewLocal(d){const list=d.list||[];return{id:d.id,auto:!!d.auto,title:d.title||'',at:d.at,n:d.n||new Set(list).size,names:[...new Set([...new Set(list)].map(x=>pub(x)))],wkeys:d.winners.slice(),wnames:d.winners.map(w=>pub(w)),hash:d.hash,seed:d.seed,list,draw:d,qid:d.qid,verify:()=>d.auto?verifyAuto(d):verifyDraw(d)}}
+function viewPub(l){const list=l.list||[];return{id:l.id,auto:true,title:l.title||'',at:l.at,n:l.n||new Set(list).size,names:[...new Set([...new Set(list)].map(x=>pub(x)))],wkeys:[l.wp||l.w],wnames:(l.wl&&l.wl.length?l.wl:[l.w]),hash:l.hash,seed:l.seed,list:l.list,draw:l,qid:l.qid,verify:()=>verifyPub(l)}}
 function latestView(){const l=lastAuto();if(!l)return null;if(l.loc){const d=S.draws.find(x=>x.id===l.id);return d?viewLocal(d):null}return viewPub(l)}
 function viewById(id){const d=S.draws.find(x=>x.id===id);if(d)return viewLocal(d);const p=((S.pub||{}).draws||[]).find(x=>x.id===id);return p?viewPub({...p,w:(p.w||[])[0],wp:(p.wp||[])[0],wl:p.w}):null}
 function pickIdx(list,seed,k){const pool=list.slice(),o=[];for(let i=0;i<k&&pool.length;i++){const x=Number(BigInt('0x'+sha256(seed+':'+i))%BigInt(pool.length));o.push({i:x,of:pool.length});pool.splice(x,1)}return o}
@@ -232,8 +232,9 @@ async function play(cfg){
       {const pg=ui.q('.ds-prog');if(pg){pg.hidden=!(K>1);pg.textContent=K>1?`\u200E${AR(i+1)}\u200E / \u200E${AR(K)}\u200E`:''}}
       {const pk=ui.q('.ds-picked');if(pk)pk.innerHTML=''}
       {const pt=tdTitles(v.draw,K)[i];ui.q('.ds-hk').textContent=pt?`${pt} — وقع الاختيار على`:K>1?`الفائز ${AR(i+1)} — وقع الاختيار على`:'وقع الاختيار على'}
-      const winner=v.wnames[i];sWhoosh();await spin(ui,v.names,winner,rm,z);
-      /* لحظة التثبيت */
+      const winner=v.wnames[i];sWhoosh();await spin(ui,wheelPool(v,i),winner,rm,z);
+      /* لحظة التثبيت: تبقى العجلة ظاهرة والمؤشر على الفائز والأسماء واضحة قبل لوحة الفائز */
+      await z(2600);
       root.classList.add('landed');const hn=ui.q('.ds-hn');bigName(hn,winner,Math.min(root.clientWidth-24,ui.cfg.proj?root.clientWidth*.9:640),ui.cfg.proj?Math.min(root.clientHeight*.22,210):90);
       sThunk();sApplause();setTimeout(sWin,220);vib([40,60,40,60,160]);ui.fx.sparkle(true);await z(3000);
       if(K===1&&gOf(v.wkeys[0],v.draw)==='n'&&isAdm()&&!cfg.noPrompt){const gb=ui.q('.ds-gbar');gb.classList.add('on');
@@ -261,6 +262,11 @@ function fillCard(ui,v){const g=gOf(v.wkeys[0],v.draw),K=v.wkeys.length;
 
 /* ───── العجلة الدائرية (Canvas): تدور بتسارع، ثم تبطّأ ببطء تشويقي وتستقر على الفائز ───── */
 const mod=(a,n)=>((a%n)+n)%n;
+/* عجلة الفائز i: كل اسم مرة واحدة، من خرج فائزًا سابقًا في الليلة لا يعود، والترتيب حتمي من البذرة فيتطابق على كل الأجهزة */
+function wheelPool(v,i){const gone=new Set((v.wnames||[]).slice(0,i)),w=v.wnames[i],seen=new Set(),out=[];
+  (v.names||[]).forEach(n=>{if(n===w||gone.has(n)||seen.has(n))return;seen.add(n);out.push(n)});
+  const sd=String(v.seed||v.hash||v.id||'');out.sort((x,y)=>{const a=sha256(sd+':w'+i+':'+x),b=sha256(sd+':w'+i+':'+y);return a<b?-1:a>b?1:0});out.push(w);return out}
+window.tdWheelPool=wheelPool;
 function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function rimName(n){n=String(n||'').replace(/\s+/g,' ').trim();if(!n)return '';const p=n.split(' ');if(p.length<=2)return n;const part=w=>/^(بن|بنت|ابن|ابنة|إبن|إبنة)$/.test(w);const first=p[0];let i=p.length-1;while(i>0&&part(p[i]))i--;let fam=p[i];if(i>0&&p[i-1]==='آل')fam='آل '+fam;return fam&&fam!==first?first+' '+fam:first}
 function renderWheel(names,R,dpr,night){
@@ -272,21 +278,46 @@ function renderWheel(names,R,dpr,night){
   x.beginPath();x.arc(0,0,rOut,0,TAU);x.arc(0,0,rIn,0,TAU,true);x.fillStyle=g;x.fill('evenodd');
   x.strokeStyle='rgba(231,200,115,.4)';x.lineWidth=Math.max(.35,R*.0016);
   for(let j=0;j<N;j++){const a=j*seg-Math.PI/2+seg/2;x.beginPath();x.moveTo(Math.cos(a)*rIn,Math.sin(a)*rIn);x.lineTo(Math.cos(a)*rOut,Math.sin(a)*rOut);x.stroke()}
-  const maxW=rOut-rIn-R*.08,fsCap=Math.min(seg*rOut*.62,R*.13,17),fsMin=Math.max(8,Math.min(11,fsCap*.7));
-  x.textBaseline='middle';x.textAlign='right';try{x.direction='rtl'}catch(e){}
-  for(let j=0;j<N;j++){const label=rimName(names[j]);let fs=fsCap;x.font=`700 ${fs}px Amiri, serif`;
-    let w=x.measureText(label).width;if(w>maxW){fs=Math.max(fsMin,fs*maxW/w);x.font=`700 ${fs}px Amiri, serif`;w=x.measureText(label).width}
-    const rInner=Math.max(rIn+R*.04,rOut-R*.03-Math.min(w,maxW));const maxH=seg*rInner*.7;
-    if(fs>maxH){fs=Math.max(fsMin,maxH);x.font=`700 ${fs}px Amiri, serif`;w=x.measureText(label).width}
-    x.save();x.rotate(j*seg-Math.PI/2);x.shadowColor='rgba(0,8,20,.7)';x.shadowBlur=Math.max(1.5,fs*.22);x.shadowOffsetX=0;x.shadowOffsetY=0;
-    x.lineJoin='round';x.strokeStyle='rgba(6,16,36,.75)';x.lineWidth=Math.max(.8,fs*.1);x.strokeText(label,rOut-R*.03,0);
-    x.fillStyle=j%2?'#fffdf6':'#ffe7a0';x.fillText(label,rOut-R*.03,0);x.restore()}
+  const lab=[];for(let jj=0;jj<N;jj++){const label=String(names[jj]||'').replace(/\s+/g,' ').trim();   /* الاسم كاملًا (الرباعي) كما سُجّل */if(label&&label!=='✦')lab.push({a:jj*seg-Math.PI/2,label,j:jj})}
   const rg=x.createLinearGradient(-R,-R,R,R);[[0,'#fff6d5'],[.28,'#e7c873'],[.5,'#9a7620'],[.72,'#f6e7b8'],[1,'#b8912a']].forEach(([o,c])=>rg.addColorStop(o,c));
   x.beginPath();x.arc(0,0,R,0,TAU);x.arc(0,0,rOut,0,TAU,true);x.fillStyle=rg;x.fill('evenodd');
   x.strokeStyle='rgba(60,40,5,.55)';x.lineWidth=Math.max(.5,R*.004);x.beginPath();x.arc(0,0,rOut,0,TAU);x.stroke();x.beginPath();x.arc(0,0,R-x.lineWidth/2,0,TAU);x.stroke();
   const pr=(rOut+R)/2;for(let j=0;j<N;j++){const a=j*seg-Math.PI/2+seg/2,big=j%5===0;x.beginPath();x.arc(Math.cos(a)*pr,Math.sin(a)*pr,R*(big?.0125:.0085),0,TAU);x.fillStyle=big?'#fffbe8':'#6e500e';x.fill()}
   x.strokeStyle=rg;x.lineWidth=R*.018;x.beginPath();x.arc(0,0,rIn,0,TAU);x.stroke();
-  return cv}
+  cv.lab=lab;cv.geo={N,seg,rIn,rOut,R,night};return cv}
+/* أسماء القطاعات: أفقية دائمًا على الشاشة (مقروءة بالعربية مهما دارت العجلة)، بأكبر خط يتّسع له القطاع.
+   لكل اسم نجرب: سطر واحد أو سطران × اتجاه أفقي، ونختار الأكبر. */
+const LBLFONT='700 %spx Amiri, "Noto Naskh Arabic", serif';
+function drawLabels(cx,off,p,R){const G=off.geo,lab=off.lab;if(!G||!lab||!lab.length)return;const {N,seg,rOut}=G;
+  const rHub=R*.255,rA=rHub+R*.025,rB=rOut-R*.03;
+  const cap=R*(N<=1?.30:N<=2?.26:N<=4?.21:N<=6?.18:N<=9?.155:N<=12?.135:N<=16?.115:N<=24?.095:.08);
+  cx.save();cx.textAlign='center';cx.textBaseline='middle';try{cx.direction='rtl'}catch(e){}
+  const meas=(t,fs)=>{cx.font=LBLFONT.replace('%s',fs.toFixed(2));const m=cx.measureText(t);const asc=m.actualBoundingBoxAscent,dsc=m.actualBoundingBoxDescent;return{w:m.width,asc:asc>0?asc:fs*.8,dsc:dsc>0?dsc:fs*.3}};
+  const inside=(px,py,th)=>{const d=Math.hypot(px,py);if(d>rB||d<rA)return false;let a=Math.atan2(py,px)-th;a=Math.atan2(Math.sin(a),Math.cos(a));return Math.abs(a)<=seg/2*.94};
+  for(const L of lab){const th=L.a+p*seg;const words=L.label.split(' ').filter(Boolean);
+    const variants=[[L.label]];if(words.length>=2){for(let c=1;c<words.length;c++)variants.push([words.slice(0,c).join(' '),words.slice(c).join(' ')])}
+    if(words.length>=3){for(let c1=1;c1<words.length-1;c1++)for(let c2=c1+1;c2<words.length;c2++)variants.push([words.slice(0,c1).join(' '),words.slice(c1,c2).join(' '),words.slice(c2).join(' ')])}
+    let best={fs:0};
+    for(const ls of variants){for(let ri=0;ri<=10;ri++){const rr=rA+(rB-rA)*(.18+.82*ri/10);
+      // أكبر خط بحيث صندوق النص الأفقي (حول المركز على نصف القطر rr) داخل القطاع
+      let lo=3,hi=cap;
+      for(let it=0;it<16;it++){const fs=(lo+hi)/2;let W=0,asc=0,dsc=0;const ms=ls.map(t=>meas(t,fs));ms.forEach(m=>{W=Math.max(W,m.w);asc=Math.max(asc,m.asc);dsc=Math.max(dsc,m.dsc)});
+        const lh=(asc+dsc)*1.18,H=lh*ls.length-(lh-(asc+dsc));const hw=W/2*1.04,hh=H/2*1.06;
+        const cxp=Math.cos(th)*rr,cyp=Math.sin(th)*rr;let ok=true;
+        for(let k=0;k<8&&ok;k++){const fx=[0,1,1,1,0,-1,-1,-1][k],fy=[-1,-1,0,1,1,1,0,-1][k];if(!inside(cxp+fx*hw,cyp+fy*hh,th))ok=false}
+        if(ok)lo=fs;else hi=fs}
+      if(lo>best.fs)best={fs:lo,ls,rr}}}
+    if(!best.ls)continue;
+    const fs=best.fs,ls=best.ls,rr=best.rr;cx.save();cx.translate(Math.cos(th)*rr,Math.sin(th)*rr);
+    cx.font=LBLFONT.replace('%s',fs.toFixed(2));cx.lineJoin='round';
+    const m0=meas(ls[0],fs),lh=(m0.asc+m0.dsc)*1.18;
+    ls.forEach((t,k)=>{const y=(k-(ls.length-1)/2)*lh+(m0.asc-m0.dsc)/2;
+      cx.shadowColor='rgba(0,6,18,.9)';cx.shadowBlur=Math.max(2,fs*.22);
+      cx.strokeStyle='rgba(3,10,28,.92)';cx.lineWidth=Math.max(2,fs*.16);cx.strokeText(t,0,y);
+      cx.shadowBlur=0;cx.fillStyle='#fff7d6';cx.fillText(t,0,y)});
+    cx.restore()}
+  cx.restore()}
+
 function renderHub(R,dpr,img){const r=R*.2+R*.04,D=Math.ceil(2*(r+R*.04)*dpr),cv=document.createElement('canvas');cv.width=cv.height=D;const x=cv.getContext('2d');x.scale(dpr,dpr);const c=r+R*.04;x.translate(c,c);
   x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=R*.07;x.beginPath();x.arc(0,0,r,0,Math.PI*2);const g=x.createLinearGradient(-r,-r,r,r);[[0,'#fff6d5'],[.4,'#e7c873'],[.7,'#a07a1e'],[1,'#f6e7b8']].forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fill();x.shadowBlur=0;
   const r2=r*.84,g2=x.createRadialGradient(0,-r2*.3,r2*.1,0,0,r2);g2.addColorStop(0,'#f8f3e4');g2.addColorStop(1,'#d9cfae');x.beginPath();x.arc(0,0,r2,0,Math.PI*2);x.fillStyle=g2;x.fill();
@@ -296,14 +327,15 @@ let hubImg=null;
 function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
   const wrap=ui.q('.ds-rwrap'),box=ui.q('.ds-wheelbox'),cv=ui.q('.ds-wheel'),cx=cv.getContext('2d'),rd=ui.q('.ds-wr'),rp=rd.querySelector('.p'),rb=rd.querySelector('b'),rn=rd.querySelector('.n');
   const proj=ui.cfg.proj,night=document.body.classList.contains('night');
-  let others=Array.from(new Set(pool.filter(n=>n!==winner)));if(!others.length)others=[winner];shuf(others);
-  const poolN=others.length+1,N=poolN<=36?Math.max(24,poolN):32;if(others.length>N-1)others=others.slice(0,N-1);
+  let others=Array.from(new Set(pool.filter(n=>n!==winner)));   /* كل اسم مرة واحدة فقط — بلا حشو ولا تكرار، والترتيب كما وصل (حتمي) */
+  const poolN=others.length+1,N=poolN<=36?poolN:32;if(others.length>N-1)others=others.slice(0,N-1);
   const segR=Math.PI*2/N;
   /* التوقيت بوحدة «قطاع» — الدوران الكلي ثابت بالدورات فيبدو متماثلًا مهما كان العدد */
-  const revS=proj?1.1:1.0,v0=revS*N,ramp=1.0,cruise=1.6,k=5,revs=3.0,pause=.55,back=1.25,OV=.55;
+  const revS=proj?1.1:1.0,v0=revS*N,ramp=1.0,cruise=1.6,k=5,revs=3.0,pause=.55,back=0,OV=0;
   const pc=.5*v0*ramp+v0*cruise,T=Math.ceil(pc+revs*N),target=T+OV,Dd=k*(target-pc)/v0,tEnd=ramp+cruise+Dd+pause+back+.6;
-  const W=mod(-T,N),names=new Array(N);let oi=0;for(let j=0;j<N;j++)names[j]=j===W?winner:others[oi++%others.length];
-  const pos=t=>{if(t<ramp)return .5*v0*t*t/ramp;if(t<ramp+cruise)return .5*v0*ramp+v0*(t-ramp);const s=(t-ramp-cruise)/Dd;if(s<1)return pc+(target-pc)*(1-Math.pow(1-s,k));const t2=t-ramp-cruise-Dd;if(t2<pause)return target;const u=Math.min(1,(t2-pause)/back);return T+OV*(1-eio(u))};
+  const W=mod(-T,N),names=new Array(N);let oi=0;for(let j=0;j<N;j++)names[j]=j===W?winner:others[oi++];
+  const slog=(window.tdSpinLog=window.tdSpinLog||[]),rec={N,W,T,winner,names:names.slice(),tail:[],end:null,endName:null};slog.push(rec);if(slog.length>12)slog.shift();
+  const pos=t=>{if(t<ramp)return .5*v0*t*t/ramp;if(t<ramp+cruise)return .5*v0*ramp+v0*(t-ramp);const s=(t-ramp-cruise)/Dd;if(s<1)return pc+(target-pc)*(1-Math.pow(1-s,k));const t2=t-ramp-cruise-Dd;if(t2<pause)return target;return T};   /* يقف المؤشر عند القطاع الفائز تمامًا: لا تجاوز ولا رجوع */
   let S=300,R=130,off=null,hub=null,cur=0,land=false,veil=!rm;const blank=new Array(N).fill('✦');
   const sizeAll=()=>{const w=wrap.clientWidth,h=Math.min(ui.root.clientHeight*.88,proj?ui.root.clientHeight*.9:820);land=w>h*1.25&&w>700;wrap.classList.toggle('land',land);
     const readH=land?0:(proj?Math.min(128,h*.16):96);S=land?Math.max(240,Math.min(h-6,w*.62)):Math.max(240,Math.min(w,h-readH-6,proj?1100:560));
@@ -312,6 +344,7 @@ function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
     const rw=land?w-S-w*.05:w;ui.rmax=rw*.94;ui.rpx=land?Math.min(h*.08,42):(proj?Math.min(h*.055,52):30);draw(cur,0,0)};
   const draw=(p,tilt,glow)=>{cx.clearRect(0,0,S,S);cx.save();cx.translate(S/2,S/2);cx.rotate(p*segR);cx.drawImage(off,-R,-R,2*R,2*R);
     const idx=mod(-Math.round(p),N),a=idx*segR-Math.PI/2,rIn=R*.2,rOut=R*.925;cx.beginPath();cx.arc(0,0,rOut,a-segR/2,a+segR/2);cx.arc(0,0,rIn,a+segR/2,a-segR/2,true);cx.closePath();cx.fillStyle=`rgba(255,232,150,${(.26+glow*.4).toFixed(3)})`;cx.fill();cx.strokeStyle=`rgba(255,246,213,${(.55+glow*.45).toFixed(2)})`;cx.lineWidth=Math.max(.6,R*.004);cx.stroke();cx.restore();
+    if(!veil&&off.lab){cx.save();cx.translate(S/2,S/2);drawLabels(cx,off,p,R);cx.restore()}
     cx.drawImage(hub.cv,S/2-hub.c,S/2-hub.c,hub.cv.width/hub.dpr,hub.cv.height/hub.dpr);
     const pw=R*.15,L=S*.075*.95+R*.05;cx.save();cx.translate(S/2,S*.075*.3);cx.rotate(-tilt);cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=R*.05;cx.shadowOffsetY=R*.015;cx.beginPath();cx.moveTo(0,L);cx.lineTo(pw*.5,L*.46);cx.arc(0,L*.46,pw*.5,0,Math.PI,true);cx.closePath();const g=cx.createLinearGradient(-pw/2,0,pw/2,L);[[0,'#fff6d5'],[.5,'#e7c873'],[1,'#9a7620']].forEach(([o,c])=>g.addColorStop(o,c));cx.fillStyle=g;cx.fill();cx.shadowColor='transparent';cx.strokeStyle='rgba(70,48,6,.7)';cx.lineWidth=Math.max(.8,R*.006);cx.stroke();cx.beginPath();cx.arc(0,L*.46,pw*.17,0,Math.PI*2);cx.fillStyle='#7a5a12';cx.fill();cx.restore()};
   const setRead=idx=>{if(veil){rp.textContent='';rn.textContent='';rb.textContent='بانتظار السحب…';rb.style.fontSize='';return}const f=n=>names[mod(n,N)];rp.textContent=f(idx+1);rn.textContent=f(idx-1);bigRead(rb,names[idx])};
@@ -330,8 +363,8 @@ function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
     const idx=mod(-c,N);if(idx!==lastIdx){lastIdx=idx;if(ts-lastR>(vel>38?75:0)){lastR=ts;setRead(idx)}}
     if(!ui._ducked&&t>=ramp+cruise+Dd*.4){ui._ducked=1;nsDuck()}if(!snapped&&t>=ramp+cruise+Dd+pause){snapped=true;sTick(0);vib(14)}const d=p-c,slow=Math.max(.14,Math.min(1,1.15-vel/75)),tilt=(d>.08?Math.pow((d-.08)/.42,1.4):0)*.34*slow;
     const lt=Math.max(0,t-(ramp+cruise+Dd+pause+back)),glow=t>=ramp+cruise+Dd+pause?.5+.5*Math.sin(lt*7):Math.max(0,1-vel/20)*.4;
-    draw(p,tilt,glow);
-    if(t<tEnd)requestAnimationFrame(frame);else{setRead(W);rb.classList.add('win');res()}}
+    draw(p,tilt,glow);if(t>=ramp+cruise+Dd*.7){rec.tail.push(p);if(rec.tail.length>120)rec.tail.shift()}
+    if(t<tEnd)requestAnimationFrame(frame);else{rec.end=p;rec.endName=names[mod(-Math.round(p),N)];setRead(W);rb.classList.add('win');res()}}
   requestAnimationFrame(frame);ui._veilT=setTimeout(go,1800);ui.timers.push(()=>clearTimeout(ui._veilT))})}
 
 /* ───── واجهات التشغيل ───── */
