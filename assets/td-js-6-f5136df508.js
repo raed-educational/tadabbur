@@ -460,7 +460,8 @@ function trialCorrect(date){const n=TRIAL_MAP[date];if(!n)return[];const ids=new
   const A=trialState().answers;Object.keys(A).forEach(k=>{(A[k]||[]).forEach(a=>{if(ids.has(a.qid)&&a.correct&&!a.dup)out.add(cid(k))})});
   try{fbCorrectKeys(date,'trial').forEach(k=>out.add(cid(k)))}catch(e){}return [...out].sort()}
 function trialPastWinners(beforeDate){const s=new Set();trialState().draws.forEach(d=>{if(d.date<beforeDate)(d.winners||[]).forEach(w=>s.add(cid(w)))});return s}
-function trialRunDraws(force){if(trialEnded())return[];const t=now(),T=trialState(),made=[];
+function trialRunDraws(force){return[];/* t263u: لا يسحب أي جهاز قرعة التجربة محليًا — النتيجة من القائمة المنشورة (port/trialdraw.js) */
+  if(trialEnded())return[];const t=now(),T=trialState(),made=[];
   Object.keys(TRIAL_MAP).forEach(date=>{const at_=at(date,S.settings.drawAt||'23:00');if(at_>t)return;
     if(T.draws.some(d=>d.date===date))return;
     const n=TRIAL_MAP[date],qs=trialQs(n),base=trialCorrect(date),pw=trialPastWinners(date),list=base.filter(x=>!pw.has(x));if(!list.length)return;
