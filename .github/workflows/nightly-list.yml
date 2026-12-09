@@ -1,0 +1,37 @@
+name: nightly-draw-list
+on:
+  schedule:
+    - cron: '5 19 * * *'   # 22:05 Riyadh
+    - cron: '30 19 * * *'  # 22:30 Riyadh (backup)
+    - cron: '50 19 * * *'  # 22:50 Riyadh (last backup)
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: 'Dry run (no writes)'
+        type: boolean
+        default: true
+      date:
+        description: 'Date YYYY-MM-DD (default today, Riyadh)'
+        type: string
+        default: ''
+permissions: { contents: read }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: cd .github/autodraw && npm install --omit=dev --no-audit --no-fund
+      - name: Run
+        shell: bash
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry && '1' || '' }}
+          D: ${{ inputs.date }}
+        run: |
+          args=""
+          [ -n "$DRY" ] && args="$args --dry"
+          [ -n "$D" ] && args="$args --date=$D"
+          node .github/autodraw/run.mjs $args
