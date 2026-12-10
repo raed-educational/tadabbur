@@ -1,0 +1,41 @@
+name: trial-wipe
+# One-time automatic wipe of the TRIAL data on 2026-12-12 (Riyadh). The script itself refuses any other date, any env but envs/trial,
+# and a second run (marker envs/trial/meta/autoWipe). Order: encrypted backup -> uploaded as an artifact (90 days) -> delete the backed-up docs.
+on:
+  schedule:
+    - cron: '17 21 * * *'   # 00:17 Riyadh
+    - cron: '37 2 * * *'    # 05:37 Riyadh (backup attempt; no-op once done)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry = counts only (any date), live = real run (still only on 2026-12-12)'
+        type: choice
+        options: [dry, live]
+        default: dry
+permissions: { contents: read }
+concurrency: { group: trial-wipe, cancel-in-progress: false }
+jobs:
+  wipe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+      DRYFLAG: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'live' && '--dry' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: cd .github/autodraw && npm install --omit=dev --no-audit --no-fund
+      - name: Backup (encrypted)
+        run: node .github/autodraw/wipe.mjs --phase=backup $DRYFLAG
+      - name: Upload encrypted backup artifact
+        if: ${{ env.DRYFLAG == '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: trial-backup-${{ github.run_id }}
+          path: /tmp/trial-backup/*.enc.json
+          retention-days: 90
+          if-no-files-found: ignore
+      - name: Wipe trial data (only after the backup was uploaded)
+        if: ${{ env.DRYFLAG == '' }}
+        run: node .github/autodraw/wipe.mjs --phase=wipe
