@@ -1,20 +1,26 @@
 name: nightly-draw-list
 on:
   schedule:
-    - cron: '5 19 * * *'   # 22:05 Riyadh
-    - cron: '30 19 * * *'  # 22:30 Riyadh (backup)
-    - cron: '50 19 * * *'  # 22:50 Riyadh (last backup)
+    # off-peak odd minutes; all after 22:00 Riyadh (questions close at 22:00). Idempotent: a re-run never
+    # rewrites an identical list and never changes a published list after 23:00.
+    - cron: '7 19 * * *'   # 22:07 Riyadh
+    - cron: '23 19 * * *'  # 22:23 Riyadh (backup)
+    - cron: '41 19 * * *'  # 22:41 Riyadh (backup)
+    - cron: '53 19 * * *'  # 22:53 Riyadh (last backup)
+    # NOTE: GitHub cron is best-effort; the box guard (ensure-tonight.sh) dispatches mode=live if no run succeeded.
   workflow_dispatch:
     inputs:
-      dry:
-        description: 'Dry run (no writes)'
-        type: boolean
-        default: true
+      mode:
+        description: 'dry = no writes, live = publish tonight list (idempotent)'
+        type: choice
+        options: [dry, live]
+        default: dry
       date:
         description: 'Date YYYY-MM-DD (default today, Riyadh)'
         type: string
         default: ''
 permissions: { contents: read }
+concurrency: { group: nightly-draw-list, cancel-in-progress: false }
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -28,7 +34,7 @@ jobs:
         shell: bash
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
-          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry && '1' || '' }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'live' && '1' || '' }}
           D: ${{ inputs.date }}
         run: |
           args=""
