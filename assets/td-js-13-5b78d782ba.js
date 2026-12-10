@@ -63,15 +63,24 @@ function materialize(date){const P=pubOf(date);if(!P||!active(date))return false
 
 /* ───── الاتصال بالسيرفر ───── */
 const SYS={};async function sy(env){if(SYS[env])return SYS[env];if(!window.tdFbSync)throw new Error('no-fb');SYS[env]=await tdFbSync(env);return SYS[env]}
-async function ensureSignedIn(env){const s=await sy(env);try{if(s.auth&&s.auth.authStateReady)await s.auth.authStateReady()}catch(e){}
-  if(!(s.auth&&s.auth.currentUser)){try{await s.signInParticipant()}catch(e){}}return s}
-async function readDoc(date){const s=await ensureSignedIn(envOf(date));return await s.getWinners(docId(date))}
+/* حماية وقت القرعة: كل طلب له مهلة (لا يعلق الجهاز على طلب معلّق)، وتسجيل الدخول المجهول يتباعد بعشوائية عند الفشل (حدّ المصادقة لكل شبكة) */
+const TMO=15000;
+const withTimeout=(p,ms,msg)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'timeout')),ms))]);
+const AUTH={n:0,due:0};
+async function ensureSignedIn(env){const s=await withTimeout(sy(env),TMO,'sdk-timeout');try{if(s.auth&&s.auth.authStateReady)await withTimeout(s.auth.authStateReady(),TMO,'auth-timeout')}catch(e){}
+  if(!(s.auth&&s.auth.currentUser)){
+    if(Date.now()<AUTH.due)throw new Error('auth-wait');
+    try{await withTimeout(s.signInParticipant(),TMO,'auth-timeout');AUTH.n=0}
+    catch(e){AUTH.n++;AUTH.due=Date.now()+Math.min(30e3*Math.pow(2,AUTH.n-1),300e3)*(0.75+Math.random()*0.5);throw e}}
+  return s}
+async function readDoc(date){const s=await ensureSignedIn(envOf(date));return await withTimeout(s.getWinners(docId(date)),TMO,'read-timeout')}
 
 /* ───── جهاز المشرف (احتياط): تجهيز القائمة ونشرها ───── */
 const PUB={busy:false,last:0,msg:'',err:''};
 async function prepareAndPublish(date,manual){if(PUB.busy)return;PUB.busy=true;PUB.err='';
   try{const env=envOf(date);const s=await sy(env);const n=nOf(date),qs=qsOf(date);if(qs.length<1)throw new Error('لا توجد أسئلة لهذا اليوم');
     try{const keys=await s.listKeys();if(window.tdApplyKeys)tdApplyKeys(keys)}catch(e){}
+    if(!manual&&!pubOf(date)){try{const ex=await withTimeout(s.getWinners(docId(date)),TMO,'read-timeout');if(ex&&ex.winners&&Array.isArray(ex.winners.list)&&ex.winners.list.length&&adopt(date,ex)){PUB.msg='القائمة منشورة مسبقًا (من المهمة التلقائية) ✓ ('+AR(ex.winners.list.length)+' مؤهلًا)';refreshUI();return}}catch(e){}}   /* المهمة التلقائية نشرتها؟ اعتمدها بقراءة واحدة بدل مسح كل الإجابات */
     const missing=qs.filter(q=>!(window.tdFbHasKey?tdFbHasKey(q):(q.correct||q.kw)));
     if(missing.length)throw new Error('مفاتيح التصحيح غير محمّلة على هذا الجهاز');
     const rows=await s.listAnswers(epochDay(date));
@@ -94,21 +103,29 @@ async function prepareAndPublish(date,manual){if(PUB.busy)return;PUB.busy=true;P
 window.tdTrialPublish=prepareAndPublish;
 
 /* ───── كل الأجهزة: قراءة القائمة المنشورة ───── */
-const RD={busy:false,last:{},miss:{}};
-async function fetchNight(date){if(RD.busy)return;RD.busy=true;
-  try{const doc=await readDoc(date);if(doc){RD.miss[date]=0;const ch=adopt(date,doc);if(ch)refreshUI()}else RD.miss[date]=(RD.miss[date]||0)+1}catch(e){RD.miss[date]=(RD.miss[date]||0)+1}
-  finally{RD.busy=false;RD.last[date]=Date.now()}}
+const RD={busy:false,last:{},miss:{},err:{},due:{}};
+/* بداية موزّعة: كل جهاز يبدأ أول قراءة بعد ١١:٠٠ بتأخير عشوائي ٠–٦ ثوانٍ كي لا تصطدم مئات الأجهزة في الثانية نفسها */
+const JIT=(window.__tdJit!=null?+window.__tdJit:Math.floor(Math.random()*6000));
+const rj=ms=>Math.round(ms*(0.75+Math.random()*0.5));   /* ±٢٥٪ عشوائية على كل انتظار */
+async function fetchNight(date){if(RD.busy)return;RD.busy=true;let ms;
+  try{const doc=await readDoc(date);
+    if(doc){RD.miss[date]=0;RD.err[date]=0;const ch=adopt(date,doc);if(ch)refreshUI()}
+    else{RD.miss[date]=(RD.miss[date]||0)+1;ms=readInterval(date)}}
+  catch(e){RD.err[date]=(RD.err[date]||0)+1;RD.miss[date]=(RD.miss[date]||0)+1;ms=errInterval(date)}   /* خطأ شبكة/سيرفر: تراجع أُسّي، لا عاصفة إعادة محاولات */
+  finally{RD.busy=false;RD.last[date]=Date.now();RD.due[date]=Date.now()+rj(ms||readInterval(date))}}
 const near=()=>DATES.filter(d=>active(d)&&now()>=closeAtD(d)-1&&now()<drawAtD(d)+30*36e5);
 /* توفير القراءات: بعد اعتماد النتيجة لا نعيد قراءة المستند (لا يتغير بعد ١١ مساءً)، وعند غياب القائمة يتباعد الطلب تدريجيًا،
    والجهاز غير الظاهر (تبويب بالخلفية) لا يطلب شيئًا */
-const BACKOFF=[15e3,15e3,20e3,30e3,45e3,60e3,90e3,120e3];
-function nightsToFetch(){const t=now();if(typeof document!=='undefined'&&document.hidden)return[];return near().filter(date=>{const draw=drawAtD(date);if(t<draw)return false;if(hasResult(date))return false;return true})}
+const BACKOFF=[6e3,10e3,15e3,20e3,30e3,45e3,60e3,90e3,120e3];
+const ERRBACK=[10e3,20e3,40e3,80e3,120e3,180e3];
+function nightsToFetch(){const t=now();if(typeof document!=='undefined'&&document.hidden)return[];return near().filter(date=>{const draw=drawAtD(date);if(t<draw+JIT)return false;if(hasResult(date))return false;return true})}
 function readInterval(date){const miss=RD.miss[date]||0;return BACKOFF[Math.min(miss,BACKOFF.length-1)]}
+function errInterval(date){const e=RD.err[date]||1;return ERRBACK[Math.min(e-1,ERRBACK.length-1)]}
 function tick(){const t=now();
   if(staffDrawer()&&!(typeof document!=='undefined'&&document.hidden)){for(const date of near()){if(pubOf(date)&&t>=closeAtD(date))continue;   /* القائمة منشورة بعد الإغلاق: لا داعي لإعادة قراءة كل الإجابات */
       const iv=t<drawAtD(date)?300e3:600e3;   /* جهاز الإشراف احتياط فقط (المهمة التلقائية تنشر): كل دقيقتين قبل ١١ وكل ٥ دقائق بعدها */
       if(t<drawAtD(date)+2*36e5&&Date.now()-(PUB.last||0)>iv){prepareAndPublish(date,false);break}}}
-  for(const date of nightsToFetch()){const iv=readInterval(date);if(Date.now()-(RD.last[date]||0)>iv){fetchNight(date);break}}
+  for(const date of nightsToFetch()){if(Date.now()>=(RD.due[date]||0)){fetchNight(date);break}}
   let ch=false;for(const date of near()){if(t>=drawAtD(date)&&pubOf(date)&&!hasResult(date))ch=materialize(date)||ch}
   if(ch){try{saveNow()}catch(e){}refreshUI();setTimeout(()=>{try{maybeAuto()}catch(e){}},80)}
   paintStatus()}
@@ -146,5 +163,6 @@ css.textContent='.td-td-box{margin:10px 0}.td-td-wait,.td-td-sup{border:1px soli
 document.head.appendChild(css);
 setInterval(()=>{try{tick()}catch(e){}},5000);
 setTimeout(()=>{try{tick()}catch(e){}},2500);
+try{document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{try{tick()}catch(e){}},300+Math.random()*2500)})}catch(e){}   /* عودة التبويب للواجهة: التقاط القرعة فورًا (بتشتيت عشوائي) */
 window.tdTrialDrawShared={pubOf,resultOf,pendingNight,adopt,computeWinners,seedOf,tick};
 })();
