@@ -359,7 +359,7 @@ function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
   const poolN=others.length+1,N=poolN;   /* كل مؤهل شريحة واحدة — جميع الأسماء تظهر مهما كان العدد */
   const segR=Math.PI*2/N;
   /* التوقيت بوحدة «قطاع» — الدوران الكلي ثابت بالدورات فيبدو متماثلًا مهما كان العدد */
-  const revS=proj?1.1:1.0,v0=revS*N,ramp=1.0,cruise=1.6,k=5,revs=3.0,pause=.55,back=0,OV=0;
+  const revS=proj?1.1:1.0,v0=revS*N,ramp=.8,cruise=1.2,k=3,revs=2.0,pause=.45,back=0,OV=0;   /* t22: دوران أسرع (~٨ ثوانٍ بدل ~١٩) — نفس الفائز، نفس القطاع */
   const pc=.5*v0*ramp+v0*cruise,T=Math.ceil(pc+revs*N),target=T+OV,Dd=k*(target-pc)/v0,tEnd=ramp+cruise+Dd+pause+back+.6;
   const W=mod(-T,N),names=new Array(N);let oi=0;for(let j=0;j<N;j++)names[j]=j===W?winner:others[oi++];
   const slog=(window.tdSpinLog=window.tdSpinLog||[]),rec={N,W,T,winner,names:names.slice(),tail:[],end:null,endName:null};slog.push(rec);if(slog.length>12)slog.shift();
@@ -393,7 +393,7 @@ function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
     const lt=Math.max(0,t-(ramp+cruise+Dd+pause+back)),glow=t>=ramp+cruise+Dd+pause?.5+.5*Math.sin(lt*7):Math.max(0,1-vel/20)*.4;
     draw(p,tilt,glow);if(t>=ramp+cruise+Dd*.7){rec.tail.push(p);if(rec.tail.length>120)rec.tail.shift()}
     if(t<tEnd)requestAnimationFrame(frame);else{rec.end=p;rec.endName=names[mod(-Math.round(p),N)];setRead(W);rb.classList.add('win');res()}}
-  requestAnimationFrame(frame);ui._veilT=setTimeout(go,1800);ui.timers.push(()=>clearTimeout(ui._veilT))})}
+  requestAnimationFrame(frame);ui._veilT=setTimeout(go,700);ui.timers.push(()=>clearTimeout(ui._veilT))})}
 
 /* ───── واجهات التشغيل ───── */
 const HEAD_AUTO='قرعة الساعة ١١ مساءً';
