@@ -16,6 +16,8 @@ const tEnded=()=>!!tState().stopped||now()>=at('2026-12-12','00:00');
 const fbOn=()=>{try{return ['raed-educational.github.io','tadabbur-1448.web.app','tadabbur-1448.firebaseapp.com'].includes(location.hostname)||localStorage.getItem('tadabbur.fb_on')==='1'}catch(e){return false}};
 /* رمضان: القرعة المشتركة تعمل متى كان الاتصال بالسيرفر مفعّلًا (الموقع الحقيقي)؛ دونه يبقى السحب المحلي القديم */
 const active=d=>{try{return isTrial(d)?(!tEnded()&&now()>=at('2026-12-09','05:00')):fbOn()}catch(e){return false}};
+/* قاعدة الدخول الجديدة: السؤالان (أو السؤال الوحيد إن كان واحدًا) صحيحان — تسري من 2026-12-11 (التجربة ٣) وكل رمضان؛ الليالي ١–٢ المنشورة لا تتغير */
+const bothRequired=d=>String(d)>='2026-12-11';
 const trialQsN=n=>S.questions.filter(q=>/^tdq3-/.test(q.id)&&+q.day===n).sort((a,b)=>(+a.slot||1)-(+b.slot||1));
 const qsOf=d=>isTrial(d)?trialQsN(TM[d]):((window.tdDayQsOrdered?tdDayQsOrdered(d):S.questions.filter(q=>qDate(q)===d)).filter(q=>!q.fromSeed));
 const drawAtD=date=>at(date,S.settings.drawAt||'23:00');
@@ -56,7 +58,7 @@ function materialize(date){const P=pubOf(date);if(!P||!active(date))return false
   const d={id:tr?'trial-'+date:'sh-'+date,shared:1,auto:1,kind:'daily',qid:qs[0]&&qs[0].id,qids:qs.map(q=>q.id),date,day:n,
     title:tr?'قرعة التجربة — اليوم '+AR(n)+' (تجربة)':'قرعة الساعة ١١ — اليوم '+(window.tdRamOrd?tdRamOrd(n):AR(n)),at:drawAtD(date),
     n:new Set(P.list).size,seed:P.seed,hash:P.hash,list:P.list.slice(),winners,k:winners.length,prize:{},exclN:P.excl||0,
-    rule:(tr?'قرعة التجربة: ':'قرعة الليلة: ')+'كل من أجاب إجابة صحيحة في سؤالَي اليوم (إدخال واحد لكل شخص) — '+AR(winners.length)+' فائزين، يخرج كل فائز من العجلة فور فوزه — يُستبعد من فاز سابقًا'};
+    rule:(tr?'قرعة التجربة: ':'قرعة الليلة: ')+(bothRequired(date)?'كل من أجاب السؤالين إجابة صحيحة (أو السؤال الوحيد إن كان واحدًا) (إدخال واحد لكل شخص)':'كل من أجاب إجابة صحيحة في سؤالَي اليوم (إدخال واحد لكل شخص)')+' — '+AR(winners.length)+' فائزين، يخرج كل فائز من العجلة فور فوزه — يُستبعد من فاز سابقًا'};
   if(tr){d.trial=1;T.draws=T.draws.filter(x=>x.date!==date);T.draws.push(d);S.draws=(S.draws||[]).filter(x=>!(x.trial&&x.date===date));S.draws.push({...d,test:1})}
   else{S.draws=(S.draws||[]).filter(x=>!(x.shared&&x.date===date));S.draws.push(d)}
   return true}
@@ -88,7 +90,9 @@ async function prepareAndPublish(date,manual){if(PUB.busy)return;PUB.busy=true;P
     const byUid={};rows.forEach(r=>{const k='fb:'+r.uid;(byUid[k]=byUid[k]||[]).push(r)});
     const names={},correct=new Set();
     Object.keys(byUid).forEach(k=>{const rs=byUid[k];const nm=(dn[k.slice(3)]&&String(dn[k.slice(3)]))||rs[0].name||'مشارك';names[k]=String(nm).slice(0,60);
-      const ok=rs.some(r=>{const q=qs.find(x=>(+x.slot||1)===+r.slot)||qs[(+r.slot||1)-1];return q&&gradeSafe(q,r.a)});if(ok)correct.add(k)});
+      const okOfSlot=sl=>{const q=qs.find(x=>(+x.slot||1)===sl);if(!q)return false;return rs.some(r=>(+r.slot||1)===sl&&gradeSafe(q,r.a))};
+      const slots=[...new Set(qs.map((x,i)=>+x.slot||(i+1)))];
+      const ok=bothRequired(date)?(slots.length>0&&slots.every(okOfSlot)):rs.some(r=>{const q=qs.find(x=>(+x.slot||1)===+r.slot)||qs[(+r.slot||1)-1];return q&&gradeSafe(q,r.a)});if(ok)correct.add(k)});   /* t23u: من ليلة التجربة ٣ (2026-12-11) — دخول القرعة لمن أجاب كل أسئلة اليوم إجابة صحيحة */
     const prevW=new Set();for(const pd of DATES){if(pd>=date||envOf(pd)!==env)continue;const r=resultOf(pd);if(r)(r.winners||[]).forEach(w=>prevW.add(w));else{const pp=pubOf(pd);if(pp&&now()>=drawAtD(pd))computeWinners(pd,pp.list,pp.seed,pp.k).forEach(w=>prevW.add(w))}}
     const base=[...correct].sort();const list=[...new Set(base.filter(x=>!prevW.has(x)))];const excl=base.length-list.length;
     const nm={};list.forEach(k=>nm[k]=names[k]);

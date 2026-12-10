@@ -100,7 +100,7 @@ function remState(){const R_=TD().rem;if(!R_.on)return null;const t=now(),p=rp()
   const dt=drawTarget();
   if(dt){const left=dt.at-t,m1=R_.d1*6e4,m2=R_.d2*6e4;
     if(left<=m1){const ans=me_&&(dt.q&&dt.q.trialNight&&window.tdTrialAnswered?tdTrialAnswered():myAns(currentQ())),cq=currentQ();
-      out.draw={left,at:dt.at,stage:left<=m2?2:1,answered:!!ans,sub:me_?(ans?(isAdm()?'سؤال اليوم مجاب ✓ — كل من أجاب إجابة صحيحة داخل القرعة.':'تم استلام إجابتك ✓'):'لم تُجب على سؤال اليوم'+(cq&&qStatus(cq)==='open'?' — ما زال متاحًا':'')+'.'):'تُعلن النتيجة هنا مباشرة.',open:!!(me_&&!ans&&cq&&qStatus(cq)==='open')}}}
+      out.draw={left,at:dt.at,stage:left<=m2?2:1,answered:!!ans,sub:me_?(ans?(isAdm()?'سؤال اليوم مجاب ✓ — من أجاب السؤالين إجابة صحيحة داخل القرعة.':'تم استلام إجابتك ✓'):'لم تُجب على سؤال اليوم'+(cq&&qStatus(cq)==='open'?' — ما زال متاحًا':'')+'.'):'تُعلن النتيجة هنا مباشرة.',open:!!(me_&&!ans&&cq&&qStatus(cq)==='open')}}}
   const cq=currentQ();
   if(R_.q&&me_&&cq&&qStatus(cq)==='open'&&!myAns(cq)&&S.settings.enforce){const c=qWin(cq).c,left=c-t;if(left>0&&left<=R_.qMin*6e4)out.q={left,at:c}}
   return out}

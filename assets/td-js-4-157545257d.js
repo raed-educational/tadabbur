@@ -205,7 +205,7 @@ async function play(cfg){
     try{const f=root.requestFullscreen||root.webkitRequestFullscreen;if(f){const p=f.call(root);p&&p.catch&&p.catch(()=>{})}}catch(e){}}
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{ui.wake=w;if(ui.dead)w.release()}).catch(()=>{})}catch(e){}
   try{
-    const fontsP=(document.fonts&&document.fonts.load?Promise.race([Promise.all([document.fonts.load('700 40px Amiri'),document.fonts.load('700 20px Tajawal'),document.fonts.ready]),sleep(1800)]):Promise.resolve());
+    const fontsP=(document.fonts&&document.fonts.load?Promise.race([Promise.all([document.fonts.load('700 40px Amiri'),document.fonts.load('700 20px Tajawal'),document.fonts.ready]),sleep(400)]):Promise.resolve());
     /* ١) قاعة الانتظار للمشرفين فقط — المشاركون ينتقلون مباشرة للعدّ */
     if(cfg.lobby){await new Promise(res=>{let done=false,iv;const go=()=>{if(done||ui.dead)return;done=true;clearInterval(iv);ui.start=null;res()};ui.start=go;const btn=ui.q('.ds-start');nsPrepare();btn.onclick=()=>{auInit();nsPlaySync();go()};root.addEventListener('pointerdown',()=>{auInit();nsPlaySync()},{passive:true});
       if(cfg.wait){const w=ui.q('.ds-wait');w.hidden=false;btn.disabled=true;btn.textContent='بانتظار موعد القرعة…';const upd=()=>{const left=cfg.wait.until-now();w.innerHTML='السحب بعد '+cdText(cfg.wait.until);if(left<=0)go()};upd();iv=setInterval(upd,250)}
@@ -222,7 +222,7 @@ async function play(cfg){
     const rm=reduced();
     /* ٢) العدّ التنازلي ٣-٢-١ — يبدأ فورًا */
     if(!rm){setPh(ui,'count');const cw=ui.q('.ds-cwrap'),cn=ui.q('.ds-cnum');
-      for(const n of [3,2,1]){cn.textContent=AR(n);cw.classList.remove('run');void cw.offsetWidth;cw.classList.add('run');sCount(n);vib(n===1?[30,40,30]:25);await z(1200)}
+      for(const n of [3,2]){cn.textContent=AR(n);cw.classList.remove('run');void cw.offsetWidth;cw.classList.add('run');sCount(n);vib(n===1?[30,40,30]:25);await z(350)}
       cw.classList.remove('run');cn.textContent=''}
     /* ٣) العجلة لكل فائز */
     const K=v.wkeys.length,picked=[];
@@ -234,14 +234,14 @@ async function play(cfg){
       {const pt=tdTitles(v.draw,K)[i];ui.q('.ds-hk').textContent=pt?`${pt} — وقع الاختيار على`:K>1?`الفائز ${AR(i+1)} — وقع الاختيار على`:'وقع الاختيار على'}
       const winner=v.wnames[i];sWhoosh();const pool_i=wheelPool(v,i);showPoolCount(ui,pool_i.length);await spin(ui,pool_i,winner,rm,z);
       /* لحظة التثبيت: تبقى العجلة ظاهرة والمؤشر على الفائز والأسماء واضحة قبل لوحة الفائز */
-      await z(2600);
+      await z(500);
       root.classList.add('landed');const hn=ui.q('.ds-hn');bigName(hn,winner,Math.min(root.clientWidth-24,ui.cfg.proj?root.clientWidth*.9:640),ui.cfg.proj?Math.min(root.clientHeight*.22,210):90);
-      sThunk();sApplause();setTimeout(sWin,220);vib([40,60,40,60,160]);ui.fx.sparkle(true);await z(3000);
+      sThunk();sApplause();setTimeout(sWin,220);vib([40,60,40,60,160]);ui.fx.sparkle(true);await z(900);
       if(K===1&&gOf(v.wkeys[0],v.draw)==='n'&&isAdm()&&!cfg.noPrompt){const gb=ui.q('.ds-gbar');gb.classList.add('on');
         await new Promise(res=>{const to=setTimeout(res,10000);ui.q('.ds-gbar').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;clearTimeout(to);const g=b.dataset.g;if(v.draw&&g!=='n'){v.draw.g=Object.assign(v.draw.g||{},{[v.wkeys[0]]:g});saveNow()}res()};ui.timers.push(()=>{clearTimeout(to);res()})});if(ui.dead)throw DEAD;gb.classList.remove('on');await z(300)}
       picked.push(winner);
       if(i<K-1){ui.fx.sparkle(false);
-        ui.blankReel&&ui.blankReel();root.classList.remove('landed');await z(400)}}
+        ui.blankReel&&ui.blankReel();root.classList.remove('landed');await z(150)}}
     ui.fx.sparkle(false);
     /* ٤) بطاقة الفائز */
     fillCard(ui,v);setPh(ui,'card');root.classList.remove('idle');if(!(AP.tEnd&&AU.c&&AU.c.currentTime<AP.tEnd))nsRise();ui.fx.celebrate();vib([60,50,60,50,220]);
@@ -283,7 +283,7 @@ function renderWheel(names,R,dpr,night){
   x.strokeStyle='rgba(231,200,115,.4)';x.lineWidth=Math.max(.35,R*.0016);
   for(let j=0;j<N;j++){const a=j*seg-Math.PI/2+seg/2;x.beginPath();x.moveTo(Math.cos(a)*rIn,Math.sin(a)*rIn);x.lineTo(Math.cos(a)*rOut,Math.sin(a)*rOut);x.stroke()}
   const lab=[];for(let jj=0;jj<N;jj++){const label=String(names[jj]||'').replace(/\s+/g,' ').trim();   /* الاسم كاملًا (الرباعي) كما سُجّل */if(label&&label!=='✦')lab.push({a:jj*seg-Math.PI/2,label,j:jj})}
-  if(N>LABEL_LIVE_MAX)bakeLabels(x,lab,N,seg,rIn,rOut,R);
+  bakeLabels(x,lab,N,seg,rIn,rOut,R);   /* t23u: الأسماء مرسومة مرة واحدة داخل صورة العجلة وتدور معها — لا رسم نص في كل إطار (سلاسة على الآيفون) */
   const rg=x.createLinearGradient(-R,-R,R,R);[[0,'#fff6d5'],[.28,'#e7c873'],[.5,'#9a7620'],[.72,'#f6e7b8'],[1,'#b8912a']].forEach(([o,c])=>rg.addColorStop(o,c));
   x.beginPath();x.arc(0,0,R,0,TAU);x.arc(0,0,rOut,0,TAU,true);x.fillStyle=rg;x.fill('evenodd');
   x.strokeStyle='rgba(60,40,5,.55)';x.lineWidth=Math.max(.5,R*.004);x.beginPath();x.arc(0,0,rOut,0,TAU);x.stroke();x.beginPath();x.arc(0,0,R-x.lineWidth/2,0,TAU);x.stroke();
@@ -359,12 +359,12 @@ function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
   const poolN=others.length+1,N=poolN;   /* كل مؤهل شريحة واحدة — جميع الأسماء تظهر مهما كان العدد */
   const segR=Math.PI*2/N;
   /* التوقيت بوحدة «قطاع» — الدوران الكلي ثابت بالدورات فيبدو متماثلًا مهما كان العدد */
-  const revS=proj?1.1:1.0,v0=revS*N,ramp=.8,cruise=1.2,k=3,revs=2.0,pause=.45,back=0,OV=0;   /* t22: دوران أسرع (~٨ ثوانٍ بدل ~١٩) — نفس الفائز، نفس القطاع */
+  const revS=proj?5.5:5.0,v0=revS*N,ramp=.25,cruise=1.35,k=3,revs=1.6,pause=.12,back=0,OV=0;   /* t23u: دوران سريع — نحو ١٠ دورات كاملة في ~٣٫٢ ثانية، يبدأ بسرعة ويتباطأ ويقف تمامًا على الفائز بلا ارتداد */   /* t22: دوران أسرع (~٨ ثوانٍ بدل ~١٩) — نفس الفائز، نفس القطاع */
   const pc=.5*v0*ramp+v0*cruise,T=Math.ceil(pc+revs*N),target=T+OV,Dd=k*(target-pc)/v0,tEnd=ramp+cruise+Dd+pause+back+.6;
   const W=mod(-T,N),names=new Array(N);let oi=0;for(let j=0;j<N;j++)names[j]=j===W?winner:others[oi++];
   const slog=(window.tdSpinLog=window.tdSpinLog||[]),rec={N,W,T,winner,names:names.slice(),tail:[],end:null,endName:null};slog.push(rec);if(slog.length>12)slog.shift();
   const pos=t=>{if(t<ramp)return .5*v0*t*t/ramp;if(t<ramp+cruise)return .5*v0*ramp+v0*(t-ramp);const s=(t-ramp-cruise)/Dd;if(s<1)return pc+(target-pc)*(1-Math.pow(1-s,k));const t2=t-ramp-cruise-Dd;if(t2<pause)return target;return T};   /* يقف المؤشر عند القطاع الفائز تمامًا: لا تجاوز ولا رجوع */
-  let S=300,R=130,off=null,hub=null,cur=0,land=false,veil=!rm;const blank=new Array(N).fill('✦');
+  let S=300,R=130,off=null,hub=null,cur=0,land=false,veil=false;   /* t23u: بلا شاشة فارغة */const blank=new Array(N).fill('✦');
   const sizeAll=()=>{const w=wrap.clientWidth,h=Math.min(ui.root.clientHeight*.88,proj?ui.root.clientHeight*.9:820);land=w>h*1.25&&w>700;wrap.classList.toggle('land',land);
     const readH=land?0:(proj?Math.min(128,h*.16):96);S=land?Math.max(240,Math.min(h-6,w*.62)):Math.max(240,Math.min(w,h-readH-6,proj?1100:560));
     box.style.setProperty('--S',S+'px');rd.style.setProperty('--rh',readH+'px');const dpr=Math.min(window.devicePixelRatio||1,2.5),pad=S*.075;R=S/2-pad;
@@ -372,16 +372,16 @@ function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
     const rw=land?w-S-w*.05:w;ui.rmax=rw*.94;ui.rpx=land?Math.min(h*.08,42):(proj?Math.min(h*.055,52):30);draw(cur,0,0)};
   const draw=(p,tilt,glow)=>{cx.clearRect(0,0,S,S);cx.save();cx.translate(S/2,S/2);cx.rotate(p*segR);cx.drawImage(off,-R,-R,2*R,2*R);
     const idx=mod(-Math.round(p),N),a=idx*segR-Math.PI/2,rIn=R*.2,rOut=R*.925;cx.beginPath();cx.arc(0,0,rOut,a-segR/2,a+segR/2);cx.arc(0,0,rIn,a+segR/2,a-segR/2,true);cx.closePath();cx.fillStyle=`rgba(255,232,150,${(.26+glow*.4).toFixed(3)})`;cx.fill();cx.strokeStyle=`rgba(255,246,213,${(.55+glow*.45).toFixed(2)})`;cx.lineWidth=Math.max(.6,R*.004);cx.stroke();cx.restore();
-    if(!veil&&off.lab&&off.geo.N<=LABEL_LIVE_MAX){cx.save();cx.translate(S/2,S/2);drawLabels(cx,off,p,R);cx.restore()}
+    
     cx.drawImage(hub.cv,S/2-hub.c,S/2-hub.c,hub.cv.width/hub.dpr,hub.cv.height/hub.dpr);
     const pw=R*.15,L=S*.075*.95+R*.05;cx.save();cx.translate(S/2,S*.075*.3);cx.rotate(-tilt);cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=R*.05;cx.shadowOffsetY=R*.015;cx.beginPath();cx.moveTo(0,L);cx.lineTo(pw*.5,L*.46);cx.arc(0,L*.46,pw*.5,0,Math.PI,true);cx.closePath();const g=cx.createLinearGradient(-pw/2,0,pw/2,L);[[0,'#fff6d5'],[.5,'#e7c873'],[1,'#9a7620']].forEach(([o,c])=>g.addColorStop(o,c));cx.fillStyle=g;cx.fill();cx.shadowColor='transparent';cx.strokeStyle='rgba(70,48,6,.7)';cx.lineWidth=Math.max(.8,R*.006);cx.stroke();cx.beginPath();cx.arc(0,L*.46,pw*.17,0,Math.PI*2);cx.fillStyle='#7a5a12';cx.fill();cx.restore()};
   const setRead=idx=>{if(veil){rp.textContent='';rn.textContent='';rb.textContent='بانتظار السحب…';rb.style.fontSize='';return}const f=n=>names[mod(n,N)];rp.textContent=f(idx+1);rn.textContent=f(idx-1);bigRead(rb,names[idx])};
   const bigRead=(el,nm)=>{el.textContent=nm;el.style.fontSize=Math.floor(fitPx(nm,ui.rmax||300,ui.rpx||30,15))+'px'};
-  ui.sizeReel=sizeAll;ui.blankReel=()=>{veil=true;rd.classList.add('veil');sizeAll();setRead(0)};
+  ui.sizeReel=sizeAll;ui.blankReel=()=>{veil=false;rd.classList.remove('veil');sizeAll();setRead(0)};
   if(!hubImg){const L=logos();if(L[0]){hubImg=new Image();hubImg.src=L[0];hubImg.onload=()=>{try{hub=renderHub(R,Math.min(window.devicePixelRatio||1,2.5),hubImg);hub.dpr=Math.min(window.devicePixelRatio||1,2.5)}catch(e){}}}}
   sizeAll();
   if(rm){veil=false;rd.classList.remove('veil');sizeAll();cur=T;draw(T,0,1);setRead(W);rb.classList.add('win');setTimeout(()=>{ui.dead?rej(DEAD):res()},900);return}
-  rb.classList.remove('win');rd.classList.add('veil');setRead(0);draw(0,0,0);
+  rb.classList.remove('win');rd.classList.remove('veil');setRead(0);draw(0,0,0);
   /* لحظة ترقّب: العجلة مزخرفة بلا أسماء، ثم تظهر الأسماء مع أول حركة للدوران */
   let started=false;const go=()=>{if(ui.dead)return rej(DEAD);if(started)return;started=true;veil=false;rd.classList.remove('veil');sizeAll();setRead(mod(-0,N))};
   ui._ducked=0;let snapped=false,t0=null,lastC=null,lastP=0,lastT=0,lastIdx=-1,lastR=0,vel=0;
@@ -393,14 +393,14 @@ function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
     const lt=Math.max(0,t-(ramp+cruise+Dd+pause+back)),glow=t>=ramp+cruise+Dd+pause?.5+.5*Math.sin(lt*7):Math.max(0,1-vel/20)*.4;
     draw(p,tilt,glow);if(t>=ramp+cruise+Dd*.7){rec.tail.push(p);if(rec.tail.length>120)rec.tail.shift()}
     if(t<tEnd)requestAnimationFrame(frame);else{rec.end=p;rec.endName=names[mod(-Math.round(p),N)];setRead(W);rb.classList.add('win');res()}}
-  requestAnimationFrame(frame);ui._veilT=setTimeout(go,700);ui.timers.push(()=>clearTimeout(ui._veilT))})}
+  requestAnimationFrame(frame);ui._veilT=setTimeout(go,0);ui.timers.push(()=>clearTimeout(ui._veilT))})}
 
 /* ───── واجهات التشغيل ───── */
 const HEAD_AUTO='قرعة الساعة ١١ مساءً';
 function playView(v,o){o=o||{};const q=v.qid&&qById(v.qid);
   return play({view:v,names:v.names,n:v.n,heading:o.heading||(v.auto?HEAD_AUTO:'قرعة تدبّر'),sub:o.sub!=null?o.sub:qTitle(v),dayLine:o.dayLine||((v.draw&&v.draw.trial)?trialDrawLine(v.draw):tdDrawDay(q)),lobby:o.lobby!=null?!!o.lobby:(typeof isAdm==='function'&&isAdm()),autoStart:o.autoStart,proj:!!o.proj,markSeen:!!o.markSeen,manual:!v.auto,noPrompt:o.noPrompt,badge:o.badge})}
 function trialDrawLine(d){const n=+d.day||0;return 'قرعة التجربة — يوم التجربة '+(typeof AR==='function'?AR(n):n)+' (تجربة)'}
-function playAuto(v){return playView(v,{autoStart:(typeof isAdm==='function'&&isAdm())?7000:0,markSeen:true})}
+function playAuto(v){return playView(v,{autoStart:(typeof isAdm==='function'&&isAdm())?1500:0,markSeen:true})}   /* t23u: قاعة المشرف تبدأ تلقائيًا بعد ١٫٥ ث */
 function seen(id){return lsGet('tadabbur.nq_seen_'+id)==='1'}
 function maybeAuto(){if(UI||document.hidden)return;if(!(cur==='lottery'||cur==='home'||(typeof TV!=='undefined'&&TV)))return;const v=latestView();if(!v)return;const t=now();if(t<v.at||t-v.at>20*6e4||seen(v.id))return;playAuto(v)}
 window.DrawShow={play,playView,maybeAuto,isBusy,view:viewById,latest:latestView,gOf,GL,get ui(){return UI}};
@@ -436,7 +436,7 @@ function chips(list,max){return list.length?`<div class="chips ent">${list.slice
 window.autoCardHTML=function(){const t=nextAuto(),v=latestView(),adm=isAdm(),n=now(),dev=isAdmDev(),canD=adm&&can('draw'),local=!hasSB()&&!dev;
   let h='<div class="card center auto-card dl-hero"><h3 style="margin-top:0">🌙 قرعة الساعة ١١ مساءً</h3>';
   if(t){const rv=revealAt(t),E=ENT[qDate(t)],open=n>=rv,list=!local&&(open||dev)?autoList(t):[];
-    h+=`<p class="muted small">كل من يجيب إجابة صحيحة في سؤال اليوم يدخل القرعة تلقائيًا، ويُسحب <b>${AR(window.tdNightly?tdNightly():4)}</b> فائزين كل ليلة. من فاز مرة لا يدخل القرعات التالية حتى القرعة الختامية. تبقى الأسماء مخفية حتى تبدأ العجلة بالدوران، ويكون السحب الساعة ${esc(hm12(S.settings.drawAt||'23:00'))}.</p>`;
+    h+=`<p class="muted small">كل من يجيب السؤالين إجابة صحيحة (أو السؤال الوحيد إن كان واحدًا) يدخل القرعة تلقائيًا، ويُسحب <b>${AR(window.tdNightly?tdNightly():4)}</b> فائزين كل ليلة. من فاز مرة لا يدخل القرعات التالية حتى القرعة الختامية. تبقى الأسماء مخفية حتى تبدأ العجلة بالدوران، ويكون السحب الساعة ${esc(hm12(S.settings.drawAt||'23:00'))}.</p>`;
     if(local)h+=`<p class="small dl-sec">تُجرى القرعة من جهاز المشرفين، وتُعلن النتيجة هنا.</p>`;
     else if(!open){h+=`<p class="cd-l">موعد القرعة بعد</p><div class="cd auto-cd" data-t="${rv}" data-k="rv">${cdText(rv)}</div>`;if(dev&&adm)h+=`<p class="small">للمشرفين فقط — الداخلون حتى الآن: <b>${AR(list.length)}</b></p>`}
     else{h+=`<p class="cd-l">السحب بعد</p><div class="cd auto-cd" data-t="${drawAt(t)}">${cdText(drawAt(t))}</div>`;h+=list.length?`<h4 class="ent-h">✨ عدد الداخلين في قرعة الليلة: ${AR(list.length)}</h4><p class="small muted">تبقى الأسماء مخفية، ولا يظهر أي اسم إلا مع بدء دوران العجلة.</p>`:`<p class="small muted">${E||dev?'لا توجد داخلون في قرعة الليلة.':'جارٍ تحميل أسماء الداخلين…'}</p>`}
@@ -504,7 +504,7 @@ R.lottery=window.rLottery;
 Object.assign(ACT,{'ds-ns-file':()=>{const i=$('dl-ns-file');if(!i)return;i.onchange=async()=>{const f=i.files&&i.files[0];i.value='';if(!f)return;if(f.size>12*1024*1024)return toast('الملف أكبر من الحد (١٢ ميغا)');try{await nsSave(f);toast('حُفظ النشيد، سيُشغَّل في الحفل القادم')}catch(e){toast('تعذّر حفظ النشيد')}};i.click()},
   'ds-ns-reset':async()=>{try{await nsReset();toast('عاد نشيد الحفل الافتراضي')}catch(e){toast('تعذّر الاستعادة')}},
   'ds-wait':waitRoom,'fd-run':()=>fdRun(false),'fd-run-proj':()=>fdRun(true),'cd-run':()=>cdRun(false),'cd-run-proj':()=>cdRun(true),'ds-proj-manual':()=>runDraw('daily',($('dq')||{}).value,{proj:true}),
-  'ds-replay':b=>{const v=viewById(b.dataset.id);v&&!UI&&playView(v,{})},'ds-replay-proj':b=>{const v=viewById(b.dataset.id);v&&!UI&&playView(v,{proj:true})},
+  'ds-replay':b=>{const v=viewById(b.dataset.id);v&&!UI&&playView(v,{autoStart:1200})}   /* t23u */,'ds-replay-proj':b=>{const v=viewById(b.dataset.id);v&&!UI&&playView(v,{proj:true})},
   'ds-verify':b=>{const v=viewById(b.dataset.id),ok=v&&v.verify();toast(ok===null||ok===undefined?'لا تتوفر بيانات كافية للتحقق':ok?'✅ القرعة سليمة: النتيجة مطابقة للبذرة والقائمة':'❌ عدم تطابق!')},
   'gold-last':()=>{const v=latestView();v&&!UI&&playView(v,{})},
   'td-gender':b=>{const u=me();if(u){u.gender=b.dataset.g==='f'?'f':'m';saveNow();toast('تم الحفظ، شكرًا');R.question()}}});
