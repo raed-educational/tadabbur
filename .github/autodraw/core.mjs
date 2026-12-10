@@ -15,9 +15,13 @@ export const epochDay=d=>{const [y,m,x]=d.split('-').map(Number);return Math.flo
 export const riyadhDate=(ms=Date.now())=>new Date(ms+3*36e5).toISOString().slice(0,10);
 export const at=(d,hm)=>{const [y,m,x]=d.split('-').map(Number),[H,M]=hm.split(':').map(Number);return Date.UTC(y,m-1,x,H,M)-3*36e5};
 /* rows: [{uid,name,slot,a}] keysBySlot: {1:key,2:key} prevWinners: Set('fb:uid') names: {uid:displayName}
-   entry = correct in question 1 OR 2 (one entry per person); previous daily winners of this env are excluded (no repeat until the end of the season) */
+   entry = correct in question 1 OR 2 (one entry per person) until 2026-12-10; from 2026-12-11 correct in ALL of the day's questions (both, or the single one); previous daily winners of this env are excluded (no repeat until the end of the season) */
 export function buildList({date,rows,keysBySlot,prevWinners,names,k=4}){const per={};
-  for(const r of rows){const key='fb:'+r.uid;const p=per[key]||(per[key]={name:(names&&names[r.uid])||r.name||'مشارك',ok:false});if(grade(keysBySlot[+r.slot],r.a)===true)p.ok=true}
+  const both=String(date)>='2026-12-11';   /* t23u: من التجربة ٣ (2026-12-11) ورمضان — لا يدخل إلا من أجاب كل أسئلة اليوم صحيحة (الليالي ١–٢ كما نُشرت) */
+  const slots=Object.keys(keysBySlot).map(Number).filter(sl=>keysBySlot[sl]);
+  for(const r of rows){const key='fb:'+r.uid;const p=per[key]||(per[key]={name:(names&&names[r.uid])||r.name||'مشارك',ok:false,okSlots:new Set()});const sl=+r.slot;
+    if(grade(keysBySlot[sl],r.a)===true){p.ok=true;p.okSlots.add(sl)}}
+  if(both)Object.values(per).forEach(p=>{p.ok=slots.length>0&&slots.every(sl=>p.okSlots.has(sl))});
   const base=Object.keys(per).filter(x=>per[x].ok).sort();const list=base.filter(x=>!prevWinners.has(x));
   const nm={};list.forEach(x=>nm[x]=String(per[x].name).slice(0,60));const s=seedOf(date,list);
   return{payload:{v:1,list,names:nm,seed:s.seed,hash:s.lh,k:Math.min(k,Math.max(list.length,1)),date,excl:base.length-list.length,src:'auto'},winners:pickWinners(list,s.seed,Math.min(k,list.length)),base}}
