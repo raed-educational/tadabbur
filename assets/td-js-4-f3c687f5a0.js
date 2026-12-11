@@ -152,7 +152,7 @@ function viewById(id){const d=S.draws.find(x=>x.id===id);if(d)return viewLocal(d
 function pickIdx(list,seed,k){const pool=list.slice(),o=[];for(let i=0;i<k&&pool.length;i++){const x=Number(BigInt('0x'+sha256(seed+':'+i))%BigInt(pool.length));o.push({i:x,of:pool.length});pool.splice(x,1)}return o}
 function whyText(v){const t=whyText0(v);return t&&v&&v.draw&&v.draw.gold?t+' (سؤال ذهبي ✦: أُدخل كل مشارك مرتين في القائمة)':t}
 function whyText0(v){if(!v.list||!v.list.length||!v.seed)return'';try{const p=pickIdx(v.list,v.seed,v.wkeys.length||1)[0];
-  return `رُتّبت أسماء المؤهلين ترتيبًا ثابتًا (${AR(p.of)} ${p.of>10?'اسمًا':'أسماء'})، ثم حُسب رقم من البذرة بخوارزمية SHA-256 فكان الناتج ${AR(p.i)}، فوقع الاختيار على صاحب الترتيب ${AR(p.i+1)} في القائمة${v.wkeys.length>1?' (للفائز الأول)':''}. أي جهاز يملك القائمة نفسها يصل إلى النتيجة نفسها، ولا يمكن تغييرها بعد السحب.`}catch(e){return''}}
+  return''}catch(e){return''}}
 const qTitle=v=>{const q=v.qid&&qById(v.qid);return q?((q.day>=1&&q.day<=30)?'اليوم '+tdRamOrd(q.day)+' — ':'')+(q.ref||q.text||'').slice(0,60):(v.title||'').replace(/^قرعة\s*/,'')};
 const whenTxt=at=>greg.format(new Date(at))+' • '+fmtTime(at);
 const logos=()=>$$('.logos-row img').slice(0,2).map(i=>i.src);
@@ -177,7 +177,7 @@ function buildUI(cfg){const root=document.createElement('div');root.id='dshow';r
    <section class="ph ph-reel"><div class="ds-rhead"><p class="ds-rk">بسم الله</p><p class="ds-prog" hidden></p>${cfg.dayLine?`<p class="ds-day">${esc(cfg.dayLine)}</p>`:''}</div><div class="ds-rwrap"><div class="ds-spot"></div><div class="ds-wheelbox"><canvas class="ds-wheel"></canvas></div><div class="ds-wr" aria-live="off"><i class="p"></i><b></b><i class="n"></i></div><div class="ds-hold"><p class="ds-hk">وقع الاختيار على</p><h2 class="ds-hn"></h2></div></div><div class="ds-picked"></div><div class="ds-gbar"><p>اختر صيغة التهنئة</p><div><button type="button" data-g="m">الفائز</button><button type="button" data-g="f">الفائزة</button><button type="button" data-g="n">الفائز/ة</button></div></div></section>
    <section class="ph ph-card"><div class="ds-card"><div class="ds-logos">${L.map(s=>`<img src="${s}" alt="">`).join('')}</div><div class="ds-orn">۞</div><p class="ds-day" hidden></p><p class="ds-cong"></p><p class="ds-for"></p><h2 class="ds-win"></h2><ul class="ds-more" hidden></ul><div class="ds-meta"></div><p class="ds-foot">مسابقة تدبّر — الموسم الثامن ١٤٤٨هـ • قبيلة بني غنمي</p>
      <div class="ds-act"><button type="button" class="gold" data-t="fs">⛶ ملء الشاشة</button><button type="button" class="gold" data-t="cert" hidden>🎓 شهادة الشكر</button><button type="button" data-t="log">📜 سجل القرعات</button><button type="button" data-t="x">✕ إغلاق</button></div>
-     <details class="ds-proof"><summary>🔐 كيف اختير الفائز؟ إثبات العدالة</summary><p class="ds-why"></p><p class="hash"></p><button type="button" data-t="verify">تحقق الآن</button> <span class="ds-vr"></span></details></div></section>
+     <details class="ds-proof"><summary>🔐 كيف اختير الفائز؟ إثبات العدالة</summary><p class="hash"></p><button type="button" data-t="verify">تحقق الآن</button> <span class="ds-vr"></span></details></div></section>
   </div>`;
   const q=s=>root.querySelector(s),qa=s=>Array.from(root.querySelectorAll(s));
   return{root,q,qa,dead:false,cfg,fx:null,wake:null,closed:null,_close:null,timers:[],maxw:MAXW}}
@@ -259,7 +259,6 @@ function fillCard(ui,v){const g=gOf(v.wkeys[0],v.draw),K=v.wkeys.length;
   {const cb=ui.q('[data-t=cert]');if(cb)cb.hidden=!(K===1&&window.tdCanCert&&tdCanCert(v,0))}
   ui.root.dataset.k=K;
   ui.q('.ds-meta').innerHTML=`${v.draw&&v.draw.gold?'<span class="ds-goldtag">✦ سؤال ذهبي — إدخالان لكل مشارك</span>':''}<span>🕒 ${esc(whenTxt(v.at))}</span><span>❓ ${esc(qTitle(v))}</span><span>👥 ${AR(v.n)} داخلين</span>`;
-  ui.q('.ds-why').textContent=whyText(v)||'يُحسب الفائز رياضيًا من البذرة المنشورة أدناه.';
   ui.q('.ds-proof .hash').innerHTML=`hash: ${esc(v.hash||'')}<br>seed: ${esc(v.seed||'')}`}
 
 /* ───── العجلة الدائرية (Canvas): تدور بتسارع، ثم تبطّأ ببطء تشويقي وتستقر على الفائز ───── */
@@ -629,25 +628,25 @@ function chips(list,max){return list.length?`<div class="chips ent">${list.slice
 window.autoCardHTML=function(){const t=nextAuto(),v=latestView(),adm=isAdm(),n=now(),dev=isAdmDev(),canD=adm&&can('draw'),local=!hasSB()&&!dev;
   let h='<div class="card center auto-card dl-hero"><h3 style="margin-top:0">🌙 قرعة الساعة ١١ مساءً</h3>';
   if(t){const rv=revealAt(t),E=ENT[qDate(t)],open=n>=rv,list=!local&&(open||dev)?autoList(t):[];
-    h+=`<p class="muted small">كل من يجيب إجابة صحيحة في سؤال اليوم يدخل القرعة تلقائيًا، ويُسحب <b>${AR(window.tdNightly?tdNightly():4)}</b> فائزين كل ليلة. من فاز مرة لا يدخل القرعات التالية حتى القرعة الختامية. تبقى الأسماء مخفية حتى تبدأ العجلة بالدوران، ويكون السحب الساعة ${esc(hm12(S.settings.drawAt||'23:00'))}.</p>`;
-    if(local)h+=`<p class="small dl-sec">تُجرى القرعة من جهاز المشرفين، وتُعلن النتيجة هنا.</p>`;
+    h+=`<p class="muted small">كل من يجيب إجابة صحيحة في سؤال اليوم يدخل القرعة تلقائيًا، ويُسحب <b>${AR(window.tdNightly?tdNightly():4)}</b> فائزين كل ليلة.<br>وكل من أجاب وشارك في الشهر كامل يدخل في السحب النهائي.<br>تجري القرعة الساعة ١١ مساءً وتعلن النتائج هنا.</p>`;
+    if(local)h+=`<p class="small dl-sec"></p>`;
     else if(!open){h+=`<p class="cd-l">موعد القرعة بعد</p><div class="cd auto-cd" data-t="${rv}" data-k="rv">${cdText(rv)}</div>`;if(dev&&adm)h+=`<p class="small">للمشرفين فقط — الداخلون حتى الآن: <b>${AR(list.length)}</b></p>`}
     else{h+=`<p class="cd-l">السحب بعد</p><div class="cd auto-cd" data-t="${drawAt(t)}">${cdText(drawAt(t))}</div>`;h+=list.length?`<h4 class="ent-h">✨ عدد الداخلين في قرعة الليلة: ${AR(list.length)}</h4><p class="small muted">تبقى الأسماء مخفية، ولا يظهر أي اسم إلا مع بدء دوران العجلة.</p>`:`<p class="small muted">${E||dev?'لا توجد داخلون في قرعة الليلة.':'جارٍ تحميل أسماء الداخلين…'}</p>`}
     if(canD&&(open||dev))h+=`<div class="row noprint"><button class="btn sm gold" data-act="ds-wait">🖥️ وضع العرض على الشاشة</button></div>`}
   else h+='<p class="muted">لا توجد قرعة مجدولة حاليًا.</p>';
   h+='<div class="nq-tools"><button type="button" class="btn sm gold" data-tdcall="nqDrawReminder">تذكير القرعة</button></div>';
-  if(v){const g=gOf(v.wkeys[0],v.draw),why=whyText(v);
+  if(v){const g=gOf(v.wkeys[0],v.draw);
     h+=`<div class="auto-last dl-last"><p class="small muted">آخر قرعة: ${esc(v.title)} • من بين ${AR(v.n)} إجابة صحيحة</p><p class="dl-lab">${v.wnames.length>1?'الفائزون بقرعة الليلة':GL[g].w+' بقرعة الليلة'}</p>${v.wnames.length>1?`<ol class="dl-wl">${(()=>{const T=tdTitles(v.draw,v.wnames.length);return v.wnames.map((n,i)=>`<li><small class="dl-pz">${esc(T[i])}</small>${esc(n)}</li>`).join('')})()}</ol>`:`<div class="winner big">${esc(v.wnames[0])}</div>`}
     <div class="row"><button class="btn sm gold" data-act="ds-replay" data-id="${esc(v.id)}">▶ شاهد حفل القرعة</button>${canD?`<button class="btn sm sec" data-act="ds-replay-proj" data-id="${esc(v.id)}">🖥️ عرض على الشاشة</button>`:''}${window.tdCanCert&&window.tdCanCert(v,0)?`<button class="btn sm gold" data-act="td-cert" data-id="${esc(v.id)}" data-w="0">🎓 شهادة شكر وتقدير</button>`:''}</div>
-    <details><summary>🔐 كيف اختير الفائز؟ إثبات العدالة</summary>${why?`<p class="small">${esc(why)}</p>`:''}<p class="hash">date: ${esc(v.draw.date||'')}<br>list-hash: ${esc(v.hash||'')}<br>seed: ${esc(v.seed||'')}</p><button class="btn sm sec" data-act="ds-verify" data-id="${esc(v.id)}">تحقق الآن</button></details></div>`}
+    <details><summary>🔐 كيف اختير الفائز؟ إثبات العدالة</summary><p class="hash">date: ${esc(v.draw.date||'')}<br>list-hash: ${esc(v.hash||'')}<br>seed: ${esc(v.seed||'')}</p><button class="btn sm sec" data-act="ds-verify" data-id="${esc(v.id)}">تحقق الآن</button></details></div>`}
   return h+'</div>'};
 const tdTitles=(d,n)=>window.tdTitles?window.tdTitles(d,n):((d&&d.titles)||[]);
-function logItem(v,adm){const g=gOf(v.wkeys[0],v.draw),nm=adm&&v.draw&&v.draw.winners?v.draw.winners.map(w=>fullName(w)):v.wnames,why=whyText(v),D=v.draw||{},T=tdTitles(D,v.wkeys.length);
+function logItem(v,adm){const g=gOf(v.wkeys[0],v.draw),nm=adm&&v.draw&&v.draw.winners?v.draw.winners.map(w=>fullName(w)):v.wnames,D=v.draw||{},T=tdTitles(D,v.wkeys.length);
   const bd=D.trial?'تجربة — قرعة الليلة':v.auto?'قرعة الليلة':D.kind==='final'?'القرعة الختامية':D.special?'قرعة خاصة':'قرعة يدوية';
   const day=D.trial?trialDrawLine(D):tdDrawDay(v.qid&&qById(v.qid));const exN=Array.isArray(D.excl)?D.excl.length:null;
   return `<div class="dl-item ${D.kind==='final'?'dl-final':D.special?'dl-special':''}"><div class="dl-top"><span class="dl-bd">${bd}</span><span>${esc(whenTxt(v.at))}</span></div>${day&&D.kind!=='final'?`<p class="ds-day dl-day">${esc(day)}</p>`:''}<p class="dl-lab">${v.wkeys.length>1?'الفائزون':GL[g].w}</p>${nm.map((x,i)=>`<div class="dl-w">${T[i]&&v.wkeys.length>1?`<small class="dl-pz">${esc(T[i])}</small>`:''}${esc(x)}</div>`).join('')}
   <div class="dl-m"><span>${D.kind==='final'||D.special?'🎯 '+esc((window.tdPools||{})[D.kind]||''):'❓ '+esc(D.trial?trialDrawLine(D):qTitle(v))}</span><span>👥 ${AR(v.n)} مؤهلين</span>${exN!=null?`<span>🚫 ${AR(exN)} مستبعدين لفوزهم سابقًا</span>`:''}</div>
-  ${D.rule?`<p class="dl-rule small">📋 القاعدة: ${esc(D.rule)}</p>`:''}${D.pool?`<p class="dl-rule small">🏆 تفصيل المؤهلين: ${AR(D.pool.correct)} أجابوا صح ولو مرة • ${AR(D.pool.streak)} أجابوا ${AR(D.pool.days)} يومًا متواصلة (منهم ${AR(D.pool.streakOnly)} بلا إجابة صحيحة) • ${AR(D.pool.prev)} فائزون سابقون</p>`:''}${why?`<p class="dl-why small muted">${esc(why)}</p>`:''}
+  ${D.pool?`<p class="dl-rule small">🏆 تفصيل المؤهلين: ${AR(D.pool.correct)} أجابوا صح ولو مرة • ${AR(D.pool.streak)} أجابوا ${AR(D.pool.days)} يومًا متواصلة (منهم ${AR(D.pool.streakOnly)} بلا إجابة صحيحة) • ${AR(D.pool.prev)} فائزون سابقون</p>`:''}
   <div class="row"><button class="btn sm gold" data-act="ds-replay" data-id="${esc(v.id)}">▶ إعادة الحفل</button>${v.wkeys.map((k,i)=>window.tdCanCert&&tdCanCert(v,i)?`<button class="btn sm sec" data-act="td-cert" data-id="${esc(v.id)}" data-w="${i}">🎓 شهادة${v.wkeys.length>1?' '+AR(i+1):''}</button>`:'').join('')}</div>
   <details><summary>🔐 إثبات العدالة</summary><p class="hash">${D.date?'date: '+esc(D.date)+'<br>':''}${v.auto?'list-hash':'hash'}: ${esc(v.hash||'')}<br>seed: ${esc(v.seed||'')}<br>pool: ${AR(v.n)}${exN!=null?' • excluded: '+AR(exN):''} • winners: ${AR(v.wkeys.length)}</p>${adm&&exN?`<p class="small muted">المستبعدون لفوزهم سابقًا: ${D.excl.map(x=>esc(pub(x))).join('، ')}</p>`:''}<button class="btn sm sec" data-act="ds-verify" data-id="${esc(v.id)}">تحقق الآن</button></details></div>`}
 function finalCardHTML(){const f=tdFinalPool(),last=tdIsLastDay();
