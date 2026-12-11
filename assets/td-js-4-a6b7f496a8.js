@@ -274,7 +274,7 @@ function showPoolCount(ui,total){try{const head=ui.q('.ph-reel .ds-rhead');if(!h
   else if(el)el.remove()}catch(e){}}
 function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function rimName(n){n=String(n||'').replace(/\s+/g,' ').trim();if(!n)return '';const p=n.split(' ');if(p.length<=2)return n;const part=w=>/^(بن|بنت|ابن|ابنة|إبن|إبنة)$/.test(w);const first=p[0];let i=p.length-1;while(i>0&&part(p[i]))i--;let fam=p[i];if(i>0&&p[i-1]==='آل')fam='آل '+fam;return fam&&fam!==first?first+' '+fam:first}
-function renderWheel(names,R,dpr,night){
+function renderWheel(names,R,dpr,night,pEnd){
   const D=Math.ceil(2*R*dpr),cv=document.createElement('canvas');cv.width=cv.height=D;const x=cv.getContext('2d');x.scale(dpr,dpr);x.translate(R,R);
   const N=names.length,seg=Math.PI*2/N,rIn=R*.2,rOut=R*.925,TAU=Math.PI*2;
   const pal=night?['#0e224e','#173e78']:['#125e7a','#1b86a4'];
@@ -285,7 +285,7 @@ function renderWheel(names,R,dpr,night){
   for(let j=0;j<N;j++){const a=j*seg-Math.PI/2+seg/2;x.beginPath();x.moveTo(Math.cos(a)*rIn,Math.sin(a)*rIn);x.lineTo(Math.cos(a)*rOut,Math.sin(a)*rOut);x.stroke()}
   const lab=[];for(let jj=0;jj<N;jj++){const label=String(names[jj]||'').replace(/\s+/g,' ').trim();   /* الاسم كاملًا (الرباعي) كما سُجّل */if(label&&label!=='✦')lab.push({a:jj*seg-Math.PI/2,label,j:jj})}
   if(N>LABEL_LIVE_MAX&&!RADIAL_ALL)bakeLabels(x,lab,N,seg,rIn,rOut,R);
-  if(RADIAL_ALL&&lab.length)cv.rl=buildRadialLayer(lab,N,seg,rOut,R,dpr);
+  if(RADIAL_ALL&&lab.length)cv.rl=buildRadialLayer(lab,N,seg,rOut,R,dpr,pEnd);
   const rg=x.createLinearGradient(-R,-R,R,R);[[0,'#fff6d5'],[.28,'#e7c873'],[.5,'#9a7620'],[.72,'#f6e7b8'],[1,'#b8912a']].forEach(([o,c])=>rg.addColorStop(o,c));
   x.beginPath();x.arc(0,0,R,0,TAU);x.arc(0,0,rOut,0,TAU,true);x.fillStyle=rg;x.fill('evenodd');
   x.strokeStyle='rgba(60,40,5,.55)';x.lineWidth=Math.max(.5,R*.004);x.beginPath();x.arc(0,0,rOut,0,TAU);x.stroke();x.beginPath();x.arc(0,0,R-x.lineWidth/2,0,TAU);x.stroke();
@@ -322,7 +322,7 @@ function bakeLabels(x,lab,N,seg,rIn,rOut,R){if(!lab.length)return;const rHub=R*.
    - النصف الأيمن من الشاشة: النص يدور مع شريحته كما هو (rotate(th))، طرفه الخارجي عند الحافة.
    - النصف الأيسر: يُقلب 180° (rotate(th+π)) ويُرسم بالمرآة على المحور حتى يبقى ممتدًا من المركز للحافة ولا يكون مقلوبًا رأسًا على عقب.
    - كل إطار: دورانان لطبقتين (قصّ مستطيل لكل نصف) + drawImage لكل منهما، بدل رسم النصوص. */
-function buildRadialLayer(lab,N,seg,rOut,R,dpr){
+function buildRadialLayer(lab,N,seg,rOut,R,dpr,pEnd){
   const rHub=R*.255,rA=rHub+R*.02,rB=rOut-R*.02,radial=rB-rA;
   const mc=lblMcx();
   const meas=(t,fs)=>{mc.font=`700 ${fs}px Amiri, "Noto Naskh Arabic", serif`;const m=mc.measureText(t);return m};
@@ -342,8 +342,18 @@ function buildRadialLayer(lab,N,seg,rOut,R,dpr){
     if(fs>=6){x.shadowColor='rgba(0,6,18,.9)';x.shadowBlur=Math.max(2,fs*.22)}
     if(fs>=4){x.strokeStyle='rgba(3,10,28,.92)';x.lineWidth=fs>=6?Math.max(2,fs*.16):Math.max(.6,fs*.14);x.strokeText(t,cx0,cy0)}
     x.shadowBlur=0;x.fillStyle='#fff7d6';x.fillText(t,cx0,cy0);
-    list.push({a:L.a,cv,wCss:cv.width/dpr,hCss:cv.height/dpr,halfW:w/2,rc:rB-w/2})}
-  return {list}}
+    list.push({a:L.a,cv,wCss:cv.width/dpr,hCss:cv.height/dpr,halfW:w/2,rc:rB-w/2})}  return {list,N}}
+/* t29: تُخبز الأسماء مرة واحدة لكل سحبة في صورة واحدة، واتجاه كل اسم يُحدَّد من موضعه النهائي عند الوقوف (اليسار مقلوب، والباقي لا)،
+   فتدور الأسماء مع العجلة كقطعة واحدة بلا أي انقلاب أثناء الدوران، وعند الوقوف تُقرأ كلها صحيحة كما في اللقطة الحالية */
+function bakeRadialFixed(rl,pEnd,R,dpr){const TAU=Math.PI*2,seg=TAU/Math.max(1,rl.N||rl.list.length);
+  const D=Math.ceil(2*R*dpr),c=document.createElement('canvas');c.width=c.height=D;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,R*dpr,R*dpr);
+  const rotEnd=(+pEnd||0)*seg;const flips=[];
+  for(const S of rl.list){const thEnd=S.a+rotEnd;const flip=Math.cos(thEnd)<-1e-6;flips.push(flip?1:0);
+    const ux=Math.cos(S.a),uy=Math.sin(S.a);
+    x.save();x.translate(ux*S.rc,uy*S.rc);x.rotate(flip?S.a+Math.PI:S.a);
+    x.drawImage(S.cv,-S.wCss/2,-S.hCss/2,S.wCss,S.hCss);x.restore()}
+  try{(window.tdRadialBakes=window.tdRadialBakes||[]).push({t:Math.round(performance.now()),N:rl.list.length,pEnd:+(+pEnd||0).toFixed(3),flips:flips.join('')})}catch(e){}
+  return c}
 function drawRadialLayer(cx,rl,rot){const TAU=Math.PI*2;
   for(const S of rl.list){const th=S.a+rot;let n=((th+Math.PI/2)%TAU+TAU)%TAU;const flip=Math.cos(th)<-1e-6;   /* النصف الأيسر فقط؛ الأعلى والأسفل (حدود النصفين) بلا قلب حتى لا ينقلب اسم الفائز تحت المؤشر */   /* النصف الأيسر من الشاشة */
     const ux=Math.cos(th),uy=Math.sin(th);
@@ -452,12 +462,12 @@ function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
   const sizeAll=()=>{const w=wrap.clientWidth,h=Math.min(ui.root.clientHeight*.88,proj?ui.root.clientHeight*.9:820);land=w>h*1.25&&w>700;wrap.classList.toggle('land',land);
     const readH=land?0:(proj?Math.min(128,h*.16):96);S=land?Math.max(240,Math.min(h-6,w*.62)):Math.max(240,Math.min(w,h-readH-6,proj?1100:560));
     box.style.setProperty('--S',S+'px');rd.style.setProperty('--rh',readH+'px');const dpr=Math.min(window.devicePixelRatio||1,2.5),pad=S*.075;R=S/2-pad;
-    cv.width=cv.height=Math.round(S*dpr);cx.setTransform(dpr,0,0,dpr,0,0);off=renderWheel(veil?blank:names,R,dpr,night);hub=renderHub(R,dpr,hubImg);hub.dpr=dpr;
+    cv.width=cv.height=Math.round(S*dpr);cx.setTransform(dpr,0,0,dpr,0,0);off=renderWheel(veil?blank:names,R,dpr,night,T);if(off.rl)off.rlBaked=bakeRadialFixed(off.rl,T,R,Math.min(window.devicePixelRatio||1,2.5));hub=renderHub(R,dpr,hubImg);hub.dpr=dpr;
     const rw=land?w-S-w*.05:w;ui.rmax=rw*.94;ui.rpx=land?Math.min(h*.08,42):(proj?Math.min(h*.055,52):30);draw(cur,0,0)};
   const draw=(p,tilt,glow)=>{cx.clearRect(0,0,S,S);cx.save();cx.translate(S/2,S/2);cx.rotate(p*segR);cx.drawImage(off,-R,-R,2*R,2*R);
     const idx=mod(-Math.round(p),N),a=idx*segR-Math.PI/2,rIn=R*.2,rOut=R*.925;cx.beginPath();cx.arc(0,0,rOut,a-segR/2,a+segR/2);cx.arc(0,0,rIn,a+segR/2,a-segR/2,true);cx.closePath();cx.fillStyle=`rgba(255,232,150,${(.26+glow*.4).toFixed(3)})`;cx.fill();cx.strokeStyle=`rgba(255,246,213,${(.55+glow*.45).toFixed(2)})`;cx.lineWidth=Math.max(.6,R*.004);cx.stroke();cx.restore();
     if(!veil&&off.lab&&off.geo.N<=LABEL_LIVE_MAX&&!RADIAL_ALL){cx.save();cx.translate(S/2,S/2);drawLabels(cx,off,p,R);cx.restore()}
-    if(!veil&&RADIAL_ALL&&off.rl){cx.save();cx.translate(S/2,S/2);drawRadialLayer(cx,off.rl,p*segR);cx.restore()}
+    if(!veil&&RADIAL_ALL&&off.rlBaked){cx.save();cx.translate(S/2,S/2);cx.rotate(p*segR);cx.drawImage(off.rlBaked,-R,-R,2*R,2*R);cx.restore()}
     cx.drawImage(hub.cv,S/2-hub.c,S/2-hub.c,hub.cv.width/hub.dpr,hub.cv.height/hub.dpr);
     const pw=R*.15,L=S*.075*.95+R*.05;cx.save();cx.translate(S/2,S*.075*.3);cx.rotate(-tilt);cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=R*.05;cx.shadowOffsetY=R*.015;cx.beginPath();cx.moveTo(0,L);cx.lineTo(pw*.5,L*.46);cx.arc(0,L*.46,pw*.5,0,Math.PI,true);cx.closePath();const g=cx.createLinearGradient(-pw/2,0,pw/2,L);[[0,'#fff6d5'],[.5,'#e7c873'],[1,'#9a7620']].forEach(([o,c])=>g.addColorStop(o,c));cx.fillStyle=g;cx.fill();cx.shadowColor='transparent';cx.strokeStyle='rgba(70,48,6,.7)';cx.lineWidth=Math.max(.8,R*.006);cx.stroke();cx.beginPath();cx.arc(0,L*.46,pw*.17,0,Math.PI*2);cx.fillStyle='#7a5a12';cx.fill();cx.restore()};
 
