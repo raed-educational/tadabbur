@@ -221,6 +221,7 @@ async function play(cfg){
     if(!(v.names&&v.names.length))v.names=v.wnames.slice();
     const rm=reduced();
     /* ٢) العدّ التنازلي ٣-٢-١ — يبدأ فورًا */
+    lblPrewarm(ui,v);
     if(!rm){setPh(ui,'count');const cw=ui.q('.ds-cwrap'),cn=ui.q('.ds-cnum');
       for(const n of [3,2,1]){cn.textContent=AR(n);cw.classList.remove('run');void cw.offsetWidth;cw.classList.add('run');sCount(n);vib(n===1?[30,40,30]:25);await z(1200)}
       cw.classList.remove('run');cn.textContent=''}
@@ -283,7 +284,8 @@ function renderWheel(names,R,dpr,night){
   x.strokeStyle='rgba(231,200,115,.4)';x.lineWidth=Math.max(.35,R*.0016);
   for(let j=0;j<N;j++){const a=j*seg-Math.PI/2+seg/2;x.beginPath();x.moveTo(Math.cos(a)*rIn,Math.sin(a)*rIn);x.lineTo(Math.cos(a)*rOut,Math.sin(a)*rOut);x.stroke()}
   const lab=[];for(let jj=0;jj<N;jj++){const label=String(names[jj]||'').replace(/\s+/g,' ').trim();   /* الاسم كاملًا (الرباعي) كما سُجّل */if(label&&label!=='✦')lab.push({a:jj*seg-Math.PI/2,label,j:jj})}
-  if(N>LABEL_LIVE_MAX)bakeLabels(x,lab,N,seg,rIn,rOut,R);
+  if(N>LABEL_LIVE_MAX&&!RADIAL_ALL)bakeLabels(x,lab,N,seg,rIn,rOut,R);
+  if(RADIAL_ALL&&lab.length)cv.rl=buildRadialLayer(lab,N,seg,rOut,R,dpr);
   const rg=x.createLinearGradient(-R,-R,R,R);[[0,'#fff6d5'],[.28,'#e7c873'],[.5,'#9a7620'],[.72,'#f6e7b8'],[1,'#b8912a']].forEach(([o,c])=>rg.addColorStop(o,c));
   x.beginPath();x.arc(0,0,R,0,TAU);x.arc(0,0,rOut,0,TAU,true);x.fillStyle=rg;x.fill('evenodd');
   x.strokeStyle='rgba(60,40,5,.55)';x.lineWidth=Math.max(.5,R*.004);x.beginPath();x.arc(0,0,rOut,0,TAU);x.stroke();x.beginPath();x.arc(0,0,R-x.lineWidth/2,0,TAU);x.stroke();
@@ -294,7 +296,8 @@ function renderWheel(names,R,dpr,night){
    لكل اسم نجرب: سطر واحد أو سطران × اتجاه أفقي، ونختار الأكبر. */
 const LBLFONT='700 %spx Amiri, "Noto Naskh Arabic", serif';
 /* أسماء كثيرة (> LABEL_LIVE_MAX): تُرسم مرة واحدة داخل صورة العجلة باتجاه شعاعي (من الخارج للداخل) فتدور معها بلا أي حساب في كل إطار */
-const LABEL_LIVE_MAX=24;
+const LABEL_LIVE_MAX=0;   /* t28 radial all */
+const RADIAL_ALL=true;   /* t28: كل الأسماء شعاعية، مرسومة في طبقة أسماء منفصلة تدور مع العجلة وتنقلب في النصف الأيسر */
 function bakeLabels(x,lab,N,seg,rIn,rOut,R){if(!lab.length)return;const rHub=R*.255,rA=rHub+R*.02,rB=rOut-R*.02,radial=rB-rA;
   x.save();x.textBaseline='middle';x.textAlign='right';try{x.direction='rtl'}catch(e){}
   const meas=(t,fs)=>{x.font=`700 ${fs}px Amiri, "Noto Naskh Arabic", serif`;return x.measureText(t).width};
@@ -315,40 +318,124 @@ function bakeLabels(x,lab,N,seg,rIn,rOut,R){if(!lab.length)return;const rHub=R*.
     ls.forEach((t,k)=>{const y=(k-(ls.length-1)/2)*lh;if(fs>=4){x.strokeStyle='rgba(3,10,28,.9)';x.lineWidth=Math.max(.6,fs*.14);x.strokeText(t,rB,y)}x.fillStyle='#fff7d6';x.fillText(t,rB,y)});
     x.restore()}
   x.restore()}
-function drawLabels(cx,off,p,R){const G=off.geo,lab=off.lab;if(!G||!lab||!lab.length)return;const {N,seg,rOut}=G;
-  const rHub=R*.255,rA=rHub+R*.025,rB=rOut-R*.03;
+/* t28: طبقة أسماء شعاعية لكل الأعداد. كل اسم صورة صغيرة (sprite) بنمط أسماء الجوانب نفسه (ظل + حدّ داكن، Amiri 700، لون #fff7d6).
+   - النصف الأيمن من الشاشة: النص يدور مع شريحته كما هو (rotate(th))، طرفه الخارجي عند الحافة.
+   - النصف الأيسر: يُقلب 180° (rotate(th+π)) ويُرسم بالمرآة على المحور حتى يبقى ممتدًا من المركز للحافة ولا يكون مقلوبًا رأسًا على عقب.
+   - كل إطار: دورانان لطبقتين (قصّ مستطيل لكل نصف) + drawImage لكل منهما، بدل رسم النصوص. */
+function buildRadialLayer(lab,N,seg,rOut,R,dpr){
+  const rHub=R*.255,rA=rHub+R*.02,rB=rOut-R*.02,radial=rB-rA;
+  const mc=lblMcx();
+  const meas=(t,fs)=>{mc.font=`700 ${fs}px Amiri, "Noto Naskh Arabic", serif`;const m=mc.measureText(t);return m};
+  const list=[];
+  for(const L of lab){const t=L.label;let lo=.5,hi=R*.16;
+    for(let it=0;it<18;it++){const fs=(lo+hi)/2;const wmax=meas(t,fs).width;
+      const inner=rB-wmax;const thick=seg*Math.max(inner,rA)*.86;
+      if(wmax<=radial&&fs*1.12<=thick&&inner>=rA)lo=fs;else hi=fs}
+    const fs=lo;if(fs<1)continue;
+    const m=meas(t,fs),w=m.width,asc=m.actualBoundingBoxAscent>0?m.actualBoundingBoxAscent:fs*.8,dsc=m.actualBoundingBoxDescent>0?m.actualBoundingBoxDescent:fs*.3;
+    const pad=Math.ceil(Math.max(2,fs*.22)+Math.max(2,fs*.16)+2);
+    const cv=document.createElement('canvas');cv.width=Math.max(1,Math.ceil((w+2*pad)*dpr));cv.height=Math.max(1,Math.ceil((asc+dsc+2*pad)*dpr));
+    const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+    x.textBaseline='middle';x.textAlign='center';try{x.direction='rtl'}catch(e){}
+    x.font=`700 ${fs}px Amiri, "Noto Naskh Arabic", serif`;x.lineJoin='round';
+    const cx0=cv.width/dpr/2,cy0=cv.height/dpr/2;
+    if(fs>=6){x.shadowColor='rgba(0,6,18,.9)';x.shadowBlur=Math.max(2,fs*.22)}
+    if(fs>=4){x.strokeStyle='rgba(3,10,28,.92)';x.lineWidth=fs>=6?Math.max(2,fs*.16):Math.max(.6,fs*.14);x.strokeText(t,cx0,cy0)}
+    x.shadowBlur=0;x.fillStyle='#fff7d6';x.fillText(t,cx0,cy0);
+    list.push({a:L.a,cv,wCss:cv.width/dpr,hCss:cv.height/dpr,halfW:w/2,rc:rB-w/2})}
+  return {list}}
+function drawRadialLayer(cx,rl,rot){const TAU=Math.PI*2;
+  for(const S of rl.list){const th=S.a+rot;let n=((th+Math.PI/2)%TAU+TAU)%TAU;const flip=Math.cos(th)<-1e-6;   /* النصف الأيسر فقط؛ الأعلى والأسفل (حدود النصفين) بلا قلب حتى لا ينقلب اسم الفائز تحت المؤشر */   /* النصف الأيسر من الشاشة */
+    const ux=Math.cos(th),uy=Math.sin(th);
+    cx.save();cx.translate(ux*S.rc,uy*S.rc);cx.rotate(flip?th+Math.PI:th);
+    cx.drawImage(S.cv,-S.wCss/2,-S.hCss/2,S.wCss,S.hCss);cx.restore()}}
+/* t27: أسماء أفقية (N ≤ 24) — الشكل نفسه (أفقي معتدل، الاسم كاملًا في سطر واحد، يصغر حتى يتّسع):
+   - أحجام الخط تُقرَّب لشبكة 0.25px (عدد قليل من الخطوط المختلفة بدل مئات)
+   - جدول لكل اسم: حجم الخط ونصف القطر لكل زاوية (خطوة 0.5° من ربع دورة، بالتماثل)
+   - صورة صغيرة (sprite) لكل (اسم، حجم خط) تُرسم مرة واحدة
+   - كل ذلك يُجهَّز مسبقًا أثناء العدّ التنازلي ولحظة ما قبل الدوران على دفعات قصيرة لكل إطار
+   - أثناء الدوران: بحث في الجدول + drawImage فقط، بلا measureText ولا ضبط خط. إن لم يكتمل التجهيز نستخدم ما جُهّز ولا نقيس أثناء الدوران */
+const LBL_FX=[0,1,1,1,0,-1,-1,-1],LBL_FY=[-1,-1,0,1,1,1,0,-1];
+const LBL_BSTEP=.25,LBL_K=180;
+const LBLW={cache:new Map(),queue:[],running:false,cx:null};
+function lblMcx(){if(!LBLW.cx)LBLW.cx=document.createElement('canvas').getContext('2d');return LBLW.cx}
+function lblGeo(N,R){const seg=Math.PI*2/N,rOut=R*.925,rHub=R*.255,rA=rHub+R*.025,rB=rOut-R*.03;
   const cap=R*(N<=1?.30:N<=2?.26:N<=4?.21:N<=6?.18:N<=9?.155:N<=12?.135:N<=16?.115:N<=24?.095:.08);
-  cx.save();cx.textAlign='center';cx.textBaseline='middle';try{cx.direction='rtl'}catch(e){}
-  const meas=(t,fs)=>{cx.font=LBLFONT.replace('%s',fs.toFixed(2));const m=cx.measureText(t);const asc=m.actualBoundingBoxAscent,dsc=m.actualBoundingBoxDescent;return{w:m.width,asc:asc>0?asc:fs*.8,dsc:dsc>0?dsc:fs*.3}};
-  const inside=(px,py,th)=>{const d=Math.hypot(px,py);if(d>rB||d<rA)return false;let a=Math.atan2(py,px)-th;a=Math.atan2(Math.sin(a),Math.cos(a));return Math.abs(a)<=seg/2*.94};
-  for(const L of lab){const th=L.a+p*seg;const variants=[[L.label]];   /* t24u: الاسم كاملًا على سطر واحد فقط */
-    let best={fs:0};
-    for(const ls of variants){for(let ri=0;ri<=10;ri++){const rr=rA+(rB-rA)*(.18+.82*ri/10);
-      // أكبر خط بحيث صندوق النص الأفقي (حول المركز على نصف القطر rr) داخل القطاع
-      let lo=.4,hi=cap;
-      for(let it=0;it<16;it++){const fs=(lo+hi)/2;let W=0,asc=0,dsc=0;const ms=ls.map(t=>meas(t,fs));ms.forEach(m=>{W=Math.max(W,m.w);asc=Math.max(asc,m.asc);dsc=Math.max(dsc,m.dsc)});
-        const lh=(asc+dsc)*1.18,H=lh*ls.length-(lh-(asc+dsc));const hw=W/2*1.04,hh=H/2*1.06;
-        const cxp=Math.cos(th)*rr,cyp=Math.sin(th)*rr;let ok=true;
-        for(let k=0;k<8&&ok;k++){const fx=[0,1,1,1,0,-1,-1,-1][k],fy=[-1,-1,0,1,1,1,0,-1][k];if(!inside(cxp+fx*hw,cyp+fy*hh,th))ok=false}
-        if(ok)lo=fs;else hi=fs}
-      if(lo>best.fs)best={fs:lo,ls,rr}}}
-    if(!best.ls)continue;
-    const fs=best.fs,ls=best.ls,rr=best.rr;cx.save();cx.translate(Math.cos(th)*rr,Math.sin(th)*rr);
-    cx.font=LBLFONT.replace('%s',fs.toFixed(2));cx.lineJoin='round';
-    const m0=meas(ls[0],fs),lh=(m0.asc+m0.dsc)*1.18;
-    ls.forEach((t,k)=>{const y=(k-(ls.length-1)/2)*lh+(m0.asc-m0.dsc)/2;
-      cx.shadowColor='rgba(0,6,18,.9)';cx.shadowBlur=Math.max(2,fs*.22);
-      cx.strokeStyle='rgba(3,10,28,.92)';cx.lineWidth=Math.max(2,fs*.16);cx.strokeText(t,0,y);
-      cx.shadowBlur=0;cx.fillStyle='#fff7d6';cx.fillText(t,0,y)});
-    cx.restore()}
-  cx.restore()}
-
+  return {N,seg,rA,rB,cap,cosH:Math.cos(seg/2*.94)}}
+function lblEntry(label,G,dpr){const key=label+'|'+G.N+'|'+G.rA.toFixed(3)+'|'+G.rB.toFixed(3)+'|'+G.cap.toFixed(3)+'|'+dpr;let E=LBLW.cache.get(key);
+  if(!E){E={key,label,G,dpr,mc:new Map(),fsT:new Float32Array(LBL_K+1),riT:new Uint8Array(LBL_K+1),done:0,sprites:new Map(),sprQ:[],sprDone:false,queued:false};LBLW.cache.set(key,E);
+    if(LBLW.cache.size>400){const k0=LBLW.cache.keys().next().value;LBLW.cache.delete(k0)}}
+  return E}
+function lblMeas(E,fs){const k=(Math.round(fs/LBL_BSTEP)*LBL_BSTEP).toFixed(2);let v=E.mc.get(k);
+  if(!v){const cx=lblMcx();cx.font=LBLFONT.replace('%s',k);const m=cx.measureText(E.label);const asc=m.actualBoundingBoxAscent,dsc=m.actualBoundingBoxDescent;v={w:m.width,asc:asc>0?asc:fs*.8,dsc:dsc>0?dsc:fs*.3};E.mc.set(k,v)}
+  return v}
+function lblFitAt(E,th){const {rA,rB,cap,cosH}=E.G;let bestFs=0,bestRi=0;const ct=Math.cos(th),st=Math.sin(th);
+  for(let ri=0;ri<=10;ri++){const rr=rA+(rB-rA)*(.18+.82*ri/10);let lo=.4,hi=cap;const cxp=ct*rr,cyp=st*rr;
+    for(let it=0;it<16;it++){const fs=(lo+hi)/2;const m=lblMeas(E,fs);const H=(m.asc+m.dsc)*1.18;const hw=m.w/2*1.04,hh=H/2*1.06;let ok=true;
+      for(let k=0;k<8;k++){const px=cxp+LBL_FX[k]*hw,py=cyp+LBL_FY[k]*hh;const d2=px*px+py*py;if(d2>rB*rB||d2<rA*rA){ok=false;break}if(px*ct+py*st<cosH*Math.sqrt(d2)){ok=false;break}}
+      if(ok)lo=fs;else hi=fs}
+    if(lo>bestFs){bestFs=lo;bestRi=ri}}
+  return {fs:bestFs,ri:bestRi}}
+function lblBucketKey(fs){return (Math.round(fs/LBL_BSTEP)*LBL_BSTEP).toFixed(2)}
+function lblMakeSprite(E,key){if(E.sprites.has(key))return E.sprites.get(key);const fs=parseFloat(key),dpr=E.dpr;
+  const cv=document.createElement('canvas');const x=cv.getContext('2d');
+  let m=E.mc.get(key);if(!m){x.font=LBLFONT.replace('%s',key);const q=x.measureText(E.label);const asc=q.actualBoundingBoxAscent,dsc=q.actualBoundingBoxDescent;m={w:q.width,asc:asc>0?asc:fs*.8,dsc:dsc>0?dsc:fs*.3};E.mc.set(key,m)}
+  const lh=(m.asc+m.dsc)*1.18,y=(m.asc-m.dsc)/2;
+  const pad=Math.ceil(Math.max(2,fs*.22)*2+Math.max(2,fs*.16)+3);
+  const wCss=Math.ceil(m.w)+2*pad,hCss=Math.ceil(Math.max(lh,m.asc+m.dsc)+Math.abs(y)*2)+2*pad;
+  cv.width=Math.max(1,Math.round(wCss*dpr));cv.height=Math.max(1,Math.round(hCss*dpr));
+  const ox=cv.width/2,oy=cv.height/2;
+  x.setTransform(dpr,0,0,dpr,ox,oy);
+  x.textAlign='center';x.textBaseline='middle';try{x.direction='rtl'}catch(e){}
+  x.font=LBLFONT.replace('%s',key);x.lineJoin='round';
+  x.shadowColor='rgba(0,6,18,.9)';x.shadowBlur=Math.max(2,fs*.22);
+  x.strokeStyle='rgba(3,10,28,.92)';x.lineWidth=Math.max(2,fs*.16);x.strokeText(E.label,0,y);
+  x.shadowBlur=0;x.fillStyle='#fff7d6';x.fillText(E.label,0,y);
+  const sp={cv,ox,oy};E.sprites.set(key,sp);return sp}
+/* خطوة تجهيز واحدة: إما عينة زاوية أو صورة. ترجع true إذا انتهى هذا الاسم */
+function lblWarmStep(E){
+  if(E.done<=LBL_K){const s=E.done;const b=lblFitAt(E,s/LBL_K*Math.PI/2);E.fsT[s]=b.fs;E.riT[s]=b.ri;E.done++;
+    if(E.done>LBL_K){const seen=new Set();for(let i=0;i<=LBL_K;i++){const k=lblBucketKey(E.fsT[i]);if(!seen.has(k)){seen.add(k);E.sprQ.push(k)}}
+      /* الأحجام الأكبر أولًا (الأكثر وضوحًا) */
+      E.sprQ.sort((a,c)=>parseFloat(c)-parseFloat(a))}
+    return false}
+  if(E.sprQ.length){lblMakeSprite(E,E.sprQ.shift());return false}
+  E.sprDone=true;return true}
+function lblWarmPump(){if(LBLW.spinning&&LBLW.queue.length){requestAnimationFrame(lblWarmPump);return}LBLW.running=false;const t0=performance.now();
+  while(LBLW.queue.length){const E=LBLW.queue[0];if(lblWarmStep(E)){LBLW.queue.shift();}if(performance.now()-t0>7)break}
+  if(LBLW.queue.length){LBLW.running=true;requestAnimationFrame(lblWarmPump)}}
+function lblWarmAdd(labels,N,R,dpr){if(N>LABEL_LIVE_MAX||N<1)return;const G=lblGeo(N,R);
+  for(const raw of labels){const label=String(raw||'').replace(/\s+/g,' ').trim();if(!label||label==='✦')continue;const E=lblEntry(label,G,dpr);
+    if(!E.sprDone&&!E.queued){E.queued=true;LBLW.queue.push(E)}}
+  if(LBLW.queue.length&&!LBLW.running){LBLW.running=true;requestAnimationFrame(lblWarmPump)}}
+function lblFold(th){let a=th%(Math.PI*2);if(a<0)a+=Math.PI*2;a=a%Math.PI;if(a>Math.PI/2)a=Math.PI-a;return a}
+function drawLabels(cx,off,p,R){const G0=off.geo,lab=off.lab;if(!G0||!lab||!lab.length)return;const {N,seg}=G0;
+  const G=lblGeo(N,R);const {rA,rB}=G;
+  let LC=off.lc;if(!LC||LC.R!==R){LC=off.lc={R,dpr:Math.min(window.devicePixelRatio||1,2.5),list:lab.map(L=>lblEntry(L.label,G,Math.min(window.devicePixelRatio||1,2.5)))}}
+  const T=cx.getTransform(),dpr=LC.dpr;
+  for(let j=0;j<lab.length;j++){const L=lab[j],E=LC.list[j];const th=L.a+p*seg;
+    let fs,ri;
+    if(E.done>0){const x=lblFold(th)/(Math.PI/2)*LBL_K;let i=Math.round(x);if(i>=E.done)i=E.done-1;if(i>LBL_K)i=LBL_K;fs=E.fsT[i];ri=E.riT[i]}
+    else{/* لم يبدأ التجهيز: أكبر حجم متاح إن وُجد وإلا لا نرسم هذا الإطار (لا قياس أثناء الدوران) */
+      if(!E.sprites.size)continue;const k0=E.sprites.keys().next().value;fs=parseFloat(k0);ri=5}
+    if(!(fs>0))continue;
+    const rr=rA+(rB-rA)*(.18+.82*ri/10);
+    let sp=E.sprites.get(lblBucketKey(fs));
+    if(!sp){if(!E.sprites.size)continue;let bk=null,bd=1e9;for(const k of E.sprites.keys()){const d=Math.abs(parseFloat(k)-fs);if(d<bd){bd=d;bk=k}}sp=E.sprites.get(bk)}
+    const px=Math.round(Math.cos(th)*rr*dpr+T.e),py=Math.round(Math.sin(th)*rr*dpr+T.f);
+    cx.save();cx.setTransform(1,0,0,1,0,0);cx.drawImage(sp.cv,px-sp.ox,py-sp.oy);cx.restore()}}
 function renderHub(R,dpr,img){const r=R*.2+R*.04,D=Math.ceil(2*(r+R*.04)*dpr),cv=document.createElement('canvas');cv.width=cv.height=D;const x=cv.getContext('2d');x.scale(dpr,dpr);const c=r+R*.04;x.translate(c,c);
   x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=R*.07;x.beginPath();x.arc(0,0,r,0,Math.PI*2);const g=x.createLinearGradient(-r,-r,r,r);[[0,'#fff6d5'],[.4,'#e7c873'],[.7,'#a07a1e'],[1,'#f6e7b8']].forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fill();x.shadowBlur=0;
   const r2=r*.84,g2=x.createRadialGradient(0,-r2*.3,r2*.1,0,0,r2);g2.addColorStop(0,'#f8f3e4');g2.addColorStop(1,'#d9cfae');x.beginPath();x.arc(0,0,r2,0,Math.PI*2);x.fillStyle=g2;x.fill();
   if(img&&img.complete&&img.naturalWidth){x.save();x.beginPath();x.arc(0,0,r2*.92,0,Math.PI*2);x.clip();x.drawImage(img,-r2*.92,-r2*.92,r2*1.84,r2*1.84);x.restore()}else{x.fillStyle='#8a6a14';x.font=`700 ${r*1.1}px Amiri, serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('۞',0,0)}
   x.strokeStyle='rgba(90,64,8,.6)';x.lineWidth=R*.006;x.beginPath();x.arc(0,0,r2,0,Math.PI*2);x.stroke();return{cv,c}}
 let hubImg=null;
+/* t27: تجهيز مسبق لأسماء العجلة الأفقية (N ≤ 24) قبل بدء الدوران — يحسب نصف قطر العجلة كما يحسبه sizeAll */
+function lblPrewarm(ui,v){if(RADIAL_ALL)return;try{const wrap=ui.q('.ds-rwrap');if(!wrap||!v)return;const proj=ui.cfg&&ui.cfg.proj;
+  const w=wrap.clientWidth,h=Math.min(ui.root.clientHeight*.88,proj?ui.root.clientHeight*.9:820);const land=w>h*1.25&&w>700;
+  const readH=land?0:(proj?Math.min(128,h*.16):96);const S=land?Math.max(240,Math.min(h-6,w*.62)):Math.max(240,Math.min(w,h-readH-6,proj?1100:560));const R=S/2-S*.075;
+  const dpr=Math.min(window.devicePixelRatio||1,2.5);const K=(v.wkeys||v.wnames||[]).length||1;
+  for(let i=0;i<K;i++){const pool=wheelPool(v,i);const others=Array.from(new Set(pool.filter(n=>n!==v.wnames[i])));const N=others.length+1;lblWarmAdd(pool,N,R,dpr)}}catch(e){}}
 function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
   const wrap=ui.q('.ds-rwrap'),box=ui.q('.ds-wheelbox'),cv=ui.q('.ds-wheel'),cx=cv.getContext('2d'),rd=ui.q('.ds-wr'),rp=rd.querySelector('.p'),rb=rd.querySelector('b'),rn=rd.querySelector('.n');
   const proj=ui.cfg.proj,night=document.body.classList.contains('night');
@@ -369,9 +456,11 @@ function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
     const rw=land?w-S-w*.05:w;ui.rmax=rw*.94;ui.rpx=land?Math.min(h*.08,42):(proj?Math.min(h*.055,52):30);draw(cur,0,0)};
   const draw=(p,tilt,glow)=>{cx.clearRect(0,0,S,S);cx.save();cx.translate(S/2,S/2);cx.rotate(p*segR);cx.drawImage(off,-R,-R,2*R,2*R);
     const idx=mod(-Math.round(p),N),a=idx*segR-Math.PI/2,rIn=R*.2,rOut=R*.925;cx.beginPath();cx.arc(0,0,rOut,a-segR/2,a+segR/2);cx.arc(0,0,rIn,a+segR/2,a-segR/2,true);cx.closePath();cx.fillStyle=`rgba(255,232,150,${(.26+glow*.4).toFixed(3)})`;cx.fill();cx.strokeStyle=`rgba(255,246,213,${(.55+glow*.45).toFixed(2)})`;cx.lineWidth=Math.max(.6,R*.004);cx.stroke();cx.restore();
-    if(!veil&&off.lab&&off.geo.N<=LABEL_LIVE_MAX){cx.save();cx.translate(S/2,S/2);drawLabels(cx,off,p,R);cx.restore()}
+    if(!veil&&off.lab&&off.geo.N<=LABEL_LIVE_MAX&&!RADIAL_ALL){cx.save();cx.translate(S/2,S/2);drawLabels(cx,off,p,R);cx.restore()}
+    if(!veil&&RADIAL_ALL&&off.rl){cx.save();cx.translate(S/2,S/2);drawRadialLayer(cx,off.rl,p*segR);cx.restore()}
     cx.drawImage(hub.cv,S/2-hub.c,S/2-hub.c,hub.cv.width/hub.dpr,hub.cv.height/hub.dpr);
     const pw=R*.15,L=S*.075*.95+R*.05;cx.save();cx.translate(S/2,S*.075*.3);cx.rotate(-tilt);cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=R*.05;cx.shadowOffsetY=R*.015;cx.beginPath();cx.moveTo(0,L);cx.lineTo(pw*.5,L*.46);cx.arc(0,L*.46,pw*.5,0,Math.PI,true);cx.closePath();const g=cx.createLinearGradient(-pw/2,0,pw/2,L);[[0,'#fff6d5'],[.5,'#e7c873'],[1,'#9a7620']].forEach(([o,c])=>g.addColorStop(o,c));cx.fillStyle=g;cx.fill();cx.shadowColor='transparent';cx.strokeStyle='rgba(70,48,6,.7)';cx.lineWidth=Math.max(.8,R*.006);cx.stroke();cx.beginPath();cx.arc(0,L*.46,pw*.17,0,Math.PI*2);cx.fillStyle='#7a5a12';cx.fill();cx.restore()};
+
   const setRead=idx=>{if(veil){rp.textContent='';rn.textContent='';rb.textContent='بانتظار السحب…';rb.style.fontSize='';return}const f=n=>names[mod(n,N)];rp.textContent=f(idx+1);rn.textContent=f(idx-1);bigRead(rb,names[idx])};
   const bigRead=(el,nm)=>{el.textContent=nm;el.style.fontSize=Math.floor(fitPx(nm,ui.rmax||300,ui.rpx||30,15))+'px'};
   ui.sizeReel=sizeAll;ui.blankReel=()=>{veil=true;rd.classList.add('veil');sizeAll();setRead(0)};
@@ -382,14 +471,14 @@ function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
   /* لحظة ترقّب: العجلة مزخرفة بلا أسماء، ثم تظهر الأسماء مع أول حركة للدوران */
   let started=false;const go=()=>{if(ui.dead)return rej(DEAD);if(started)return;started=true;veil=false;rd.classList.remove('veil');sizeAll();setRead(mod(-0,N))};
   ui._ducked=0;let snapped=false,t0=null,lastC=null,lastP=0,lastT=0,lastIdx=-1,lastR=0,vel=0;
-  function frame(ts){if(ui.dead)return rej(DEAD);if(veil){draw(0,0,0);requestAnimationFrame(frame);return}if(t0==null)t0=ts;const t=(ts-t0)/1000,tt=Math.min(t,tEnd),p=pos(tt),c=Math.round(p);cur=p;
+  function frame(ts){if(ui.dead)return rej(DEAD);if(veil){LBLW.spinning=false;draw(0,0,0);requestAnimationFrame(frame);return}if(t0==null)t0=ts;LBLW.spinning=true;const t=(ts-t0)/1000,tt=Math.min(t,tEnd),p=pos(tt),c=Math.round(p);cur=p;
     const dt=Math.max(.001,(ts-lastT)/1000);vel=lastT?Math.abs(p-lastP)/dt:0;lastP=p;lastT=ts;
     if(c!==lastC){if(lastC!==null){sTick(vel);if(vel<14)vib(8)}lastC=c}
     const idx=mod(-c,N);if(idx!==lastIdx){lastIdx=idx;if(ts-lastR>(vel>38?75:0)){lastR=ts;setRead(idx)}}
     if(!ui._ducked&&t>=ramp+cruise+Dd*.4){ui._ducked=1;nsDuck()}if(!snapped&&t>=ramp+cruise+Dd+pause){snapped=true;sTick(0);vib(14)}const d=p-c,slow=Math.max(.14,Math.min(1,1.15-vel/75)),tilt=(d>.08?Math.pow((d-.08)/.42,1.4):0)*.34*slow;
     const lt=Math.max(0,t-(ramp+cruise+Dd+pause+back)),glow=t>=ramp+cruise+Dd+pause?.5+.5*Math.sin(lt*7):Math.max(0,1-vel/20)*.4;
     draw(p,tilt,glow);if(t>=ramp+cruise+Dd*.7){rec.tail.push(p);if(rec.tail.length>120)rec.tail.shift()}
-    if(t<tEnd)requestAnimationFrame(frame);else{rec.end=p;rec.endName=names[mod(-Math.round(p),N)];setRead(W);rb.classList.add('win');res()}}
+    if(t<tEnd)requestAnimationFrame(frame);else{LBLW.spinning=false;rec.end=p;rec.endName=names[mod(-Math.round(p),N)];setRead(W);rb.classList.add('win');res()}}
   requestAnimationFrame(frame);ui._veilT=setTimeout(go,1800);ui.timers.push(()=>clearTimeout(ui._veilT))})}
 
 /* ───── واجهات التشغيل ───── */
