@@ -3,7 +3,7 @@
    متوافقة مع CSP الصارمة: بلا سكربت مضمّن ولا معالجات on* — كل الأحداث بـ addEventListener. */
 (function(){'use strict';
 const PHONE_LOCAL='0590424447',PHONE_SHOW='059 042 4447',PHONE_INTL='966590424447',LABEL='جوال بني غنمي';
-const SITE='https://raed-educational.github.io/tadabbur/',BUILD='mxi96g4n',APPV='V12';
+const SITE='https://raed-educational.github.io/tadabbur/',BUILD='mxibdl7r',APPV='V12';
 const SEASON='مسابقة تدبّر — الموسم الثامن ١٤٤٨هـ';
 const arD=s=>String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const A_=n=>typeof AR==='function'?AR(n):arD(n);

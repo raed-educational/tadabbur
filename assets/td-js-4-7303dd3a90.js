@@ -188,7 +188,8 @@ const setPh=(ui,p)=>{ui.root.dataset.ph=p};
 async function play(cfg){
   if(UI)return;if(cfg.lobby==null)cfg.lobby=typeof isAdm==='function'&&isAdm();if(typeof isAdm==='function'&&!isAdm())cfg.lobby=false;const ui=UI=buildUI(cfg);const root=ui.root;
   const z=async ms=>{await sleep(ms);if(ui.dead)throw DEAD};
-  document.documentElement.classList.add('ds-lock');document.body.appendChild(root);if(!cfg.lobby)root.style.opacity=1;snd(ui);auInit();nsPrepare();nsPlaySync();
+  document.documentElement.classList.add('ds-lock');document.body.appendChild(root);
+  try{if(cfg.view&&cfg.view.wkeys){ui.view=cfg.view;setTimeout(()=>{if(!ui.dead&&!ui._preStarted){ui._preStarted=1;ui.preP=prebuildWheels(ui,cfg.view)}},0)}}catch(e){}if(!cfg.lobby)root.style.opacity=1;snd(ui);auInit();nsPrepare();nsPlaySync();
   ui.fx=Fx(ui.q('.ds-fx'));requestAnimationFrame(()=>{root.style.opacity=1;ui.fx.size()});
   ui.closed=new Promise(r=>ui._close=r);
   const close=()=>{if(ui.dead)return;ui.dead=true;try{sApplauseStop();nsFadeOut()}catch(e){}try{ui.fx.stop()}catch(e){}if(document.fullscreenElement===root&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(document.webkitFullscreenElement===root&&document.webkitExitFullscreen)document.webkitExitFullscreen();
@@ -221,7 +222,7 @@ async function play(cfg){
     if(!(v.names&&v.names.length))v.names=v.wnames.slice();
     const rm=reduced();
     /* ٢) العدّ التنازلي ٣-٢-١ — يبدأ فورًا */
-    lblPrewarm(ui,v);
+    lblPrewarm(ui,v);if(!ui._preStarted){ui._preStarted=1;ui.preP=prebuildWheels(ui,v)}const preP=ui.preP;
     if(!rm){setPh(ui,'count');const cw=ui.q('.ds-cwrap'),cn=ui.q('.ds-cnum');
       for(const n of [3,2,1]){cn.textContent=AR(n);cw.classList.remove('run');void cw.offsetWidth;cw.classList.add('run');sCount(n);vib(n===1?[30,40,30]:25);await z(1200)}
       cw.classList.remove('run');cn.textContent=''}
@@ -352,7 +353,6 @@ function bakeRadialFixed(rl,pEnd,R,dpr){const TAU=Math.PI*2,seg=TAU/Math.max(1,r
     const ux=Math.cos(S.a),uy=Math.sin(S.a);
     x.save();x.translate(ux*S.rc,uy*S.rc);x.rotate(flip?S.a+Math.PI:S.a);
     x.drawImage(S.cv,-S.wCss/2,-S.hCss/2,S.wCss,S.hCss);x.restore()}
-  try{(window.tdRadialBakes=window.tdRadialBakes||[]).push({t:Math.round(performance.now()),N:rl.list.length,pEnd:+(+pEnd||0).toFixed(3),flips:flips.join('')})}catch(e){}
   return c}
 function drawRadialLayer(cx,rl,rot){const TAU=Math.PI*2;
   for(const S of rl.list){const th=S.a+rot;let n=((th+Math.PI/2)%TAU+TAU)%TAU;const flip=Math.cos(th)<-1e-6;   /* النصف الأيسر فقط؛ الأعلى والأسفل (حدود النصفين) بلا قلب حتى لا ينقلب اسم الفائز تحت المؤشر */   /* النصف الأيسر من الشاشة */
@@ -446,6 +446,103 @@ function lblPrewarm(ui,v){if(RADIAL_ALL)return;try{const wrap=ui.q('.ds-rwrap');
   const readH=land?0:(proj?Math.min(128,h*.16):96);const S=land?Math.max(240,Math.min(h-6,w*.62)):Math.max(240,Math.min(w,h-readH-6,proj?1100:560));const R=S/2-S*.075;
   const dpr=Math.min(window.devicePixelRatio||1,2.5);const K=(v.wkeys||v.wnames||[]).length||1;
   for(let i=0;i<K;i++){const pool=wheelPool(v,i);const others=Array.from(new Set(pool.filter(n=>n!==v.wnames[i])));const N=others.length+1;lblWarmAdd(pool,N,R,dpr)}}catch(e){}}
+/* t30: تجهيز صورة العجلة وطبقة الأسماء على خطوات صغيرة (شريحة/اسم واحد في كل خطوة) حتى لا يتعطل العدّ التنازلي */
+function renderWheelSlices(names,R,dpr,night){
+  const D=Math.ceil(2*R*dpr),cv=document.createElement('canvas');cv.width=cv.height=D;const x=cv.getContext('2d');x.scale(dpr,dpr);x.translate(R,R);
+  const N=names.length,seg=Math.PI*2/N,rIn=R*.2,rOut=R*.925,TAU=Math.PI*2;
+  const pal=night?['#0e224e','#173e78']:['#125e7a','#1b86a4'];
+  for(let j=0;j<N;j++){const a0=j*seg-Math.PI/2-seg/2,a1=a0+seg;x.beginPath();x.arc(0,0,rOut,a0,a1);x.arc(0,0,rIn,a1,a0,true);x.closePath();x.fillStyle=pal[j%2];x.fill()}
+  let g=x.createRadialGradient(0,0,rIn,0,0,rOut);g.addColorStop(0,'rgba(255,255,255,.13)');g.addColorStop(.55,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.34)');
+  x.beginPath();x.arc(0,0,rOut,0,TAU);x.arc(0,0,rIn,0,TAU,true);x.fillStyle=g;x.fill('evenodd');
+  x.strokeStyle='rgba(231,200,115,.4)';x.lineWidth=Math.max(.35,R*.0016);
+  for(let j=0;j<N;j++){const a=j*seg-Math.PI/2+seg/2;x.beginPath();x.moveTo(Math.cos(a)*rIn,Math.sin(a)*rIn);x.lineTo(Math.cos(a)*rOut,Math.sin(a)*rOut);x.stroke()}
+  const lab=[];for(let jj=0;jj<N;jj++){const label=String(names[jj]||'').replace(/\s+/g,' ').trim();if(label&&label!=='✦')lab.push({a:jj*seg-Math.PI/2,label,j:jj})}
+  if(N>LABEL_LIVE_MAX&&!RADIAL_ALL)bakeLabels(x,lab,N,seg,rIn,rOut,R);
+  const rg=x.createLinearGradient(-R,-R,R,R);[[0,'#fff6d5'],[.28,'#e7c873'],[.5,'#9a7620'],[.72,'#f6e7b8'],[1,'#b8912a']].forEach(([o,c])=>rg.addColorStop(o,c));
+  x.beginPath();x.arc(0,0,R,0,TAU);x.arc(0,0,rOut,0,TAU,true);x.fillStyle=rg;x.fill('evenodd');
+  x.strokeStyle='rgba(60,40,5,.55)';x.lineWidth=Math.max(.5,R*.004);x.beginPath();x.arc(0,0,rOut,0,TAU);x.stroke();x.beginPath();x.arc(0,0,R-x.lineWidth/2,0,TAU);x.stroke();
+  const pr=(rOut+R)/2;for(let j=0;j<N;j++){const a=j*seg-Math.PI/2+seg/2,big=j%5===0;x.beginPath();x.arc(Math.cos(a)*pr,Math.sin(a)*pr,R*(big?.0125:.0085),0,TAU);x.fillStyle=big?'#fffbe8':'#6e500e';x.fill()}
+  x.strokeStyle=rg;x.lineWidth=R*.018;x.beginPath();x.arc(0,0,rIn,0,TAU);x.stroke();
+  cv.lab=lab;cv.geo={N,seg,rIn,rOut,R,night};return cv}
+function* radialSpriteSteps(lab,N,seg,rOut,R,dpr){
+  const rHub=R*.255,rA=rHub+R*.02,rB=rOut-R*.02,radial=rB-rA;
+  const mc=lblMcx();
+  const meas=(t,fs)=>{mc.font=`700 ${fs}px Amiri, "Noto Naskh Arabic", serif`;return mc.measureText(t)};
+  const list=[];
+  for(const L of lab){const t=L.label;let lo=.5,hi=R*.16;
+    for(let it=0;it<18;it++){const fs=(lo+hi)/2;const wmax=meas(t,fs).width;
+      const inner=rB-wmax;const thick=seg*Math.max(inner,rA)*.86;
+      if(wmax<=radial&&fs*1.12<=thick&&inner>=rA)lo=fs;else hi=fs}
+    const fs=lo;if(fs<1){yield;continue}
+    const m=meas(t,fs),w=m.width,asc=m.actualBoundingBoxAscent>0?m.actualBoundingBoxAscent:fs*.8,dsc=m.actualBoundingBoxDescent>0?m.actualBoundingBoxDescent:fs*.3;
+    const pad=Math.ceil(Math.max(2,fs*.22)+Math.max(2,fs*.16)+2);
+    const cv=document.createElement('canvas');cv.width=Math.max(1,Math.ceil((w+2*pad)*dpr));cv.height=Math.max(1,Math.ceil((asc+dsc+2*pad)*dpr));
+    const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+    x.textBaseline='middle';x.textAlign='center';try{x.direction='rtl'}catch(e){}
+    x.font=`700 ${fs}px Amiri, "Noto Naskh Arabic", serif`;x.lineJoin='round';
+    const cx0=cv.width/dpr/2,cy0=cv.height/dpr/2;
+    if(fs>=6){x.shadowColor='rgba(0,6,18,.9)';x.shadowBlur=Math.max(2,fs*.22)}
+    if(fs>=4){x.strokeStyle='rgba(3,10,28,.92)';x.lineWidth=fs>=6?Math.max(2,fs*.16):Math.max(.6,fs*.14);x.strokeText(t,cx0,cy0)}
+    x.shadowBlur=0;x.fillStyle='#fff7d6';x.fillText(t,cx0,cy0);
+    list.push({a:L.a,cv,wCss:cv.width/dpr,hCss:cv.height/dpr,halfW:w/2,rc:rB-w/2});
+    yield}
+  return {list,N}}
+function* bakeSteps(rl,pEnd,R,dpr){const TAU=Math.PI*2,seg=TAU/Math.max(1,rl.N||rl.list.length);
+  const D=Math.ceil(2*R*dpr),c=document.createElement('canvas');c.width=c.height=D;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,R*dpr,R*dpr);
+  yield;
+  const rotEnd=(+pEnd||0)*seg;
+  for(const S of rl.list){const thEnd=S.a+rotEnd;const flip=Math.cos(thEnd)<-1e-6;
+    const ux=Math.cos(S.a),uy=Math.sin(S.a);
+    x.save();x.translate(ux*S.rc,uy*S.rc);x.rotate(flip?S.a+Math.PI:S.a);
+    x.drawImage(S.cv,-S.wCss/2,-S.hCss/2,S.wCss,S.hCss);x.restore();
+    yield}
+  return c}
+function* wheelSteps(names,R,dpr,night,T){
+  const cv=renderWheelSlices(names,R,dpr,night);yield;
+  if(RADIAL_ALL&&cv.lab.length){const N=cv.geo.N,seg=cv.geo.seg,rOut=cv.geo.rOut;
+    cv.rl=yield* radialSpriteSteps(cv.lab,N,seg,rOut,R,dpr);
+    cv.rlBaked=yield* bakeSteps(cv.rl,T,R,dpr)}
+  return cv}
+/* t30: ذاكرة صور العجلة وطبقة الأسماء — تُجهَّز كل السحبات مسبقًا (أثناء العدّ التنازلي وعلى دفعات) فلا يُرسم شيء ثقيل قبل أي سحبة */
+const RWHEEL=new Map();
+function rwheelKey(names,R,dpr,night,T){return names.join('\u0001')+'|'+R.toFixed(2)+'|'+dpr+'|'+(night?1:0)+'|'+T}
+function rwheelGet(names,R,dpr,night,T){const k=rwheelKey(names,R,dpr,night,T);let off=RWHEEL.get(k);
+  if(!off){off=renderWheel(names,R,dpr,night,T);if(off.rl)off.rlBaked=bakeRadialFixed(off.rl,T,R,dpr);RWHEEL.set(k,off);if(RWHEEL.size>24)RWHEEL.delete(RWHEEL.keys().next().value)}
+  return off}
+function spinPlan(pool,winner,proj){
+  let others=Array.from(new Set(pool.filter(n=>n!==winner)));
+  const N=others.length+1;
+  const revS=proj?5.5:5.0,v0=revS*N,ramp=.25,cruise=1.35,revs=1.6;
+  const pc=.5*v0*ramp+v0*cruise,T=Math.ceil(pc+revs*N);
+  const W=mod(-T,N),names=new Array(N);let oi=0;for(let j=0;j<N;j++)names[j]=j===W?winner:others[oi++];
+  return {N,T,W,names}}
+function reelGeom(ui){const wrap=ui.q('.ds-rwrap');if(!wrap)return null;const proj=ui.cfg&&ui.cfg.proj;
+  const w=wrap.clientWidth,h=Math.min(ui.root.clientHeight*.88,proj?ui.root.clientHeight*.9:820);if(!w)return null;const land=w>h*1.25&&w>700;
+  const readH=land?0:(proj?Math.min(128,h*.16):96);const S=land?Math.max(240,Math.min(h-6,w*.62)):Math.max(240,Math.min(w,h-readH-6,proj?1100:560));
+  return {R:S/2-S*.075,dpr:Math.min(window.devicePixelRatio||1,2.5),night:document.body.classList.contains('night'),proj:!!proj}}
+let RWBUILD=null;
+function rwStore(k,off){RWHEEL.set(k,off);if(RWHEEL.size>24)RWHEEL.delete(RWHEEL.keys().next().value)}
+async function prebuildWheels(ui,v){try{if(!RADIAL_ALL||!v||!v.wkeys)return;const K=v.wkeys.length;
+  const jobs=[];for(let i=0;i<K;i++)jobs.push(i);
+  const B=RWBUILD={cancel:false};let ji=0,cur=null;
+  const step=()=>{ /* ينفّذ خطوات صغيرة ضمن ميزانية ~5ms ثم يعيد الجدولة في إطار لاحق */
+    if(B.cancel||ui.dead)return true;
+    const t0=performance.now();
+    while(performance.now()-t0<10){
+      if(!cur){if(ji>=jobs.length)return true;const g=reelGeom(ui);if(!g)return true;const i=jobs[ji];const P=spinPlan(wheelPool(v,i),v.wnames[i],g.proj);
+        const names=B.blank?new Array(P.N).fill('✦'):P.names;const k=rwheelKey(names,g.R,g.dpr,g.night,P.T);
+        if(RWHEEL.has(k)){if(B.blank){B.blank=false;ji++}else B.blank=true;continue}
+        cur={k,it:wheelSteps(names,g.R,g.dpr,g.night,P.T)}}
+      const r=cur.it.next();
+      if(r.done){rwStore(cur.k,r.value);cur=null;if(B.blank){B.blank=false;ji++}else B.blank=true}}
+    return false};
+  const cnt=()=>ui.root&&ui.root.dataset.ph==='count';
+  const later=f=>requestAnimationFrame(()=>f());
+  await new Promise(res=>{const tick=()=>{ /* t31: لا تجهيز أثناء حركة العدّ التنازلي ٣-٢-١ حتى لا تتعطل */
+    if(cnt()&&!B.cancel&&!ui.dead){later(tick);return}
+    let done=false;try{done=step()}catch(e){done=true}if(done)res();else later(tick)};later(tick)});
+  B.fin=true;
+  }catch(e){}}
 function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
   const wrap=ui.q('.ds-rwrap'),box=ui.q('.ds-wheelbox'),cv=ui.q('.ds-wheel'),cx=cv.getContext('2d'),rd=ui.q('.ds-wr'),rp=rd.querySelector('.p'),rb=rd.querySelector('b'),rn=rd.querySelector('.n');
   const proj=ui.cfg.proj,night=document.body.classList.contains('night');
@@ -454,15 +551,15 @@ function spin(ui,pool,winner,rm,z){return new Promise((res,rej)=>{
   const segR=Math.PI*2/N;
   /* التوقيت بوحدة «قطاع» — الدوران الكلي ثابت بالدورات فيبدو متماثلًا مهما كان العدد */
   const revS=proj?5.5:5.0,v0=revS*N,ramp=.25,cruise=1.35,k=3,revs=1.6,pause=.12,back=0,OV=0;
-  const pc=.5*v0*ramp+v0*cruise,T=Math.ceil(pc+revs*N),target=T+OV,Dd=k*(target-pc)/v0,tEnd=ramp+cruise+Dd+pause+back+.6;
-  const W=mod(-T,N),names=new Array(N);let oi=0;for(let j=0;j<N;j++)names[j]=j===W?winner:others[oi++];
+  const pc=.5*v0*ramp+v0*cruise,Dd=(kk=>kk*(Math.ceil(pc+revs*N)+OV-pc)/v0)(k),tEnd=ramp+cruise+Dd+pause+back+.6;
+  const {T,W,names}=spinPlan(pool,winner,proj);const target=T+OV;
   const slog=(window.tdSpinLog=window.tdSpinLog||[]),rec={N,W,T,winner,names:names.slice(),tail:[],end:null,endName:null};slog.push(rec);if(slog.length>12)slog.shift();
   const pos=t=>{if(t<ramp)return .5*v0*t*t/ramp;if(t<ramp+cruise)return .5*v0*ramp+v0*(t-ramp);const s=(t-ramp-cruise)/Dd;if(s<1)return pc+(target-pc)*(1-Math.pow(1-s,k));const t2=t-ramp-cruise-Dd;if(t2<pause)return target;return T};   /* يقف المؤشر عند القطاع الفائز تمامًا: لا تجاوز ولا رجوع */
   let S=300,R=130,off=null,hub=null,cur=0,land=false,veil=!rm;const blank=new Array(N).fill('✦');
   const sizeAll=()=>{const w=wrap.clientWidth,h=Math.min(ui.root.clientHeight*.88,proj?ui.root.clientHeight*.9:820);land=w>h*1.25&&w>700;wrap.classList.toggle('land',land);
     const readH=land?0:(proj?Math.min(128,h*.16):96);S=land?Math.max(240,Math.min(h-6,w*.62)):Math.max(240,Math.min(w,h-readH-6,proj?1100:560));
     box.style.setProperty('--S',S+'px');rd.style.setProperty('--rh',readH+'px');const dpr=Math.min(window.devicePixelRatio||1,2.5),pad=S*.075;R=S/2-pad;
-    cv.width=cv.height=Math.round(S*dpr);cx.setTransform(dpr,0,0,dpr,0,0);off=renderWheel(veil?blank:names,R,dpr,night,T);if(off.rl)off.rlBaked=bakeRadialFixed(off.rl,T,R,Math.min(window.devicePixelRatio||1,2.5));hub=renderHub(R,dpr,hubImg);hub.dpr=dpr;
+    cv.width=cv.height=Math.round(S*dpr);cx.setTransform(dpr,0,0,dpr,0,0);off=rwheelGet(veil?blank:names,R,dpr,night,T);hub=renderHub(R,dpr,hubImg);hub.dpr=dpr;
     const rw=land?w-S-w*.05:w;ui.rmax=rw*.94;ui.rpx=land?Math.min(h*.08,42):(proj?Math.min(h*.055,52):30);draw(cur,0,0)};
   const draw=(p,tilt,glow)=>{cx.clearRect(0,0,S,S);cx.save();cx.translate(S/2,S/2);cx.rotate(p*segR);cx.drawImage(off,-R,-R,2*R,2*R);
     const idx=mod(-Math.round(p),N),a=idx*segR-Math.PI/2,rIn=R*.2,rOut=R*.925;cx.beginPath();cx.arc(0,0,rOut,a-segR/2,a+segR/2);cx.arc(0,0,rIn,a+segR/2,a-segR/2,true);cx.closePath();cx.fillStyle=`rgba(255,232,150,${(.26+glow*.4).toFixed(3)})`;cx.fill();cx.strokeStyle=`rgba(255,246,213,${(.55+glow*.45).toFixed(2)})`;cx.lineWidth=Math.max(.6,R*.004);cx.stroke();cx.restore();
