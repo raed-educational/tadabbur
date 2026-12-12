@@ -4,7 +4,7 @@
    • الساعة ١١: كل جهاز يقرأ القائمة نفسها ويحسب الفائزين الأربعة حسابًا حتميًا من بذرة مشتقة من القائمة ⇒ نفس العجلة ونفس الأسماء ونفس الفائزين.
    • إن لم تُنشر القائمة: «جاري تجهيز القرعة» — لا يسحب أي جهاز لوحده. */
 (function(){'use strict';
-const TM={'2026-12-09':1,'2026-12-10':2,'2026-12-11':3};
+const TM={};
 const RAM0='2027-02-08';
 const addD=(d,n)=>{const [y,m,x]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,x+n)).toISOString().slice(0,10)};
 const RAMD=Array.from({length:30},(_,i)=>addD(RAM0,i));

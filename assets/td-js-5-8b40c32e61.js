@@ -661,7 +661,7 @@ function contCardHTML(){if(!window.tdContPool)return'';const p=tdContPool(),last
   <p class="muted small">في آخر يوم: يدخل كل من شارك في كل ليلة حتى آخر يوم، صحيحًا أو خاطئًا. القائمة محفوظة على السيرفر وتُحدَّث من «صفحة الليالي».</p>
   <div class="fd-break"><div><b>${AR(p.list.length)}</b><span>مؤهلون (بدون انقطاع)</span></div><div><b>${AR(p.nights)}</b><span>ليالٍ محسوبة</span></div><div><b>${AR(p.missed)}</b><span>انقطعوا (غير مؤهلين)</span></div></div>
   <div class="sp-grid"><div><label for="cd-mode">طريقة الحساب</label><select id="cd-mode"><option value="night"${mode==='night'?' selected':''}>أجاب سؤالًا واحدًا على الأقل كل ليلة</option><option value="all"${mode==='all'?' selected':''}>أجاب كل أسئلة كل ليلة</option></select></div>
-  <div><label for="cd-env">القائمة من</label><select id="cd-env"><option value="season1448"${env==='season1448'?' selected':''}>رمضان ١٤٤٨</option><option value="trial"${env==='trial'?' selected':''}>التجربة (اختبار)</option></select></div></div>
+  <div><label for="cd-env">القائمة من</label><select id="cd-env"><option value="season1448"${env==='season1448'?' selected':''}>رمضان ١٤٤٨</option></select></div></div>
   <div class="sp-grid one"><div><label for="cd-k">عدد الفائزين</label><input id="cd-k" type="number" inputmode="numeric" min="1" max="50" value="4"></div></div>
   <div class="sp-titles" id="cd-titles"></div>
   <div class="row"><button class="btn gold" data-act="cd-run" ${last&&p.list.length?'':'disabled'}>🏆 ابدأ السحب النهائي</button><button class="btn sec" data-act="cd-run-proj" ${last&&p.list.length?'':'disabled'}>🖥️ وضع العرض</button><a class="btn sec" href="#tdnights">📋 صفحة الليالي</a></div>

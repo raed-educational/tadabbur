@@ -3,7 +3,7 @@
    متوافقة مع CSP الصارمة: بلا سكربت مضمّن ولا معالجات on* — كل الأحداث بـ addEventListener. */
 (function(){'use strict';
 const PHONE_LOCAL='0590424447',PHONE_SHOW='059 042 4447',PHONE_INTL='966590424447',LABEL='جوال بني غنمي';
-const SITE='https://raed-educational.github.io/tadabbur/',BUILD='mxjiuah5',APPV='V12';
+const SITE='https://raed-educational.github.io/tadabbur/',BUILD='mxkfdfqm',APPV='V12';
 const SEASON='مسابقة تدبّر — الموسم الثامن ١٤٤٨هـ';
 const arD=s=>String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const A_=n=>typeof AR==='function'?AR(n):arD(n);
@@ -133,7 +133,6 @@ const REMOPTS=[['open','🌙 عند نزول السؤال'],['closing','⏳ قب
 function dayOptions(sel,withNone){const cd=curDay();const auto='تلقائي — '+(cd.n?dayLabel(cd.k,cd.n):'اليوم الحالي');
   let h=`<option value="a"${sel==='a'?' selected':''}>${E_(auto)}</option>`;
   if(withNone)h+=`<option value="none"${sel==='none'?' selected':''}>غير محدد</option>`;
-  h+='<optgroup label="أيام التجربة">'+[1,2,3].map(n=>`<option value="t${n}"${sel==='t'+n?' selected':''}>${E_(dayLabel('t',n))}</option>`).join('')+'</optgroup>';
   h+='<optgroup label="رمضان">'+Array.from({length:30},(_,i)=>`<option value="r${i+1}"${sel==='r'+(i+1)?' selected':''}>${E_(dayLabel('r',i+1))}</option>`).join('')+'</optgroup>';return h}
 function iosGuide(){const ua=navigator.userAgent||'';const ios=/iPhone|iPad|iPod/.test(ua),safari=ios&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
   const st=standaloneNow()?'<p class="td-ct-ok">✅ المنصة مثبّتة على شاشتك الرئيسية ويمكنك فتحها كتطبيق.</p>':(ios&&!safari?'<p class="td-ct-warn">⚠️ افتح الرابط من متصفح <b>Safari</b> ليظهر لك خيار الإضافة إلى الشاشة الرئيسية.</p>':'');

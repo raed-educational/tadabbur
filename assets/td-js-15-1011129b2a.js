@@ -22,10 +22,9 @@ const PFX='⟦فوائد⟧';
 const NOTE_ID='tdfawaed';
 const LS_CACHE='tadabbur.fwHome.';
 const TTL=10*60e3;
-const TRIAL={'2026-12-09':1,'2026-12-10':2,'2026-12-11':3};
+const TRIAL={};
 const dk=ms=>{const d=new Date(ms+3*36e5);return d.toISOString().slice(0,10)};
-function curEnv(){try{const t=dk(typeof now==='function'?now():Date.now());if(t<'2026-12-12')return 'trial';
-  if(window.tdFbEnv&&/^(trial|season1448)$/.test(tdFbEnv()))return tdFbEnv()}catch(e){}
+function curEnv(){try{const t=dk(typeof now==='function'?now():Date.now());}catch(e){}
   return 'season1448'}
 function notesEnvForAdmin(){try{if(window.TDFB&&TDFB.env)return TDFB.env}catch(e){}return curEnv()}
 let NOTES={env:null,items:[],at:0,busy:false};
@@ -100,7 +99,7 @@ function rerenderAdmin(){injectAdmin()}
 const ORD_M=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
 const ORD_F=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة','الثالثة عشرة','الرابعة عشرة','الخامسة عشرة','السادسة عشرة','السابعة عشرة','الثامنة عشرة','التاسعة عشرة','العشرون','الحادية والعشرون','الثانية والعشرون','الثالثة والعشرون','الرابعة والعشرون','الخامسة والعشرون','السادسة والعشرون','السابعة والعشرون','الثامنة والعشرون','التاسعة والعشرون','الثلاثون'];
 function latestDrawn(){const X=window.tdTrialDrawShared;if(!X)return null;let best=null;const t=typeof now==='function'?now():Date.now();
-  const all=['2026-12-09','2026-12-10','2026-12-11'];const d0=Date.UTC(2027,1,8);for(let i=0;i<30;i++)all.push(new Date(d0+i*864e5).toISOString().slice(0,10));
+  const all=[];const d0=Date.UTC(2027,1,8);for(let i=0;i<30;i++)all.push(new Date(d0+i*864e5).toISOString().slice(0,10));
   for(const d of all){const draw=typeof at==='function'?at(d,(S.settings&&S.settings.drawAt)||'23:00'):0;if(t<draw)continue;const P=X.pubOf(d);if(P&&Array.isArray(P.list)&&P.list.length)best={date:d,P}}
   return best}
 function winnerNames(date,P){const X=window.tdTrialDrawShared;const w=X.computeWinners(date,P.list,P.seed,P.k)||[];

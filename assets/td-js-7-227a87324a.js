@@ -31,20 +31,7 @@ try{migrateRules()}catch(e){console.error('rules migrate',e)}
 
 /* ───── t203u: أسئلة الأيام ١–٣ (سؤالان لكل ليلة) + تصحيح كتابي بالكلمات المفتاحية ───── */
 /* مفاتيح الإجابات ليست في الحزمة العامة: تُحمَّل من السيرفر لأجهزة المشرفين فقط (tdApplyKeys) — t206u */
-const Q3=[
- {id:'tdq3-1-1',day:1,slot:1,ref:'سورة القصص',
-  text:'من خلال تدبرك لأول سورة القصص ما هي العبادة التي لزمها موسى عليه السلام عند خروجه، وفي وجهته، وعند راحته؟'},
- {id:'tdq3-1-2',day:1,slot:2,ref:'سورة العنكبوت',
-  text:'من هو النبي الذي أعلى الله مكانته فجعل النبوة في نسله، وآتاه ثواب الدنيا ومنزلة الآخرة؟ مع ذكر رقم الآية التي دلّت على تلك الفضائل واسم السورة.'},
- {id:'tdq3-2-1',day:2,slot:1,ref:'سورة العنكبوت',
-  text:'يكفي أهل العلم شرفًا حفظهم للقرآن؛ اذكر رقم الآية التي أشارت إلى هذا واسم السورة.'},
- {id:'tdq3-2-2',day:2,slot:2,ref:'سورة الأحزاب',
-  text:'اليقين بوعد الله ورسوله من علامات الإيمان والتسليم؛ اذكر رقم الآية التي دلّت على ذلك واسم السورة.'},
- {id:'tdq3-3-1',day:3,slot:1,ref:'سورة الأحزاب — الآيتان ٣٢ و٣٣',
-  text:'في الآيتين ٣٢ و٣٣ من سورة الأحزاب عدة آداب للمرأة المسلمة ينبغي التأدب بها اقتداءً بأمهات المؤمنين رضي الله عنهن؛ اذكر ثلاثةً منها.'},
- {id:'tdq3-3-2',day:3,slot:2,ref:'سورة سبأ وسورة يس',
-  text:'لم يسبق النبيَّ صلى الله عليه وسلم إلى قومه نذيرٌ قبله، وفي هذا الجزء آيتان دلّتا على ذلك: آية في سورة سبأ وأخرى في سورة يس؛ اذكر رقميهما.'}
-];
+const Q3=[];
 function seedQ3(){let ch=false;const s=S.settings;
   if(s.q3v>=1)return;
   Q3.forEach(d=>{if(S.questions.some(q=>q.id===d.id))return;
@@ -341,7 +328,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
   if(k==='back'){const h=$('tdsched');h&&h.classList.remove('tdq-prev-ov');R.tdsched();window.scrollTo({top:0,behavior:'instant'})}else tdqPreviewDay(k)});
 
 /* ───── t208u: تجربة ٣ أيام (٩–١١ ديسمبر ٢٠٢٦) منفصلة تمامًا عن رمضان + t206u/t207u: لا حكم ولا إجابة صحيحة للمشاركين ───── */
-const TRIAL_MAP={'2026-12-09':1,'2026-12-10':2,'2026-12-11':3};
+const TRIAL_MAP={};
 const TRIAL_END_DATE='2026-12-12';
 const trialEndAt=()=>at(TRIAL_END_DATE,'00:00');
 function trialState(){if(!S.trial||typeof S.trial!=='object')S.trial={answers:{},draws:[],log:[],stopped:0,wipedAt:0};const t=S.trial;t.answers=t.answers||{};t.draws=t.draws||[];t.log=t.log||[];return t}
@@ -473,7 +460,6 @@ function trialRunDraws(force){return[];/* t263u: لا يسحب أي جهاز ق�
   return made}
 window.tdTrialRunDraws=trialRunDraws;
 setInterval(()=>{try{if(trialDayToday()||trialState().draws.length){const m=trialRunDraws();if(m.length)setTimeout(()=>{try{maybeAuto()}catch(e){}},100)}}catch(e){}},5000);
-{const o=R.lottery;if(typeof o==='function'&&!o.__tdtrial){const w=function(){const r=o.apply(this,arguments);try{trialLotteryBadge()}catch(e){console.error('trial lot',e)}return r};w.__tdtrial=1;R.lottery=w}}
 /* t260u: قرعة التجربة (٩–١١ ديسمبر ٢٠٢٦) — العدّاد والتنبيهات تستهدف ١١ مساءً ليلة التجربة نفسها؛ وبعد انتهاء التجربة يعود كل شيء لرمضان تلقائيًا */
 function trialNextDraw(){if(trialEnded())return null;const t=now();if(t<at('2026-12-09','05:00'))return null;const T=trialState();
   for(const date of Object.keys(TRIAL_MAP).sort()){const n=TRIAL_MAP[date],a=at(date,S.settings.drawAt||'23:00');
@@ -508,7 +494,6 @@ function trialSupervisorCard(){const host=$('tdhub');if(!host||!isAdm()||host.qu
     <p class="small muted">إجابات التجربة وقرعاتها محفوظة في مكان منفصل ولا تدخل في إحصائيات رمضان أو الترتيب أو السلاسل أو القرعة الختامية. أسئلة رمضان لأول ٣ أيام كما هي.</p>
     ${canWipe?'<button type="button" class="btn red block" data-td-trial-wipe>🧹 تصفير التجربة</button>':''}</div>`;
   const hero=host.querySelector('.td-hub-hero');if(hero)hero.insertAdjacentHTML('afterend',card);else host.insertAdjacentHTML('afterbegin',card)}
-{const o=R.tdhub;if(typeof o==='function'&&!o.__tdtrial){const w=function(){const r=o.apply(this,arguments);try{trialSupervisorCard()}catch(e){console.error('trial hub',e)}return r};w.__tdtrial=1;R.tdhub=w}}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-td-trial-wipe]');if(!b)return;ev.preventDefault();if(!isAdm()||(window.tdPerm&&!tdPerm('resetTrial')))return;
   if(!confirm('تصفير التجربة؟\nستُحذف كل إجابات التجربة وقرعاتها وسجلاتها نهائيًا من هذا الجهاز.\nأسئلة رمضان لأول ٣ أيام لن تتأثر.'))return;
   const r=trialWipe('manual');toast(`تم تصفير التجربة 🧹 (حُذف ${AR(r.answers)} إجابة و${AR(r.draws)} قرعة)`);R.tdhub&&R.tdhub()});

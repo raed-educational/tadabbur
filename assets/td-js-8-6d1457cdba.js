@@ -14,11 +14,11 @@ const rDay=(ms=Date.now())=>Math.floor((ms+108e5)/864e5);
 const escH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MAX_SUP=10;
 /* صلاحيات المشرفين — قابلة للتوسعة: أضف الاسم هنا وفي PERMS() بقواعد Firestore و sync.js */
-const PERMS=[['viewAnswers','عرض الإجابات والتصحيح'],['draw','القرعة ونشر الفائزين'],['export','تنزيل النتائج (Excel/CSV)'],['resetTrial','تصفير التجربة'],
+const PERMS=[['viewAnswers','عرض الإجابات والتصحيح'],['draw','القرعة ونشر الفائزين'],['export','تنزيل النتائج (Excel/CSV)'],
   ['editContent','تعديل الأسئلة والمحتوى'],['participants','المشاركون وتعديل الأسماء'],['stats','الإحصائيات'],['announcements','نشر الإعلانات للمشاركين']];
 const PERM_AR=Object.fromEntries(PERMS);
 /* ما تحتاجه كل صلاحية لتعمل على الجهاز (مثلًا القرعة تحتاج رؤية الإجابات لتحديد الصحيحة) */
-const PERM_NEEDS={draw:['viewAnswers'],resetTrial:['viewAnswers']};
+const PERM_NEEDS={draw:['viewAnswers']};
 /* صلاحيات الواجهة المحلية المقابلة (can(...)) */
 const PERM_CAPS={viewAnswers:['rep'],draw:['draw','prize','live','poster'],export:['exp'],editContent:['q','ith','imp','daily','athri'],participants:['u'],stats:['rep'],announcements:['tk']};
 const fixPerms=m=>{const o={};PERMS.forEach(([k])=>{if(m&&m[k]===true)o[k]=true});Object.keys(o).forEach(k=>(PERM_NEEDS[k]||[]).forEach(n=>o[n]=true));return o};
@@ -31,7 +31,7 @@ function loadSdk(){if(window.TadabburSync)return Promise.resolve(window.Tadabbur
 async function sync(env){env=env||'season1448';const T=await loadSdk();return SY[env]||(SY[env]=T.create({env,appName:'tadabbur'}))}
 
 /* ───── حالة الحساب ───── */
-const FB={role:null,perms:{},email:'',uid:'',busy:false,editing:null,msg:'',err:'',tab:'login',paste:null,list:null,env:'trial'};
+const FB={role:null,perms:{},email:'',uid:'',busy:false,editing:null,msg:'',err:'',tab:'login',paste:null,list:null,env:'season1448'};
 window.TDFB=FB;window.tdFbSync=(env)=>sync(env);window.tdFbErr=e=>errMsg(e);
 const role0=window.role;
 window.role=function(){if(FB.role==='owner')return'super';if(FB.role==='supervisor')return'fbsup';return role0.apply(this,arguments)};
@@ -128,7 +128,7 @@ function supRows(){const L=FB.list;if(!L)return `<p class="small muted">جارٍ
     const editor=ed?`<div class="td-fb-pedit"><fieldset class="td-fb-perms"><legend>صلاحيات ${escH(r.name||r.email)}</legend>${permBoxes('e:'+r.email,r.perms)}</fieldset><button type="button" class="btn sm" data-fb="perms-save" data-email="${e}" data-uid="${u}">حفظ الصلاحيات</button></div>`:'';
     return `<li class="td-fb-row" data-row="${e}"><div class="td-fb-who"><b>${escH(r.name||'—')}</b><small dir="ltr">${e}</small></div><span class="td-fb-st ${cls}">${lab}</span>${permChips(r.perms)}<div class="td-fb-acts">${pe}${acts}</div>${editor}</li>`}).join('')}</ul>`}
 function permBoxes(id,m){return PERMS.map(([k,l])=>`<label class="td-fb-perm"><input type="checkbox" data-fb-perm="${k}" data-fb-pg="${escH(id)}"${m&&m[k]?' checked':''}><span>${l}</span></label>`).join('')+
-  '<small class="muted td-fb-perm-note">القرعة وتصفير التجربة تحتاجان «عرض الإجابات والتصحيح» وتُفعّلها تلقائيًا.</small>'}
+  '<small class="muted td-fb-perm-note">القرعة تحتاج «عرض الإجابات والتصحيح» وتُفعّلها تلقائيًا.</small>'}
 const readPerms=id=>{const o={};document.querySelectorAll(`[data-fb-perm][data-fb-pg="${CSS.escape(id)}"]`).forEach(c=>{if(c.checked)o[c.dataset.fbPerm]=true});return fixPerms(o)};
 const permChips=m=>{const ks=PERMS.filter(([k])=>m&&m[k]);return ks.length?`<div class="td-fb-chips">${ks.map(([k,l])=>`<span class="td-fb-chip">${l}</span>`).join('')}</div>`:'<div class="td-fb-chips"><span class="td-fb-chip none">بلا صلاحيات بعد</span></div>'};
 function ownerCard(){const L=FB.list;const used=L?L.invites.filter(i=>i.status!=='revoked').length:0;
@@ -143,14 +143,13 @@ function ownerCard(){const L=FB.list;const used=L?L.invites.filter(i=>i.status!=
     <p class="small muted">الإيقاف يمنع الدخول فورًا ويمكن التراجع عنه. الحذف يلغي الصلاحية ويحرّر مقعدًا؛ حساب البريد نفسه يُحذف من لوحة Firebase إن أردت.</p></div>`}
 function serverCard(){const env=FB.env;const q=JSON.parse(localStorage.getItem(LS.q)||'[]');
   return `<div class="card td-fb-card" id="td-fb-server"><div class="td-fb-hd"><span class="td-fb-ic" aria-hidden="true">☁️</span><div><h3>السيرفر — الإجابات</h3><small>${escH(roleAr(FB.role))}: <span dir="ltr">${escH(FB.email)}</span></small></div><button type="button" class="btn sm sec" data-fb="signout" style="margin-inline-start:auto;flex:0 0 auto">خروج</button></div>
-    <div class="td-fb-envs" role="radiogroup" aria-label="البيئة"><button type="button" role="radio" class="td-fb-tab${env==='trial'?' on':''}" aria-checked="${env==='trial'}" data-fb="env" data-env="trial">🧪 التجربة</button><button type="button" role="radio" class="td-fb-tab${env==='season1448'?' on':''}" aria-checked="${env==='season1448'}" data-fb="env" data-env="season1448">🌙 رمضان ١٤٤٨</button></div>
+    <div class="td-fb-envs" role="radiogroup" aria-label="البيئة"><button type="button" role="radio" class="td-fb-tab${env==='season1448'?' on':''}" aria-checked="${env==='season1448'}" data-fb="env" data-env="season1448">🌙 رمضان ١٤٤٨</button></div>
     ${FB.role==='supervisor'?`<p class="small muted">صلاحياتك:</p>${permChips(FB.perms)}`:''}
     ${hasP('viewAnswers')||hasP('export')?`<div class="row tight">${hasP('viewAnswers')?'<button type="button" class="btn" data-fb="pull">⬇️ جلب الإجابات</button>':''}${hasP('export')?'<button type="button" class="btn sec" data-fb="csv">📄 تصدير CSV</button>':''}${hasP('viewAnswers')?'<button type="button" class="btn sec" data-fb="keys">🔑 تحميل مفاتيح الإجابات</button>':''}</div>`:''}
     ${hasP('viewAnswers')||hasP('draw')||hasP('export')?'<div class="row tight"><a class="btn gold" href="#tdnights">📋 صفحة الليالي والقوائم</a></div>':''}
     ${hasP('editContent')?'<div class="row tight"><button type="button" class="btn sm sec" data-fb="saveq">💾 حفظ الأسئلة على السيرفر</button><button type="button" class="btn sm sec" data-fb="restoreq">⤵️ استعادة الأسئلة من السيرفر</button></div>':''}
     ${hasP('editContent')?`<div class="row tight"><label class="small" for="fb-ext" style="margin:0">تمديد اليوم على السيرفر</label><select id="fb-ext" style="max-width:120px">${[0,5,10,15,20,30,45,59].map(m=>`<option value="${m}">${m?AR(m)+' دقيقة':'بدون'}</option>`).join('')}</select><button type="button" class="btn sm sec" data-fb="extend">حفظ</button></div>`:''}
     ${hasP('editContent')?`<div class="row tight"><button type="button" class="btn sm sec" data-fb="upkeys">⬆️ رفع مفاتيح أسئلة هذا الجهاز</button>${env==='season1448'?'<button type="button" class="btn sm sec" data-fb="season-window">ضبط أيام رمضان على السيرفر</button>':''}</div>`:''}
-    ${hasP('resetTrial')&&env==='trial'?'<div class="row tight"><button type="button" class="btn sm red" data-fb="wipe-server">🧹 تصفير التجربة على السيرفر</button></div>':''}
     ${hasP('stats')?`<details class="td-fb-sec" data-sec="stats"${FB.open==='stats'?' open':''}><summary>📊 الإحصائيات</summary><button type="button" class="btn sm sec" data-fb="stats-load">عرض</button><div id="fb-stats">${FB.statsHTML||''}</div></details>`:''}
     ${hasP('participants')?`<details class="td-fb-sec" data-sec="parts"${FB.open==='parts'?' open':''}><summary>👥 المشاركون</summary><button type="button" class="btn sm sec" data-fb="parts-load">تحميل القائمة</button><div id="fb-parts">${FB.partsHTML||''}</div></details>`:''}
     ${hasP('announcements')?`<details class="td-fb-sec" data-sec="ann"${FB.open==='ann'?' open':''}><summary>📢 الإعلانات للمشاركين</summary><label for="fb-ann">نص الإعلان</label><textarea id="fb-ann" rows="3" maxlength="500"></textarea><button type="button" class="btn sm" data-fb="ann-publish">نشر الإعلان</button><button type="button" class="btn sm sec" data-fb="ann-load">الإعلانات المنشورة</button><div id="fb-anns">${FB.annHTML||''}</div></details>`:''}
@@ -165,7 +164,7 @@ try{const lo=ACT['logout-admin'];ACT['logout-admin']=function(){if(FB.role)signO
 
 async function loadList(){FB.listing=1;try{const sy=await sync('season1448');FB.list=await sy.listSupervisors()}catch(e){say(errMsg(e),1)}FB.listing=0;
   const c=$('td-fb-owner');if(c){c.outerHTML=ownerCard()}}
-async function loadKeys(silent){try{let n=0;for(const env of ['trial','season1448']){const sy=await sync(env);const m=await sy.listKeys();n+=window.tdApplyKeys?tdApplyKeys(m):0}
+async function loadKeys(silent){try{let n=0;for(const env of ['season1448']){const sy=await sync(env);const m=await sy.listKeys();n+=window.tdApplyKeys?tdApplyKeys(m):0}
   if(!silent)say(n?`تم تحميل مفاتيح ${AR(n)} سؤال ✓`:'لا توجد مفاتيح على السيرفر بعد.');return n}catch(e){if(!silent)say(errMsg(e),1);return 0}}
 async function signOutAll(){try{const sy=await sync('season1448');await sy.signOut()}catch(e){}FB.role=null;FB.perms={};setCaps();FB.email='';FB.list=null;localStorage.removeItem(LS.staff)}
 function download(name,text){const b=new Blob([text],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
@@ -245,7 +244,7 @@ async function act(k,b){const v=id=>{const e=$(id);return e?e.value:''};
     if(k==='csv'){const d=rDay();const t=await sy.exportCsv(d);download(`tadabbur-${FB.env}-${new Date(d*864e5).toISOString().slice(0,10)}.csv`,t);say('تم التصدير ✓');return}
     if(k==='extend'){const w=await sy.getWindow();if(!w)return say('لا توجد نافذة لهذه البيئة على السيرفر.',1);await sy.extendToday(+v('fb-ext')||0,w);say('حُفظ التمديد على السيرفر ✓');return}
     if(k==='upkeys'){let n=0;const qs=S.questions.filter(q=>(q.correct||q.kw)&&!q.fromSeed);
-      for(const env of ['trial','season1448']){const s2=await sync(env);for(const q of qs){const d={correct:String(q.correct||''),ansText:String(q.ansText||'')};if(q.kw)d.kwJ=JSON.stringify(q.kw);await s2.saveKeyById(q.id,d);n++}}
+      for(const env of ['season1448']){const s2=await sync(env);for(const q of qs){const d={correct:String(q.correct||''),ansText:String(q.ansText||'')};if(q.kw)d.kwJ=JSON.stringify(q.kw);await s2.saveKeyById(q.id,d);n++}}
       say(`رُفعت مفاتيح ${AR(qs.length)} سؤال ✓`);return}
     if(k==='season-window'){const rs=typeof ramStart==='function'?ramStart():null;if(!rs)return say('حدّد بداية رمضان في الإعدادات أولًا.',1);
       const f=rDay(Date.parse(rs+'T12:00:00Z')),w=(await sy.getWindow())||{};if(!confirm('ضبط أيام رمضان على السيرفر من '+rs+' لمدة ٣٠ يومًا؟'))return;
@@ -278,7 +277,7 @@ window.tdFbFlush=flush;
 /* إعلانات المشرفين للمشاركين: قراءة عامة خفيفة بلا تحميل الحزمة */
 const ANN_URL=env=>'https://firestore.googleapis.com/v1/projects/tadabbur-1448/databases/(default)/documents/envs/'+env+'/announcements?pageSize=20';
 async function loadAnnouncements(){if(!fbOn())return;let out=[];
-  for(const env of ['trial','season1448']){try{const r=await fetch(ANN_URL(env),{credentials:'omit',cache:'no-store'});if(!r.ok)continue;const j=await r.json();
+  for(const env of ['season1448']){try{const r=await fetch(ANN_URL(env),{credentials:'omit',cache:'no-store'});if(!r.ok)continue;const j=await r.json();
     (j.documents||[]).forEach(d=>{const f=d.fields||{};const t=f.text&&f.text.stringValue;const at=Date.parse((f.at&&f.at.timestampValue)||d.createTime||0);const until=f.until&&Date.parse(f.until.timestampValue);
       if(t&&(!until||until>Date.now()))out.push({t,at})})}catch(e){}}
   out.sort((a,b)=>b.at-a.at);window.__tdAnn=out.slice(0,2);paintAnn()}

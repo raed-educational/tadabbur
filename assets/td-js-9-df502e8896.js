@@ -12,7 +12,7 @@ const rDay=(ms=Date.now())=>Math.floor((ms+108e5)/864e5);
 const msOfDay=(ms=Date.now())=>(ms+108e5)%864e5;
 const has=p=>window.tdFbHas?tdFbHas(p):true;
 const canWrite=()=>has('draw')||has('editContent');
-const NT={env:'trial',tab:'nights',busy:false,msg:'',err:'',D:{}};   // D[env]={rows,days,res,names,sQ,saved,at}
+const NT={env:'season1448',tab:'nights',busy:false,msg:'',err:'',D:{}};   // D[env]={rows,days,res,names,sQ,saved,at}
 window.TDNT=NT;
 
 /* ───── الحساب (دالة نقية قابلة للاختبار) ───── */
@@ -208,7 +208,7 @@ function rNights(){const el=$('tdnights');if(!el)return;
   const body=NT.tab==='nights'?nightsHTML(env):NT.tab==='archive'?archiveHTML(env):NT.tab==='person'?personHTML(env):NT.tab==='correct'?listBlock(env,'correct'):NT.tab==='wrong'?listBlock(env,'wrong'):contBlock(env);
   const ex=has('export')?`<div class="row tight ng-lists-x"><button type="button" class="btn sm sec" data-ng="xlsx" data-kind="season">📊 Excel — كل الليالي (ورقة لكل ليلة)</button><button type="button" class="btn sm sec" data-ng="pdf" data-kind="season">🖨️ PDF — كل الليالي</button></div>`:'';
   el.innerHTML=`<div class="card td-card td-hero"><div class="td-hero-t"><span class="td-hero-ic">📋</span><div><h2>الليالي والقوائم</h2><p>خاصة بالمشرفين — الصحيح أخضر والخطأ أحمر • الإجابات الخام لا تُحذف ولا تُعدَّل</p></div></div></div>
-   <div class="card td-fb-card"><div class="td-fb-envs" role="radiogroup" aria-label="البيئة"><button type="button" role="radio" class="td-fb-tab${env==='trial'?' on':''}" aria-checked="${env==='trial'}" data-ng="env" data-env="trial">🧪 التجربة</button><button type="button" role="radio" class="td-fb-tab${env==='season1448'?' on':''}" aria-checked="${env==='season1448'}" data-ng="env" data-env="season1448">🌙 رمضان ١٤٤٨</button></div>
+   <div class="card td-fb-card"><div class="td-fb-envs" role="radiogroup" aria-label="البيئة"><button type="button" role="radio" class="td-fb-tab${env==='season1448'?' on':''}" aria-checked="${env==='season1448'}" data-ng="env" data-env="season1448">🌙 رمضان ١٤٤٨</button></div>
    <div class="row tight">${has('viewAnswers')?`<button type="button" class="btn" data-ng="refresh"${NT.busy?' disabled':''}>${NT.busy?'جارٍ التحميل…':'🔄 تحديث'+(canWrite()?' وحفظ':'')}</button>`:''}<button type="button" class="btn sec" data-ng="loadlists"${NT.busy?' disabled':''}>⬇️ القوائم المحفوظة</button></div>${ex}
    ${repBtns(env)}
    <p class="td-fb-msg${NT.err?' err':NT.msg?' ok':''}" role="status" aria-live="polite">${esc(NT.err||NT.msg)}</p></div>
